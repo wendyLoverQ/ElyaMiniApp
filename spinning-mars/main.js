@@ -245,6 +245,10 @@ if (runtime) {
     const scale = Number.isFinite(visualScale) && visualScale > 0 ? Math.min(visualScale, 8) : 1
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2) * scale)
     renderer.setSize(VIEWPORT, VIEWPORT)
+    // setSize 重设缓冲尺寸会立即清空 WebGL 画布，若等下一帧 RAF 才重绘，
+    // 清空与重绘之间被合成一次就闪空白帧；必须在同一任务内同步渲染当前状态补一帧。
+    // 开发：TRAE / GLM / GLM-5.3
+    renderer.render(scene, camera)
   }
   runtime.onPresentationChange((state) => {
     if (state.phase === 'committed') applyRenderScale(state.visualScale)
