@@ -184,6 +184,10 @@
   }
 
   function playLoop(prefix) {
+    if (actionSequence(`${prefix}-loop`) === null) {
+      showNotice(`当前状态未提供循环动画：${prefix}`, 5000)
+      return
+    }
     const token = walkToken
     playAnimation(`${prefix}-loop`, false, () => {
       if (token === walkToken) playLoop(prefix)
@@ -377,13 +381,15 @@
       touchAction = action
       void (async () => {
         if (!await playAnimationOnce(`${animationPrefix}-start`) || token !== walkToken) return
-        do {
-          action.phase = 'loop'
-          action.continue = false
-          if (!await playAnimationOnce(`${animationPrefix}-loop`) || token !== walkToken) return
-        } while (action.continue || (name === 'is-talking' && (speaking ||
-          (speechPlayback.active && (speechPlayback.remainingSeconds === null || speechPlayback.remainingSeconds > 2)) ||
-          chatStatus === 'responding')))
+        if (actionSequence(`${animationPrefix}-loop`) !== null) {
+          do {
+            action.phase = 'loop'
+            action.continue = false
+            if (!await playAnimationOnce(`${animationPrefix}-loop`) || token !== walkToken) return
+          } while (action.continue || (name === 'is-talking' && (speaking ||
+            (speechPlayback.active && (speechPlayback.remainingSeconds === null || speechPlayback.remainingSeconds > 2)) ||
+            chatStatus === 'responding')))
+        }
         action.phase = 'end'
         if (!await playAnimationOnce(`${animationPrefix}-end`) || token !== walkToken) return
         touchAction = null
@@ -764,7 +770,7 @@
       stopWork()
       return
     }
-    if (state.asleep || state.energy < 18 || state.fullness < 12 || state.hydration < 12) {
+    if (state.asleep || behavior.modeFromState(state) === behavior.modes.ill || state.energy < 18 || state.fullness < 12 || state.hydration < 12) {
       clearActionClasses()
       playAnimation(state.hydration < 12 ? 'switch-thirsty' : state.fullness < 12 ? 'switch-hunger' : 'switch-down', false, playBaseAnimation)
       showLocalMessage('现在状态不适合工作。')
