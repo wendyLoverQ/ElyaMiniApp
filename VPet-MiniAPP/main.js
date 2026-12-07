@@ -24,6 +24,7 @@
   const closePanel = document.querySelector('#close-panel')
   const notice = document.querySelector('#notice')
   const localBubble = document.querySelector('#local-bubble')
+  const speakButton = document.querySelector('button[data-action="hello"]')
   const stateLabel = document.querySelector('#state-label')
   const ruleStatus = document.querySelector('#rule-status')
   const runtime = window.elyaPet
@@ -41,7 +42,7 @@
   if (!(app instanceof HTMLElement) || !(pet instanceof HTMLElement) || !(animationImage instanceof HTMLImageElement) ||
       !(scene instanceof HTMLElement) || !(head instanceof HTMLElement) || !(body instanceof HTMLElement) || !(toolbar instanceof HTMLElement) ||
       !(panel instanceof HTMLElement) || !(closePanel instanceof HTMLButtonElement) ||
-      !(notice instanceof HTMLOutputElement) || !(localBubble instanceof HTMLElement) ||
+      !(notice instanceof HTMLOutputElement) || !(localBubble instanceof HTMLElement) || !(speakButton instanceof HTMLButtonElement) ||
       !(stateLabel instanceof HTMLElement) || !(ruleStatus instanceof HTMLOutputElement) || !behavior) {
     throw new Error('芽芽桌伴页面结构不完整')
   }
@@ -54,6 +55,11 @@
   let idleTimer = 0
   let noticeTimer = 0
   let bubbleTimer = 0
+  let localMessage = null
+  let hostBubble = null
+  let bubbleMode = 'app'
+  let voiceEnabled = true
+  let speaking = false
   let saveTimer = 0
   let motionSyncTimer = 0
   let frameTimer = 0
@@ -145,15 +151,42 @@
     }, timeout)
   }
 
+  // TRAE / GPT-6 / 模型 ID 无法确认：自带气泡承接可选宿主显示投影；宿主消息优先，日常提示保留自身寿命。
+  function renderBubble() {
+    const text = bubbleMode === 'app' && hostBubble !== null ? hostBubble.text : localMessage
+    localBubble.textContent = text ?? ''
+    localBubble.hidden = text === null
+    runtime?.invalidateInteractionSurface?.()
+  }
+
   function showLocalMessage(text, timeout = 2200) {
     window.clearTimeout(bubbleTimer)
-    localBubble.textContent = text
-    localBubble.hidden = false
-    runtime?.invalidateInteractionSurface?.()
+    localMessage = text
+    renderBubble()
     bubbleTimer = window.setTimeout(() => {
-      localBubble.hidden = true
-      runtime?.invalidateInteractionSurface?.()
+      localMessage = null
+      renderBubble()
     }, timeout)
+  }
+
+  // TRAE / GPT-6 / 模型 ID 无法确认：只清除程序自身提示，不抢占宿主管理的聊天消息和语音。
+  function hideLocalMessage() {
+    window.clearTimeout(bubbleTimer)
+    localMessage = null
+    renderBubble()
+  }
+
+  // TRAE / GPT-6 / 模型 ID 无法确认：资源设置选择是否接入自绘，并独立控制宿主语音。
+  function applyPresentationSettings(settings) {
+    const mode = settings.bubbleMode === undefined ? 'app' : settings.bubbleMode
+    const voice = settings.voiceEnabled === undefined ? true : settings.voiceEnabled
+    if (!['app', 'host', 'off'].includes(mode) || typeof voice !== 'boolean') throw new TypeError('VPet 消息显示设置无效')
+    if (mode !== bubbleMode) hostBubble = null
+    bubbleMode = mode
+    voiceEnabled = voice
+    runtime.setHostPresentation({ bubble: mode !== 'off', voice, bubbleOwner: mode === 'app' ? 'app' : 'host' })
+    speakButton.disabled = speaking || (mode === 'off' && !voice)
+    renderBubble()
   }
 
   function renderStats() {
@@ -399,7 +432,7 @@
     event.preventDefault()
     if (!ready) return
     clearActionClasses()
-    localBubble.hidden = true
+    hideLocalMessage()
     panel.hidden = true
     toolbar.hidden = !toolbar.hidden
     runtime?.invalidateInteractionSurface?.()
@@ -671,19 +704,26 @@
   }
 
   async function hello() {
+    if (speaking || (bubbleMode === 'off' && !voiceEnabled)) return
     setAction('is-talking', 2300)
     if (!runtime?.showHostMessage) {
-      showLocalMessage('你好！我会在 Elya 里用宿主气泡说话。')
+      showNotice('浏览器预览中无法连接 Elya 消息与语音')
       return
     }
+    speaking = true
+    speakButton.disabled = true
     try {
       const result = await runtime.showHostMessage({
         text: state.mood >= 70 ? '今天也一起悠闲地待一会儿吧！' : '摸摸头，我会慢慢打起精神。',
-        presentation: 'bubble-and-voice'
+        presentation: voiceEnabled ? (bubbleMode === 'off' ? 'voice' : 'bubble-and-voice') : 'bubble'
       })
       if (!result.accepted) showNotice(`宿主消息未展示（${result.reason}）`)
     } catch (error) {
       showNotice(`宿主消息失败（${runtimeErrorCode(error)}）`, 5000)
+    } finally {
+      speaking = false
+      speakButton.disabled = bubbleMode === 'off' && !voiceEnabled
+      runtime?.invalidateInteractionSurface?.()
     }
   }
 
@@ -867,6 +907,11 @@
     panel.hidden = true
     runtime?.invalidateInteractionSurface?.()
   })
+  localBubble.addEventListener('click', () => {
+    if (window.getSelection()?.toString().trim()) return
+    if (bubbleMode === 'app' && hostBubble !== null) runtime.dismissHostBubble(hostBubble.messageId)
+    else hideLocalMessage()
+  })
   document.addEventListener('pointerdown', (event) => {
     if (!toolbar.hidden && !toolbar.contains(event.target) && !scene.contains(event.target)) {
       toolbar.hidden = true
@@ -876,7 +921,11 @@
   })
 
   if (runtime) {
-    runtime.setHostPresentation?.({ bubble: true, voice: true })
+    runtime.onHostBubble((bubble) => {
+      hostBubble = bubble
+      renderBubble()
+    })
+    runtime.onSettingsChange(applyPresentationSettings)
     runtime.onPresentationChange?.(() => updateBubbleAnchor())
     runtime.onReaction?.(react)
     runtime.onLifecycle?.(lifecycle)

@@ -7,6 +7,109 @@
   "storageScope": "instance",
   "permissions": ["hostActions", "hostPlacement"],
   "preview": "preview.png",
+  "settings": [
+    {
+      "key": "bubbleMode",
+      "type": "select",
+      "label": {
+        "zh-CN": "Elya 消息显示", "zh-TW": "Elya 訊息顯示", "en": "Elya message display",
+        "es": "Mensajes de Elya", "ja": "Elya メッセージの表示", "ko": "Elya 메시지 표시",
+        "ru": "Отображение сообщений Elya", "de": "Elya-Nachrichtenanzeige", "fr": "Affichage des messages Elya",
+        "pt-PT": "Mensagens da Elya", "pl": "Wyświetlanie wiadomości Elya", "tr": "Elya mesaj gösterimi",
+        "th": "การแสดงข้อความ Elya", "uk": "Відображення повідомлень Elya", "ar": "عرض رسائل Elya",
+        "bg": "Показване на съобщения от Elya", "cs": "Zobrazení zpráv Elya", "da": "Visning af Elya-beskeder",
+        "nl": "Elya-berichten weergeven", "fi": "Elya-viestien näyttö", "el": "Εμφάνιση μηνυμάτων Elya",
+        "hu": "Elya-üzenetek megjelenítése", "id": "Tampilan pesan Elya", "it": "Visualizzazione messaggi Elya",
+        "ms": "Paparan mesej Elya", "no": "Visning av Elya-meldinger", "pt-BR": "Exibição de mensagens da Elya",
+        "ro": "Afișarea mesajelor Elya", "es-419": "Mensajes de Elya", "sv": "Visning av Elya-meddelanden",
+        "vi": "Hiển thị tin nhắn Elya", "hi": "Elya संदेश प्रदर्शन", "bn": "Elya বার্তা প্রদর্শন",
+        "ta": "Elya செய்தி காட்சி", "te": "Elya సందేశాల ప్రదర్శన", "mr": "Elya संदेश प्रदर्शन",
+        "ur": "Elya پیغامات کی نمائش", "fa": "نمایش پیام‌های Elya", "he": "תצוגת הודעות Elya",
+        "fil": "Pagpapakita ng mensahe ng Elya"
+      },
+      "default": "app",
+      "options": [
+        {
+          "value": "app",
+          "label": {
+            "zh-CN": "宠物自带气泡", "zh-TW": "寵物自帶氣泡", "en": "Pet's own bubble",
+            "es": "Burbuja de la mascota", "ja": "ペット独自の吹き出し", "ko": "펫 자체 말풍선",
+            "ru": "Собственное облачко питомца", "de": "Eigene Sprechblase des Haustiers", "fr": "Bulle du personnage",
+            "pt-PT": "Balão do mascote", "pl": "Własny dymek zwierzaka", "tr": "Evcil hayvanın balonu",
+            "th": "ฟองข้อความของสัตว์เลี้ยง", "uk": "Власна бульбашка улюбленця", "ar": "فقاعة الحيوان الأليف",
+            "bg": "Балонче на любимеца", "cs": "Vlastní bublina mazlíčka", "da": "Kæledyrets egen boble",
+            "nl": "Eigen tekstballon van huisdier", "fi": "Lemmikin oma puhekupla", "el": "Φούσκα του κατοικιδίου",
+            "hu": "A kedvenc saját buborékja", "id": "Balon pesan peliharaan", "it": "Fumetto del personaggio",
+            "ms": "Gelembung haiwan peliharaan", "no": "Kjæledyrets egen boble", "pt-BR": "Balão do mascote",
+            "ro": "Bula proprie a personajului", "es-419": "Burbuja de la mascota", "sv": "Husdjurets egen bubbla",
+            "vi": "Bong bóng của thú cưng", "hi": "पेट का अपना बबल", "bn": "পোষ্যের নিজস্ব বাবল",
+            "ta": "செல்லத்தின் சொந்த குமிழி", "te": "పెంపుడు జీవి సొంత బబుల్", "mr": "पाळीव पात्राचा बबल",
+            "ur": "پالتو کردار کا اپنا بلبلہ", "fa": "حباب خود حیوان خانگی", "he": "הבועה של חיית המחמד",
+            "fil": "Sariling bubble ng alaga"
+          }
+        },
+        {
+          "value": "host",
+          "label": {
+            "zh-CN": "Elya 宿主气泡", "zh-TW": "Elya 宿主氣泡", "en": "Elya host bubble",
+            "es": "Burbuja de Elya", "ja": "Elya の吹き出し", "ko": "Elya 호스트 말풍선",
+            "ru": "Облачко Elya", "de": "Elya-Sprechblase", "fr": "Bulle d'Elya",
+            "pt-PT": "Balão da Elya", "pl": "Dymek Elya", "tr": "Elya balonu",
+            "th": "ฟองข้อความ Elya", "uk": "Бульбашка Elya", "ar": "فقاعة Elya",
+            "bg": "Балонче на Elya", "cs": "Bublina Elya", "da": "Elyas boble",
+            "nl": "Elya-tekstballon", "fi": "Elyan puhekupla", "el": "Φούσκα Elya",
+            "hu": "Elya-buborék", "id": "Balon pesan Elya", "it": "Fumetto di Elya",
+            "ms": "Gelembung Elya", "no": "Elyas boble", "pt-BR": "Balão da Elya",
+            "ro": "Bula Elya", "es-419": "Burbuja de Elya", "sv": "Elyas bubbla",
+            "vi": "Bong bóng Elya", "hi": "Elya होस्ट बबल", "bn": "Elya হোস্ট বাবল",
+            "ta": "Elya ஹோஸ்ட் குமிழி", "te": "Elya హోస్ట్ బబుల్", "mr": "Elya होस्ट बबल",
+            "ur": "Elya میزبان بلبلہ", "fa": "حباب میزبان Elya", "he": "הבועה של Elya",
+            "fil": "Bubble ng Elya"
+          }
+        },
+        {
+          "value": "off",
+          "label": {
+            "zh-CN": "关闭 Elya 消息文字", "zh-TW": "關閉 Elya 訊息文字", "en": "Disable Elya message text",
+            "es": "Desactivar texto de Elya", "ja": "Elya のメッセージ文字を非表示", "ko": "Elya 메시지 텍스트 끄기",
+            "ru": "Отключить текст Elya", "de": "Elya-Nachrichtentext ausblenden", "fr": "Masquer le texte d'Elya",
+            "pt-PT": "Desativar texto da Elya", "pl": "Wyłącz tekst wiadomości Elya", "tr": "Elya mesaj metnini kapat",
+            "th": "ปิดข้อความ Elya", "uk": "Вимкнути текст Elya", "ar": "إيقاف نص رسائل Elya",
+            "bg": "Изключване на текста от Elya", "cs": "Vypnout text zpráv Elya", "da": "Slå Elya-beskedtekst fra",
+            "nl": "Elya-berichttekst uitschakelen", "fi": "Poista Elya-viestiteksti käytöstä", "el": "Απενεργοποίηση κειμένου Elya",
+            "hu": "Elya-üzenetszöveg kikapcsolása", "id": "Matikan teks pesan Elya", "it": "Disattiva il testo di Elya",
+            "ms": "Matikan teks mesej Elya", "no": "Slå av Elya-meldingstekst", "pt-BR": "Desativar texto da Elya",
+            "ro": "Dezactivează textul Elya", "es-419": "Desactivar texto de Elya", "sv": "Stäng av Elya-meddelandetext",
+            "vi": "Tắt chữ tin nhắn Elya", "hi": "Elya संदेश पाठ बंद करें", "bn": "Elya বার্তার লেখা বন্ধ করুন",
+            "ta": "Elya செய்தி உரையை அணை", "te": "Elya సందేశ వచనాన్ని ఆపివేయి", "mr": "Elya संदेश मजकूर बंद करा",
+            "ur": "Elya پیغامات کا متن بند کریں", "fa": "خاموش کردن متن پیام‌های Elya", "he": "כיבוי טקסט הודעות Elya",
+            "fil": "I-off ang teksto ng Elya"
+          }
+        }
+      ]
+    },
+    {
+      "key": "voiceEnabled",
+      "type": "boolean",
+      "label": {
+        "zh-CN": "Elya 语音播放", "zh-TW": "Elya 語音播放", "en": "Elya voice playback",
+        "es": "Reproducción de voz de Elya", "ja": "Elya の音声再生", "ko": "Elya 음성 재생",
+        "ru": "Воспроизведение голоса Elya", "de": "Elya-Sprachausgabe", "fr": "Lecture vocale d'Elya",
+        "pt-PT": "Reprodução de voz da Elya", "pl": "Odtwarzanie głosu Elya", "tr": "Elya ses oynatma",
+        "th": "การเล่นเสียง Elya", "uk": "Відтворення голосу Elya", "ar": "تشغيل صوت Elya",
+        "bg": "Възпроизвеждане на гласа на Elya", "cs": "Přehrávání hlasu Elya", "da": "Afspilning af Elyas stemme",
+        "nl": "Elya-stem afspelen", "fi": "Elyan äänen toisto", "el": "Αναπαραγωγή φωνής Elya",
+        "hu": "Elya-hang lejátszása", "id": "Pemutaran suara Elya", "it": "Riproduzione vocale di Elya",
+        "ms": "Main balik suara Elya", "no": "Avspilling av Elyas stemme", "pt-BR": "Reprodução de voz da Elya",
+        "ro": "Redarea vocii Elya", "es-419": "Reproducción de voz de Elya", "sv": "Uppspelning av Elyas röst",
+        "vi": "Phát giọng nói Elya", "hi": "Elya आवाज़ चलाएँ", "bn": "Elya কণ্ঠ প্লেব্যাক",
+        "ta": "Elya குரல் இயக்கம்", "te": "Elya వాయిస్ ప్లేబ్యాక్", "mr": "Elya आवाज प्लेबॅक",
+        "ur": "Elya آواز چلائیں", "fa": "پخش صدای Elya", "he": "השמעת הקול של Elya",
+        "fil": "Pag-play ng boses ng Elya"
+      },
+      "default": true
+    }
+  ],
   "operationGuide": [
     {
       "zh-CN": "点击头部或身体：摸头或互动；睡着时点击头部可以唤醒。",
@@ -64,15 +167,15 @@
       "fr": "Promenade tente un déplacement automatique. Grimper fonctionne près des bords. Cacher masque le personnage ; cliquez pour le ramener."
     },
     {
-      "zh-CN": "“说话”使用 Elya 的气泡和语音；“聊天”打开这只桌宠的 Elya 聊天窗口。",
-      "zh-TW": "「說話」使用 Elya 的氣泡和語音；「聊天」開啟這隻桌寵的 Elya 聊天視窗。",
-      "en": "Speak uses Elya's speech bubble and voice. Chat opens this pet's Elya chat window.",
-      "es": "Hablar usa la burbuja y la voz de Elya. Chat abre la conversación de esta mascota en Elya.",
-      "ja": "「話す」は Elya の吹き出しと音声を使います。「チャット」でこのキャラクターの Elya チャットを開きます。",
-      "ko": "말하기는 Elya의 말풍선과 음성을 사용합니다. 채팅은 이 캐릭터의 Elya 채팅 창을 엽니다.",
-      "ru": "«Говорить» использует облачко и голос Elya. «Чат» открывает окно чата Elya для этого питомца.",
-      "de": "Sprechen nutzt Elyas Sprechblase und Stimme. Chat öffnet das Elya-Chatfenster dieses Haustiers.",
-      "fr": "Parler utilise la bulle et la voix d'Elya. Chat ouvre la conversation Elya de ce personnage."
+      "zh-CN": "资源设置可选择宠物自带气泡、Elya 气泡或关闭 Elya 消息文字，语音独立开关；“聊天”打开这只宠物的聊天窗口。",
+      "zh-TW": "資源設定可選擇寵物自帶氣泡、Elya 氣泡或關閉 Elya 訊息文字，語音獨立開關；「聊天」開啟這隻寵物的聊天視窗。",
+      "en": "Resource settings select the pet's bubble, Elya's bubble or no Elya text; voice is independent. Chat opens this pet's chat window.",
+      "es": "Los ajustes eligen la burbuja de la mascota, la de Elya o ningún texto; la voz es independiente. Chat abre su conversación.",
+      "ja": "リソース設定でペットの吹き出し、Elya の吹き出し、文字非表示を選べます。音声は独立設定です。「チャット」で会話を開きます。",
+      "ko": "리소스 설정에서 펫 말풍선, Elya 말풍선, 텍스트 끄기를 선택합니다. 음성은 별도 설정이며 채팅으로 대화를 엽니다.",
+      "ru": "Настройки выбирают облачко питомца, Elya или отключение текста. Голос включается отдельно. «Чат» открывает разговор.",
+      "de": "Ressourceneinstellungen wählen Haustierblase, Elya-Blase oder keinen Text; Stimme ist separat. Chat öffnet das Gespräch.",
+      "fr": "Les réglages choisissent la bulle du personnage, d'Elya ou aucun texte ; la voix est indépendante. Chat ouvre la conversation."
     },
     {
       "zh-CN": "每只桌宠独立保存心情、精力、饱腹、水分、亲密和睡眠状态。",

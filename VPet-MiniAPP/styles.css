@@ -46,6 +46,13 @@ button { font: inherit; }
   top: 18px;
   left: 50%;
   max-width: 230px;
+  max-height: 120px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  overscroll-behavior: contain;
+  user-select: text;
+  cursor: pointer;
   margin: 0;
   padding: 10px 15px;
   transform: translate(-50%, -100%);
