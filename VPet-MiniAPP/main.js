@@ -629,6 +629,7 @@
 
   function drink() {
     if (state.asleep) return
+    clearActionClasses()
     state.hydration = clamp(state.hydration + 18)
     state.mood = clamp(state.mood + 2)
     playAnimation('switch-up', false, playBaseAnimation)
@@ -656,6 +657,7 @@
   function stopWork() {
     if (!working) return
     working = false
+    clearActionClasses()
     playAnimation('work-end', false, () => {
       app.classList.remove('is-working')
       activeState = 'idle'
@@ -675,6 +677,7 @@
       return
     }
     if (state.asleep || state.energy < 18 || state.fullness < 12 || state.hydration < 12) {
+      clearActionClasses()
       playAnimation(state.hydration < 12 ? 'switch-thirsty' : state.fullness < 12 ? 'switch-hunger' : 'switch-down', false, playBaseAnimation)
       showLocalMessage('现在状态不适合工作。')
       return
