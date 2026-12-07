@@ -2,16 +2,20 @@
 
 Reference: [LorisYounger/VPet](https://github.com/LorisYounger/VPet), commit `27e4fe28e76d8775e154b37f4df083f36bdf37c9`. Local source checkout: `/Users/bytedance/My/Upstream/VPet`.
 
-The comparison covers `vup.lps`, `GraphHelper.Move`, `MainDisplay`, `MainLogic`, and the original controller's body-relative geometry.
+The comparison covers independently audited source units in `vup.lps`, `GraphHelper.Move`, `GraphInfo`, `GraphCore`, `MainDisplay`, `MainLogic`, and controller geometry. The WPF runtime and its dependencies are not included.
 
-- All 16 movement rules now retain the source flags, speeds, intervals, locate lengths and continuation distances. Actor size scales native movement and edge thresholds from the original 500-unit coordinate system.
-- The original MOVE art is packaged locally: 534 PNGs in 98 sequences. `movement-sources.json` records each source path and SHA-256. `tools/import-movement-assets.py` reproduces the catalog from the source checkout.
-- Host-managed movement runs independently of animation loops and stops before the ending animation. Eligible direction changes use the original compatibility scoring and 2/5 selection probability.
-- StateONE/StateTWO use the original increasing loop counter and `1/(2+CountNomal)` transition probability. StateTWO returns to StateONE without replaying its start. Boring/squat use the original duration 20.
-- Replacing animations settles interrupted waits. Repeated touch extends the loop instead of restarting the start phase. Temporary interactions retain work state.
-- Lift anchors use the original `(290,128)` position; dynamic lift plays three times before the static sequence. Side hide uses the actor's edge distances and original visible extent. Wheel scaling remains available; hold scaling is excluded from the lift regions.
-- The optional Elya message display and independent voice setting remain available.
+- All 16 move rules retain the source flags, speed, 125ms interval, locate lengths and continuation distances. Native placement scales the original 500-unit actor geometry.
+- MOVE includes 534 original PNGs in 98 sequences; the action catalog includes another 2,566 original PNGs in 258 sequences. Both provenance files record source paths and SHA-256. Both import tools reproduce the catalogs. Default, touch, lift, sleep, speech, all ten idle graph families, states, switches, side-hide and calligraphy include their original available states and variants.
+- Graph selection follows the original state priority and selects variants at animation boundaries. Missing source phases complete without invented art; interrupted waits also settle.
+- Move ticks continue during the next compatible graph's start. Ordinary stops end movement before C, apply the original deferred reposition flag and 25% actor-boundary check, then return to the saved activity. Compatible selection retains the original direction score and 2/5 probability.
+- Default completions increment the shared normal count. The 15-second event cycle uses `max(20,200-count)`, with the original work multiplier and move/idle/state/temporary-sleep branches. StateONE/StateTWO retain their increasing loop counter, shared count and source transition probability. Temporary actions return to persistent work or sleep.
+- Long-press lift uses 300ms, the mode-specific `touchraised` rectangle and raise point. Three dynamic cycles precede static A/B; movement exceeding 20 original units resets the dynamic counter at the next animation boundary. The host's generic local drag anchor follows the pointer without adding another placement move per event. Release reads native geometry, clears stale side-hide state, then plays C or enters side-hide.
+- Stroking uses the original head/body boundary, left/right alternations and two-second reset. Touch during persistent sleep plays its animation and returns to sleep.
+- Health, mood and affection use the audited `CalMode` thresholds, including Ill. The selected needs/health subset of `FunctionSpend` advances both during runtime and restoration. Values retain fractional increments. This does not implement the original money, experience, store, buffs, other work types or complete economy.
+- Speaking uses actual host speech activity and remaining playback seconds, allowing C when at most two seconds remain, or when an unknown-length stream stops. Message acceptance and chat status no longer set a fixed 1.8/2.3-second speech deadline. App/host/off text rendering and voice remain independent.
 
-Elya protocol additions are generic: selected local placement bounds, four-edge docking, explicit boundary policy, and completed/cancelled motion results. VPet's character rules remain in this author project. The original WPF runtime is not included.
+The current snapshot is version 2, with required health and interaction timestamp fields. Version 1 snapshots are explicitly unsupported; no conversion, migration, reset or live installed-data edits were performed.
 
-Verification is static source/rule/resource comparison and host compilation. Actual desktop dragging, scaling and animation playback have not been visually verified in this task. This is an action-focused adaptation; it does not claim to reproduce the original game's complete economy, settings or plugin system.
+Generic host capabilities include selected actor bounds, four-edge docking, explicit boundary policy, motion completion/cancellation, local drag anchors and current-instance speech timing. Character behavior stays in this author project.
+
+Verification covers source/rule/resource checks and host type/UI/protocol checks. Actual import, desktop dragging, scaling, audio and rendered animation playback have not been performed in this task. This is an action-focused adaptation, not a claim to reproduce the complete game or plugin system.

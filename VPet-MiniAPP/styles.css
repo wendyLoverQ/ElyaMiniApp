@@ -173,10 +173,10 @@ meter { width: 100%; height: 14px; accent-color: var(--mint); }
 .vpet-hit { position: absolute; cursor: grab; outline: none; }
 .vpet-hit:active { cursor: grabbing; }
 .vpet-hit:focus-visible { filter: drop-shadow(0 0 7px #fff18b); }
-.vpet-head-hit { top: 13.44px; left: 133.56px; width: 158.76px; height: 149.52px; }
-.vpet-body-hit { top: 173.04px; left: 139.44px; width: 136.92px; height: 114.24px; }
-.vpet-raised-hit { display: none; top: 42px; left: 0; width: 420px; height: 168px; }
-.app.is-raised .vpet-raised-hit { display: block; }
+.vpet-head-hit { z-index: 1; top: 13.44px; left: 133.56px; width: 158.76px; height: 149.52px; }
+.vpet-body-hit { z-index: 1; top: 173.04px; left: 139.44px; width: 136.92px; height: 114.24px; }
+.vpet-raised-hit { top: 42px; left: 0; width: 420px; height: 168px; }
+.app.is-ill .vpet-raised-hit { top: 168px; height: 252px; }
 
 .ambient-stars { position: absolute; inset: 30px 10px 20px; pointer-events: none; opacity: 0; }
 .ambient-stars i { position: absolute; width: 9px; height: 9px; transform: rotate(45deg); border-radius: 2px; background: #fff39b; box-shadow: 0 0 10px #f6dc68; animation: star-pop 850ms ease-out infinite; }

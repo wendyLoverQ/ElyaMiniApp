@@ -12,7 +12,7 @@
     bottomGreater: 128
   })
 
-  const modes = Object.freeze({ happy: 2, normal: 4, poor: 8 })
+  const modes = Object.freeze({ happy: 2, normal: 4, poor: 8, ill: 16 })
 
   const moves = Object.freeze([
     Object.freeze({ id: 'climb-left-up', graph: 'climb-left', modeType: 14, locate: 'left', locateLength: 145, triggerType: 65, trigger: { left: 100, top: 200 }, checkType: 64, check: { top: 100 }, speedX: 0, speedY: -10, interval: 125, distance: 7 }),
@@ -47,9 +47,143 @@
   }
 
   function modeFromState(state) {
-    if (state.mood >= 80 && state.energy >= 35 && state.fullness >= 30 && state.hydration >= 30) return modes.happy
-    if (state.mood < 35 || state.energy < 25 || state.fullness < 25 || state.hydration < 25) return modes.poor
+    const healthThreshold = 60 - (state.mood >= 80 ? 12 : 0) - (state.affection >= 80 ? 12 : state.affection >= 40 ? 6 : 0)
+    if (state.health <= healthThreshold / 2) return modes.ill
+    if (state.health <= healthThreshold) return modes.poor
+    const feelingThreshold = .90 - (state.affection >= 80 ? .20 : state.affection >= 40 ? .10 : 0)
+    if (state.mood / 100 >= feelingThreshold) return modes.happy
+    if (state.mood / 100 <= feelingThreshold / 2) return modes.poor
     return modes.normal
+  }
+
+  // TRAE / GPT-6 / model ID unavailable: independently audited MainLogic.FunctionSpend needs/health subset.
+  function advanceState(state, timePass, now, working, random = Math.random) {
+    const clamp = (value) => Math.max(0, Math.min(100, value))
+    const add = (key, value) => { state[key] = clamp(state[key] + value) }
+    const needs = (key, value) => {
+      const debt = Math.min(0, state[key] + value)
+      add(key, value)
+      add('affection', debt / 2)
+    }
+    const freeMinutes = Math.max(0, now - state.lastInteractionAt) / 60000
+    const moodDrop = freeMinutes < 1 ? 0 : Math.min(Math.sqrt(freeMinutes) * timePass / 4, 100 / 800)
+    if (state.asleep) {
+      add('energy', timePass * 2)
+      add('fullness', timePass)
+      if (state.fullness <= 25) add('fullness', timePass)
+      else if (state.fullness >= 75) add('health', timePass * 2)
+      add('hydration', timePass)
+      if (state.hydration >= 25) add('hydration', timePass)
+      else if (state.hydration >= 75) add('health', timePass * 2)
+      state.lastInteractionAt = now
+    } else if (working) {
+      let food = timePass, drink = timePass, health = -2
+      if (state.energy > 25 + food * .3 + drink * .3) {
+        add('energy', -(food + drink) * .3)
+        food *= .7
+        drink *= .7
+      }
+      for (const [key, need] of [['fullness', food], ['hydration', drink]]) {
+        if (state[key] <= 25) {
+          needs(key, -need / 2)
+          if (state.energy >= need) add('energy', -need)
+          health -= 2
+        } else {
+          needs(key, -need)
+          if (state[key] >= 60) health += 1 + Math.floor(random() * 2)
+        }
+      }
+      if (health > 0) add('health', health * timePass)
+      needs('mood', -moodDrop)
+    } else {
+      let health = -2
+      for (const key of ['fullness', 'hydration']) {
+        if (state[key] >= 50) {
+          needs(key, -timePass)
+          add('energy', timePass)
+          if (state[key] >= 75) health += 1 + Math.floor(random() * 2)
+        } else if (state[key] <= 25) {
+          add('health', -random() * timePass)
+          health -= 2
+        }
+      }
+      if (health > 0) add('health', health * timePass)
+      needs('fullness', -timePass)
+      needs('hydration', -timePass)
+      needs('mood', -moodDrop)
+    }
+    if (state.mood >= 75) {
+      if (state.mood >= 90) add('affection', timePass)
+      add('health', timePass)
+    } else if (state.mood <= 25) add('affection', -timePass)
+    state.updatedAt = now
+  }
+
+  function modeName(mode) {
+    return Object.keys(modes).find((name) => modes[name] === mode)
+  }
+
+  // TRAE / GPT-6 / model ID unavailable: original GraphCore state-priority selection, without protocol/data adaptation.
+  function graphCandidates(graph, mode, phase, findList = false) {
+    if (!graph) return []
+    const order = ['happy', 'normal', 'poor', 'ill']
+    const index = order.indexOf(modeName(mode))
+    const exact = graph[order[index]]?.[phase] ?? []
+    if (exact.length) return exact
+    if (mode === modes.ill && !findList) return []
+    if (index + 1 < 3 && graph[order[index + 1]]?.[phase]?.length) return graph[order[index + 1]][phase]
+    if (index - 1 >= (findList ? 0 : 1) && graph[order[index - 1]]?.[phase]?.length) return graph[order[index - 1]][phase]
+    return order.filter((name) => findList || name !== 'ill').flatMap((name) => graph[name]?.[phase] ?? [])
+  }
+
+  function idleRoll(count, working, random = Math.random) {
+    const range = Math.max(20, 200 - count)
+    return Math.floor(random() * (working ? 2 * range + 20 : range))
+  }
+
+  function raisePoint(mode) {
+    return mode === modes.ill ? { x: 225, y: 115 } : { x: 290, y: 128 }
+  }
+
+  function canRaise(point, mode) {
+    const top = mode === modes.ill ? 200 : 50
+    const height = mode === modes.ill ? 300 : 200
+    return point.x >= 0 && point.x <= 500 && point.y >= top && point.y <= top + height
+  }
+
+  // TRAE / GPT-6 / model ID unavailable: original two-second, left/right alternation counter in 500-unit coordinates.
+  function wave(previous, point, now, idle, matchingTouch) {
+    if (now - previous.at > 2000) Object.assign(previous, { count: 0, switches: 0, left: null, head: null })
+    previous.at = now
+    const head = point.y < 200
+    if (previous.head !== null && previous.head !== head) {
+      if (previous.switches++ > 150) previous.at = -Infinity
+      return null
+    }
+    previous.head = head
+    let active = false
+    if (point.x < 200 && previous.left !== true) { previous.left = true; active = true }
+    if (point.x > 300 && previous.left !== false) { previous.left = false; active = true }
+    if (active && previous.count++ > 4 && (previous.count >= 10 || idle || matchingTouch === (head ? 'head' : 'body'))) return head ? 'head' : 'body'
+    return null
+  }
+
+  function positionOutside(placement) {
+    const edges = placement.edgeDistances
+    return (edges.top < -.25 * placement.height && edges.bottom < placement.workArea.height) ||
+      (edges.bottom < -.25 * placement.height && edges.top < placement.workArea.height) ||
+      (edges.left < -.25 * placement.width && edges.right < placement.workArea.width) ||
+      (edges.right < -.25 * placement.width && edges.left < placement.workArea.width)
+  }
+
+  function resetDelta(placement) {
+    const edges = placement.edgeDistances
+    let x = 0, y = 0
+    if (edges.top < -.25 * placement.height && edges.bottom < placement.workArea.height) y = -edges.top
+    else if (edges.bottom < -.25 * placement.height && edges.top < placement.workArea.height) y = edges.bottom
+    if (edges.left < -.25 * placement.width && edges.right < placement.workArea.width) x = -edges.left
+    else if (edges.right < -.25 * placement.width && edges.left < placement.workArea.width) x = edges.right
+    return { x, y }
   }
 
   function originalEdges(placement) {
@@ -91,5 +225,9 @@
     })
   }
 
-  window.VPET_BEHAVIOR_RULES = Object.freeze({ direction, modes, moves, modeFromState, triggered, checked, availableMoves, compatibleMoves, sideHideEdge, shouldContinue })
+  window.VPET_BEHAVIOR_RULES = Object.freeze({
+    direction, modes, moves, modeFromState, modeName, advanceState, graphCandidates, idleRoll,
+    raisePoint, canRaise, wave, positionOutside, resetDelta,
+    triggered, checked, availableMoves, compatibleMoves, sideHideEdge, shouldContinue
+  })
 })()

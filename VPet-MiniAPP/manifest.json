@@ -112,15 +112,15 @@
   ],
   "operationGuide": [
     {
-      "zh-CN": "点击头部或身体：摸头或互动；睡着时点击头部可以唤醒。",
-      "zh-TW": "點擊頭部或身體：摸頭或互動；睡著時點擊頭部可以喚醒。",
-      "en": "Click the head or body to interact. Click the head while asleep to wake the pet.",
-      "es": "Haz clic en la cabeza o el cuerpo para interactuar. Toca la cabeza cuando duerma para despertarla.",
-      "ja": "頭や体をクリックしてふれあえます。眠っているときは頭をクリックすると起きます。",
-      "ko": "머리나 몸을 클릭해 교감하세요. 잠들었을 때 머리를 클릭하면 깨어납니다.",
-      "ru": "Нажмите на голову или тело для взаимодействия. Нажатие на голову разбудит спящего питомца.",
-      "de": "Kopf oder Körper anklicken, um zu interagieren. Ein Klick auf den Kopf weckt das schlafende Haustier.",
-      "fr": "Cliquez sur la tête ou le corps pour interagir. Cliquez sur la tête pendant le sommeil pour le réveiller."
+      "zh-CN": "点击头部或身体互动；左右往返抚摸也可触发。睡眠中互动后继续睡眠，用“休息”唤醒。",
+      "zh-TW": "點擊頭部或身體互動；左右往返撫摸也可觸發。睡眠中互動後繼續睡眠，用「休息」喚醒。",
+      "en": "Click the head or body, or stroke left and right. Sleeping pets return to sleep after interaction; use Rest to wake.",
+      "es": "Toca la cabeza o el cuerpo, o acaricia de izquierda a derecha. Tras interactuar sigue durmiendo; usa Descansar para despertarla.",
+      "ja": "頭や体をクリック、または左右に撫でてふれあえます。睡眠中はふれあい後も眠ります。「休憩」で起こします。",
+      "ko": "머리나 몸을 클릭하거나 좌우로 쓰다듬으세요. 수면 중에는 교감 후 다시 잡니다. 휴식으로 깨우세요.",
+      "ru": "Нажмите на голову или тело либо гладьте влево-вправо. После взаимодействия сон продолжается; «Отдых» пробуждает питомца.",
+      "de": "Kopf oder Körper anklicken oder links und rechts streicheln. Nach der Interaktion schläft es weiter; Ruhe weckt es.",
+      "fr": "Cliquez sur la tête ou le corps, ou caressez de gauche à droite. Le sommeil reprend après l'interaction ; Repos le réveille."
     },
     {
       "zh-CN": "按住角色并用左键拖动：提起角色，移动到桌面上的其他位置。",
@@ -178,15 +178,15 @@
       "fr": "Les réglages choisissent la bulle du personnage, d'Elya ou aucun texte ; la voix est indépendante. Chat ouvre la conversation."
     },
     {
-      "zh-CN": "每只桌宠独立保存心情、精力、饱腹、水分、亲密和睡眠状态。",
-      "zh-TW": "每隻桌寵獨立儲存心情、精力、飽足、水分、親密和睡眠狀態。",
-      "en": "Each pet independently saves its mood, energy, fullness, hydration, affection and sleep state.",
-      "es": "Cada mascota guarda por separado su ánimo, energía, saciedad, hidratación, afecto y sueño.",
-      "ja": "気分、元気、満腹度、水分、親密度、睡眠状態はキャラクターごとに個別保存されます。",
-      "ko": "기분, 에너지, 포만감, 수분, 친밀도, 수면 상태는 캐릭터마다 개별 저장됩니다.",
-      "ru": "Настроение, энергия, сытость, вода, привязанность и сон сохраняются отдельно для каждого питомца.",
-      "de": "Stimmung, Energie, Sättigung, Wasser, Zuneigung und Schlaf werden für jedes Haustier getrennt gespeichert.",
-      "fr": "Humeur, énergie, satiété, hydratation, affection et sommeil sont sauvegardés séparément pour chaque personnage."
+      "zh-CN": "每只桌宠独立保存心情、精力、饱腹、水分、亲密、健康和睡眠状态。",
+      "zh-TW": "每隻桌寵獨立儲存心情、精力、飽足、水分、親密、健康和睡眠狀態。",
+      "en": "Each pet independently saves its mood, energy, fullness, hydration, affection, health and sleep state.",
+      "es": "Cada mascota guarda por separado su ánimo, energía, saciedad, hidratación, afecto, salud y sueño.",
+      "ja": "気分、元気、満腹度、水分、親密度、健康、睡眠状態はキャラクターごとに個別保存されます。",
+      "ko": "기분, 에너지, 포만감, 수분, 친밀도, 건강, 수면 상태는 캐릭터마다 개별 저장됩니다.",
+      "ru": "Настроение, энергия, сытость, вода, привязанность, здоровье и сон сохраняются отдельно для каждого питомца.",
+      "de": "Stimmung, Energie, Sättigung, Wasser, Zuneigung, Gesundheit und Schlaf werden für jedes Haustier getrennt gespeichert.",
+      "fr": "Humeur, énergie, satiété, hydratation, affection, santé et sommeil sont sauvegardés séparément pour chaque personnage."
     },
     "动画来源：《虚拟桌宠模拟器》萝莉斯动画 / VPet-Simulator. © 深圳市零版计算机有限公司。",
     "https://github.com/LorisYounger/VPet",
