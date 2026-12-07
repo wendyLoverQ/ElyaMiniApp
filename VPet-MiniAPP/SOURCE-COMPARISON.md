@@ -2,7 +2,7 @@
 
 Reference: [LorisYounger/VPet](https://github.com/LorisYounger/VPet), commit `27e4fe28e76d8775e154b37f4df083f36bdf37c9`. Local source checkout: `/Users/bytedance/My/Upstream/VPet`.
 
-Public Elya author contract: [elya-mini-app-skill](https://github.com/wendyLoverQ/elya-mini-app-skill), commit `bbf71ff3d9a21d2c8450a5a86bfc46e8e9c8afe1`. Host implementation: Elya `2026.12.8.3.2677`, commit `15fbb35f28c798bb8ece956b9844c8684dce9b00`.
+Public Elya author contract: [elya-mini-app-skill](https://github.com/wendyLoverQ/elya-mini-app-skill), commit `bbf71ff3d9a21d2c8450a5a86bfc46e8e9c8afe1`. Host implementation: Elya `2026.12.8.4.2678`, commit `94e9eb383517e721b8db34adb4e002bc2477aefe`.
 
 The comparison covers independently audited source units in `vup.lps`, `GraphHelper.Move`, `GraphInfo`, `GraphCore`, `MainDisplay`, `MainLogic`, and controller geometry. The WPF runtime and its dependencies are not included.
 

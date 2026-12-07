@@ -1161,6 +1161,13 @@
     } else if (type === 'hidden' || type === 'paused') {
       isVisible = false
       paused = true
+      window.clearTimeout(pointerDownAt)
+      pointerDownAt = 0
+      raised = false
+      dragActive = false
+      suppressNextClick = false
+      runtime?.setDragAnchor(null)
+      app.classList.remove('is-raised')
       app.classList.add('is-paused')
       window.clearTimeout(idleTimer)
       clearActionClasses()
@@ -1239,9 +1246,12 @@
         if (['walk', 'climb', 'dock'].includes(button.dataset.action)) button.disabled = !permissions.includes('hostPlacement')
         else if (button.dataset.action === 'chat') button.disabled = !permissions.includes('hostActions')
       }
-      if (!permissions.includes('hostPlacement') && hostMotionActive) {
+      if (!permissions.includes('hostPlacement')) {
         hostMotionActive = false
-        clearActionClasses()
+        dockedEdge = null
+        sideRiseActive = false
+        app.classList.remove('is-docked')
+        if (ready) clearActionClasses()
       }
       if (ready && permissions.includes('hostPlacement')) {
         runtime.placement.setBounds({ x: 0, y: 112, width: 420, height: 420 })
