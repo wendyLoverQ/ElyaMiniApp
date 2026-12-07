@@ -134,26 +134,26 @@
       "fr": "Maintenez le bouton gauche et faites glisser le personnage pour le soulever et le déplacer sur le bureau."
     },
     {
-      "zh-CN": "右键角色打开操作栏：“状态”查看数值，“点心”和“喝水”补充饱腹和水分。",
-      "zh-TW": "右鍵角色開啟操作列：「狀態」查看數值，「點心」和「喝水」補充飽足和水分。",
-      "en": "Right-click the pet for controls. Status shows its needs; Snack and Drink restore fullness and hydration.",
-      "es": "Haz clic derecho para ver los controles. Estado muestra sus necesidades; Aperitivo y Beber reponen comida y agua.",
-      "ja": "右クリックで操作バーを開きます。「状態」で数値を確認し、「おやつ」「水」で満腹度と水分を補給します。",
-      "ko": "캐릭터를 우클릭하면 조작 메뉴가 열립니다. 상태를 확인하고 간식과 물로 포만감과 수분을 채우세요.",
-      "ru": "Правый щелчок открывает панель. «Состояние» показывает потребности; перекус и вода восполняют сытость и влагу.",
-      "de": "Rechtsklick öffnet die Bedienleiste. Status zeigt Bedürfnisse; Snack und Trinken erhöhen Sättigung und Wasser.",
-      "fr": "Le clic droit ouvre les commandes. État affiche les besoins ; Goûter et Boire rétablissent satiété et hydratation."
+      "zh-CN": "右键打开操作栏。动作菜单选择表现；点心、喝水和礼物选择道具并播放原版三层动画。",
+      "zh-TW": "右鍵開啟操作列。動作選單選擇表現；點心、喝水和禮物選擇道具並播放原版三層動畫。",
+      "en": "Right-click for controls. Actions selects appearances; Snack, Drink and Gift select visual props and play original layered animations.",
+      "es": "Clic derecho para controles. Acciones elige expresiones; Merienda, Beber y Regalo seleccionan objetos y animaciones originales.",
+      "ja": "右クリックで操作バー。動作から表情を選び、おやつ・水・贈り物で道具付きの原版アニメーションを再生します。",
+      "ko": "우클릭으로 조작 메뉴를 엽니다. 동작으로 표정을 고르고 간식·물·선물로 원본 소품 애니메이션을 재생합니다.",
+      "ru": "Правый щелчок открывает команды. Действия выбирают облик; перекус, питьё и подарок запускают оригинальные анимации с предметами.",
+      "de": "Rechtsklick öffnet die Steuerung. Aktionen wählen den Ausdruck; Snack, Trinken und Geschenk spielen Originalanimationen mit Requisiten.",
+      "fr": "Clic droit pour les commandes. Actions choisit l’expression ; Goûter, Boire et Cadeau lancent les animations originales avec objets."
     },
     {
-      "zh-CN": "“工作”开始写字，再点一次结束；“休息”切换睡眠和清醒。状态过低时无法开始工作。",
-      "zh-TW": "「工作」開始寫字，再點一次結束；「休息」切換睡眠和清醒。狀態過低時無法開始工作。",
-      "en": "Work starts writing; click again to stop. Rest toggles sleep. Work requires enough energy, food and water.",
-      "es": "Trabajar inicia la escritura; pulsa otra vez para parar. Descansar alterna el sueño. Se requiere energía, comida y agua.",
-      "ja": "「仕事」で書き始め、もう一度押すと終了します。「休憩」で睡眠を切り替えます。状態が低いと仕事できません。",
-      "ko": "일하기를 누르면 글을 쓰고 다시 누르면 멈춥니다. 휴식으로 수면을 전환합니다. 상태가 낮으면 일할 수 없습니다.",
-      "ru": "«Работа» начинает письмо, повторное нажатие завершает его. «Отдых» переключает сон. Для работы нужны силы, еда и вода.",
-      "de": "Arbeit startet das Schreiben; erneut klicken zum Beenden. Ruhe schaltet Schlaf um. Arbeit braucht Energie, Nahrung und Wasser.",
-      "fr": "Travail lance l'écriture ; cliquez à nouveau pour arrêter. Repos bascule le sommeil. Il faut assez d'énergie, de nourriture et d'eau."
+      "zh-CN": "工作学习菜单提供 13 种循环表现，再点工作学习结束；休息切换睡眠。没有养成数值、购买、等级或奖励。",
+      "zh-TW": "工作學習選單提供 13 種循環表現，再點工作學習結束；休息切換睡眠。沒有養成數值、購買、等級或獎勵。",
+      "en": "Work & study offers 13 looping actions; click again to stop. Rest toggles sleep. There are no growth stats, purchases, levels or rewards.",
+      "es": "Trabajo y estudio ofrece 13 acciones; pulsa otra vez para parar. Descansar cambia el sueño. Sin estadísticas, compras, niveles ni premios.",
+      "ja": "仕事と勉強で13種類の動作を選び、もう一度押すと停止。休憩で睡眠を切替。育成値・購入・レベル・報酬はありません。",
+      "ko": "일과 공부에서 13가지 동작을 선택하고 다시 누르면 멈춥니다. 휴식은 수면 전환입니다. 육성 수치·구매·레벨·보상은 없습니다.",
+      "ru": "Работа и учёба: 13 циклических действий, повторное нажатие останавливает. Отдых переключает сон. Нет развития, покупок, уровней и наград.",
+      "de": "Arbeit und Lernen bietet 13 Schleifen; erneut klicken zum Stoppen. Ruhe schaltet Schlaf um. Keine Werte, Käufe, Stufen oder Belohnungen.",
+      "fr": "Travail et études propose 13 boucles ; recliquez pour arrêter. Repos bascule le sommeil. Aucun niveau, achat, statistique ou récompense."
     },
     {
       "zh-CN": "“散步”尝试自动移动；靠近左右桌面边缘可用“攀爬”。“躲边”切换侧边隐藏，隐藏后点击角色可返回。",
@@ -178,15 +178,15 @@
       "fr": "Les réglages choisissent la bulle du personnage, d'Elya ou aucun texte ; la voix est indépendante. Chat ouvre la conversation."
     },
     {
-      "zh-CN": "每只桌宠独立保存心情、精力、饱腹、水分、亲密、健康和睡眠状态。",
-      "zh-TW": "每隻桌寵獨立儲存心情、精力、飽足、水分、親密、健康和睡眠狀態。",
-      "en": "Each pet independently saves its mood, energy, fullness, hydration, affection, health and sleep state.",
-      "es": "Cada mascota guarda por separado su ánimo, energía, saciedad, hidratación, afecto, salud y sueño.",
-      "ja": "気分、元気、満腹度、水分、親密度、健康、睡眠状態はキャラクターごとに個別保存されます。",
-      "ko": "기분, 에너지, 포만감, 수분, 친밀도, 건강, 수면 상태는 캐릭터마다 개별 저장됩니다.",
-      "ru": "Настроение, энергия, сытость, вода, привязанность, здоровье и сон сохраняются отдельно для каждого питомца.",
-      "de": "Stimmung, Energie, Sättigung, Wasser, Zuneigung, Gesundheit und Schlaf werden für jedes Haustier getrennt gespeichert.",
-      "fr": "Humeur, énergie, satiété, hydratation, affection, santé et sommeil sont sauvegardés séparément pour chaque personnage."
+      "zh-CN": "每只桌宠独立保存表现、睡眠和当前循环动作；暂停时动画停止，恢复后回到原来的表现。",
+      "zh-TW": "每隻桌寵獨立儲存表現、睡眠和目前循環動作；暫停時動畫停止，恢復後回到原來的表現。",
+      "en": "Each pet saves its appearance, sleep and current looping action independently. Pause stops animation; resume restores its presentation.",
+      "es": "Cada mascota guarda su expresión, sueño y acción. Pausar detiene la animación; reanudar recupera la expresión.",
+      "ja": "表情・睡眠・ループ動作はキャラクターごとに保存。一時停止でアニメーションが止まり、再開すると元の動作に戻ります。",
+      "ko": "표정·수면·반복 동작은 개별 저장됩니다. 일시 정지하면 애니메이션이 멈추고 재개하면 이전 동작으로 돌아갑니다.",
+      "ru": "Облик, сон и циклическое действие сохраняются отдельно. Пауза останавливает анимацию, продолжение возвращает прежний облик.",
+      "de": "Ausdruck, Schlaf und Schleife werden getrennt gespeichert. Pause stoppt die Animation; Fortsetzen stellt die Darstellung wieder her.",
+      "fr": "Expression, sommeil et boucle sont sauvegardés séparément. La pause arrête l’animation ; la reprise restaure la présentation."
     },
     "动画来源：《虚拟桌宠模拟器》萝莉斯动画 / VPet-Simulator. © 深圳市零版计算机有限公司。",
     "https://github.com/LorisYounger/VPet",

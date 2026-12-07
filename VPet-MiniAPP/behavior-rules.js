@@ -47,76 +47,8 @@
   }
 
   function modeFromState(state) {
-    const healthThreshold = 60 - (state.mood >= 80 ? 12 : 0) - (state.affection >= 80 ? 12 : state.affection >= 40 ? 6 : 0)
-    if (state.health <= healthThreshold / 2) return modes.ill
-    if (state.health <= healthThreshold) return modes.poor
-    const feelingThreshold = .90 - (state.affection >= 80 ? .20 : state.affection >= 40 ? .10 : 0)
-    if (state.mood / 100 >= feelingThreshold) return modes.happy
-    if (state.mood / 100 <= feelingThreshold / 2) return modes.poor
-    return modes.normal
-  }
-
-  // TRAE / GPT-6 / model ID unavailable: independently audited MainLogic.FunctionSpend needs/health subset.
-  function advanceState(state, timePass, now, working, random = Math.random) {
-    const clamp = (value) => Math.max(0, Math.min(100, value))
-    const add = (key, value) => { state[key] = clamp(state[key] + value) }
-    const needs = (key, value) => {
-      const debt = Math.min(0, state[key] + value)
-      add(key, value)
-      add('affection', debt / 2)
-    }
-    const freeMinutes = Math.max(0, now - state.lastInteractionAt) / 60000
-    const moodDrop = freeMinutes < 1 ? 0 : Math.min(Math.sqrt(freeMinutes) * timePass / 4, 100 / 800)
-    if (state.asleep) {
-      add('energy', timePass * 2)
-      add('fullness', timePass)
-      if (state.fullness <= 25) add('fullness', timePass)
-      else if (state.fullness >= 75) add('health', timePass * 2)
-      add('hydration', timePass)
-      if (state.hydration >= 25) add('hydration', timePass)
-      else if (state.hydration >= 75) add('health', timePass * 2)
-      state.lastInteractionAt = now
-    } else if (working) {
-      let food = timePass, drink = timePass, health = -2
-      if (state.energy > 25 + food * .3 + drink * .3) {
-        add('energy', -(food + drink) * .3)
-        food *= .7
-        drink *= .7
-      }
-      for (const [key, need] of [['fullness', food], ['hydration', drink]]) {
-        if (state[key] <= 25) {
-          needs(key, -need / 2)
-          if (state.energy >= need) add('energy', -need)
-          health -= 2
-        } else {
-          needs(key, -need)
-          if (state[key] >= 60) health += 1 + Math.floor(random() * 2)
-        }
-      }
-      if (health > 0) add('health', health * timePass)
-      needs('mood', -moodDrop)
-    } else {
-      let health = -2
-      for (const key of ['fullness', 'hydration']) {
-        if (state[key] >= 50) {
-          needs(key, -timePass)
-          add('energy', timePass)
-          if (state[key] >= 75) health += 1 + Math.floor(random() * 2)
-        } else if (state[key] <= 25) {
-          add('health', -random() * timePass)
-          health -= 2
-        }
-      }
-      if (health > 0) add('health', health * timePass)
-      needs('fullness', -timePass)
-      needs('hydration', -timePass)
-      needs('mood', -moodDrop)
-    }
-    if (state.mood >= 75) {
-      if (state.mood >= 90) add('affection', timePass)
-      add('health', timePass)
-    } else if (state.mood <= 25) add('affection', -timePass)
-    state.updatedAt = now
+    if (!Object.hasOwn(modes, state.mode)) throw new TypeError('Unknown VPet appearance mode')
+    return modes[state.mode]
   }
 
   function modeName(mode) {
@@ -226,7 +158,7 @@
   }
 
   window.VPET_BEHAVIOR_RULES = Object.freeze({
-    direction, modes, moves, modeFromState, modeName, advanceState, graphCandidates, idleRoll,
+    direction, modes, moves, modeFromState, modeName, graphCandidates, idleRoll,
     raisePoint, canRaise, wave, positionOutside, resetDelta,
     triggered, checked, availableMoves, compatibleMoves, sideHideEdge, shouldContinue
   })

@@ -15,7 +15,8 @@ source = args.source.resolve()
 prefix = "VPet-Simulator.Windows/mod/0000_core/pet/vup/"
 folders = [
     "Default", "Touch_Head", "Touch_Body", "Raise", "Sleep", "Say", "IDEL",
-    "StartUP", "Shutdown", "State", "Switch", "WORK/Calligraphy",
+    "StartUP", "Shutdown", "State", "Switch", "WORK", "Eat", "Drink", "Gift",
+    "Pinch", "Music", "Think", "LevelUP", "BDay", "Common",
     "SideHide_Left_Main", "SideHide_Left_Rise", "SideHide_Right_Main", "SideHide_Right_Rise",
 ]
 types = [
@@ -26,6 +27,41 @@ types = [
 ]
 commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=source, text=True).strip()
 paths = subprocess.check_output(["git", "ls-tree", "-rz", "--name-only", "HEAD", prefix], cwd=source).decode().split("\0")
+subprocess.run(["git", "sparse-checkout", "add", "/" + prefix], cwd=source, check=True)
+
+def fields(line):
+    parts = line.strip().split(":|")
+    result = {}
+    for part in parts:
+        if "#" in part:
+            key, value = part.split("#", 1)
+            result[key.lower()] = value.rstrip(":|")
+    return result
+
+# TRAE / GPT-6 / model ID unavailable: explicit info.lps overrides folder-derived graph metadata.
+overrides, food_graphs = {}, {}
+for info_path in sorted(path for path in paths if path.endswith("/info.lps")):
+    for line in (source / info_path).read_text(encoding="utf-8-sig").splitlines():
+        if line.startswith("PNGAnimation#"):
+            info = fields(line)
+            folder = str(Path(info_path).parent / info["path"].replace("\\", "/")).removeprefix(prefix)
+            overrides[folder] = {
+                "type": info.get("graph", "Common"),
+                "name": info["pnganimation"],
+                "mode": {"nomal": "normal", "poorcondition": "poor"}.get(info.get("mode", "nomal").lower(), info.get("mode", "normal").lower()),
+            }
+        elif line.startswith("FoodAnimation#"):
+            info = fields(line)
+            frames = []
+            i = 0
+            while f"a{i}" in info:
+                values = [float(value) for value in info[f"a{i}"].split(",")]
+                frames.append(values)
+                i += 1
+            mode = {"nomal": "normal", "poorcondition": "poor"}.get(info.get("mode", "nomal").lower(), info.get("mode", "normal").lower())
+            food_graphs.setdefault(info["foodanimation"], {})[mode] = {
+                "front": info["front_lay"], "back": info["back_lay"], "frames": frames,
+            }
 groups = collections.defaultdict(list)
 for path in paths:
     if not path.endswith(".png") or not any(path.startswith(prefix + folder + "/") for folder in folders):
@@ -48,7 +84,7 @@ for path in paths:
                 del tokens[start:start + len(parts)]
                 break
     if graph_type is None:
-        raise ValueError(f"Unknown graph type: {folder}")
+        graph_type = "Common"
     phase = "single"
     for token, value in [("a", "start"), ("b", "loop"), ("c", "end"), ("single", "single")]:
         if token in tokens:
@@ -58,6 +94,8 @@ for path in paths:
     while tokens and (re.fullmatch(r"\d+(?:\.\d+)?", tokens[-1]) or tokens[-1].startswith("~")):
         tokens.pop()
     graph_name = tokens[-1] if tokens else graph_type.lower()
+    if folder in overrides:
+        graph_type, graph_name, mode = (overrides[folder][key] for key in ("type", "name", "mode"))
     frame = re.search(r"(\d+)_(\d+)\.png$", name)
     bare_frame = re.fullmatch(r"(\d+)\.png", name)
     if frame is None and bare_frame is None:
@@ -86,12 +124,13 @@ for (graph_type, graph_name, mode, phase, folder), frames in sorted(groups.items
 
 (root / "action-catalog.js").write_text(
     "// Generated from original VPet graph folders. TRAE / GPT-6 / model ID unavailable.\n"
-    "window.VPET_ACTION_CATALOG = Object.freeze(" + json.dumps({"sequences": sequences, "graphs": graphs}, indent=2) + ")\n"
+    "window.VPET_ACTION_CATALOG = Object.freeze(" + json.dumps({"sequences": sequences, "graphs": graphs, "foodGraphs": food_graphs}, indent=2) + ")\n"
 )
 (root / "action-sources.json").write_text(json.dumps({
     "repository": "https://github.com/LorisYounger/VPet", "commit": commit, "frames": records
 }, ensure_ascii=False, indent=2) + "\n")
-for asset in (root / "assets").glob("*.png"):
-    if not asset.name.startswith(("art-", "move-")):
+files = {record["file"] for record in records}
+for asset in (root / "assets").glob("art-*.png"):
+    if asset.relative_to(root).as_posix() not in files:
         asset.unlink()
 print(f"Extracted {len(records)} source-identical PNGs, {len(sequences)} sequences, {len(graphs)} graph types.")

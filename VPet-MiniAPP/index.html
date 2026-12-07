@@ -10,7 +10,7 @@
     <main id="app" class="app is-restoring" aria-label="VPet Runtime 实验桌宠">
       <output id="notice" class="notice" role="status" aria-live="polite" hidden></output>
 
-      <aside id="panel" class="status-panel" aria-label="VPet 的状态" hidden data-elya-hit="interactive">
+      <aside id="panel" class="status-panel" aria-label="VPet 动作" hidden data-elya-hit="interactive">
         <header>
           <div>
             <strong>VPet</strong>
@@ -18,36 +18,29 @@
           </div>
           <button id="close-panel" type="button" aria-label="关闭状态面板">×</button>
         </header>
-        <div class="meter-row"><span>心情</span><meter id="mood" min="0" max="100" value="76"></meter><b id="mood-value">76</b></div>
-        <div class="meter-row"><span>精力</span><meter id="energy" min="0" max="100" value="82"></meter><b id="energy-value">82</b></div>
-        <div class="meter-row"><span>饱腹</span><meter id="fullness" min="0" max="100" value="68"></meter><b id="fullness-value">68</b></div>
-        <div class="meter-row"><span>水分</span><meter id="hydration" min="0" max="100" value="72"></meter><b id="hydration-value">72</b></div>
-        <div class="meter-row"><span>亲密</span><meter id="affection" min="0" max="100" value="20"></meter><b id="affection-value">20</b></div>
-        <div class="meter-row"><span>健康</span><meter id="health" min="0" max="100" value="100"></meter><b id="health-value">100</b></div>
-        <output id="rule-status" class="rule-status">规则：等待首次位置判定</output>
-        <div class="rule-actions" aria-label="动作规则验收">
-          <button type="button" data-rule-test="move">自动移动</button>
-          <button type="button" data-rule-test="climb-left-up">左上攀</button>
-          <button type="button" data-rule-test="climb-right-down">右下攀</button>
-          <button type="button" data-rule-test="climb-top-left">顶左攀</button>
-          <button type="button" data-rule-test="climb-top-right">顶右攀</button>
-          <button type="button" data-rule-test="fall-right">下落</button>
-          <button type="button" data-rule-test="walk-right-faster">快走</button>
-          <button type="button" data-rule-test="walk-left-slow">慢走</button>
-          <button type="button" data-rule-test="crawl-left">爬行</button>
-          <button type="button" data-rule-test="dock-left">左躲边</button>
-          <button type="button" data-rule-test="dock-right">右躲边</button>
-          <button type="button" data-rule-test="state-chain">状态链</button>
+        <div id="mode-list" class="mode-list">
+          <button type="button" data-mode="normal">平常</button>
+          <button type="button" data-mode="happy">开心</button>
+          <button type="button" data-mode="poor">低落</button>
+          <button type="button" data-mode="ill">虚弱</button>
         </div>
+        <div id="activity-list" class="activity-list"></div>
+        <div id="prop-list" class="prop-list" hidden></div>
+        <output id="rule-status" hidden></output>
       </aside>
 
       <nav id="toolbar" class="toolbar" aria-label="桌伴工具" hidden data-elya-hit="interactive">
-        <button type="button" data-action="status"><span>◒</span>状态</button>
+        <button type="button" data-action="status"><span>◒</span>动作</button>
         <button type="button" data-action="snack"><span>♨</span>点心</button>
         <button type="button" data-action="drink"><span>◉</span>喝水</button>
         <button type="button" data-action="walk"><span>➜</span>散步</button>
         <button type="button" data-action="climb"><span>↕</span>攀爬</button>
-        <button type="button" data-action="work"><span>✎</span>工作</button>
+        <button type="button" data-action="work"><span>✎</span>工作学习</button>
+        <button type="button" data-action="gift"><span>◇</span>礼物</button>
+        <button type="button" data-action="pinch"><span>☺</span>捏脸</button>
+        <button type="button" data-action="birthday"><span>♧</span>生日</button>
+        <button type="button" data-action="celebrate"><span>✧</span>庆祝</button>
+        <button type="button" data-action="dance"><span>♫</span>舞蹈</button>
         <button type="button" data-action="dock"><span>◀</span>躲边</button>
         <button type="button" data-action="sleep"><span>☾</span>休息</button>
         <button type="button" data-action="hello"><span>♪</span>说话</button>
@@ -60,8 +53,12 @@
         <div id="sleep-cloud" class="sleep-cloud" aria-hidden="true"><span>z</span><span>z</span><span>Z</span></div>
         <div id="pet-motion" class="vpet-motion">
           <img id="pet-animation" class="vpet-animation" src="assets/art-default-default-normal-single-0-000-250.png" alt="VPet 默认角色动画">
+          <img id="food-back" class="vpet-animation food-back" alt="" hidden>
+          <img id="food-prop" class="food-prop" alt="" hidden>
+          <img id="food-front" class="vpet-animation food-front" alt="" hidden>
           <div id="vpet-head-hit" class="vpet-hit vpet-head-hit" data-elya-hit="drag" data-elya-host-gestures="move scale-wheel" tabindex="0" role="button" aria-label="摸摸 VPet 的头"></div>
           <div id="vpet-body-hit" class="vpet-hit vpet-body-hit" data-elya-hit="drag" data-elya-host-gestures="move scale-wheel" tabindex="0" role="button" aria-label="拍拍 VPet 的身体"></div>
+          <div id="vpet-pinch-hit" class="vpet-hit vpet-pinch-hit" data-elya-hit="interactive" tabindex="0" role="button" aria-label="捏脸"></div>
           <div class="vpet-hit vpet-raised-hit" data-elya-hit="drag" data-elya-host-gestures="move scale-wheel" aria-label="提起 VPet"></div>
         </div>
         <p id="local-bubble" class="local-bubble" role="status" aria-live="polite" data-elya-hit="interactive" hidden></p>
@@ -70,6 +67,8 @@
     <script src="action-catalog.js" defer></script>
     <script src="movement-catalog.js" defer></script>
     <script src="behavior-rules.js" defer></script>
+    <script src="appearance-catalog.js" defer></script>
+    <script src="i18n.js" defer></script>
     <script src="main.js" defer></script>
   </body>
 </html>

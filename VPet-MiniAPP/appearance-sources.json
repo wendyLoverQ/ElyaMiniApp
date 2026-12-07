@@ -1,0 +1,770 @@
+{
+  "repository": "https://github.com/LorisYounger/VPet",
+  "commit": "27e4fe28e76d8775e154b37f4df083f36bdf37c9",
+  "frames": [
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/卖动.png",
+      "file": "assets/item-000.png",
+      "sha256": "9ca51316de82ff517c4a0c97338f8b169ab1253f8ecda6fce3bfbb1dd4710461"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/魔掌.png",
+      "file": "assets/item-001.png",
+      "sha256": "5d79bf28a035ce797e0dc29646b74e3039507e47a2d500232d5cfdd180b58fd0"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/宫廷玉液酒.png",
+      "file": "assets/item-002.png",
+      "sha256": "26611b586140182bb4bc9d2bd5050704684a6f696eb6339a64e81fd1c5bc65af"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/核子汽水.png",
+      "file": "assets/item-003.png",
+      "sha256": "e37556bfd3fda2a6e7f782e8fa16d5db2e6d77694acb4b99808776fa8541bde1"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/美味棒.png",
+      "file": "assets/item-004.png",
+      "sha256": "5747c8d58f2d47d18a42b89faff9fbe8de367d761257e8fcafd5e083ec70be38"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/野战口粮.png",
+      "file": "assets/item-005.png",
+      "sha256": "3a4a8920dbd73300dc5d6a15b900ddf8be9d354fd21b9dc7281546f300f805eb"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/超级棒棒糖.png",
+      "file": "assets/item-006.png",
+      "sha256": "6cce908ce646f4aaa9c66d915e160ddeb704ea7deb9f6dc0fd65423492d07f1e"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/恶魔果实.png",
+      "file": "assets/item-007.png",
+      "sha256": "fdb6a332c404089316d2f978fbf2cd8176e0b34f15b35687679882f645f211c3"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/春秋肠.png",
+      "file": "assets/item-008.png",
+      "sha256": "d2638e7a1dac371394eab55cbc0fc98480e723bcef5096bb66f2d9cb18f143af"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/野生狗奶.png",
+      "file": "assets/item-009.png",
+      "sha256": "5537b4c9197e444c3547123e86b408b578e5e1170291fa75898019728e07605e"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/绿豆糕.png",
+      "file": "assets/item-010.png",
+      "sha256": "ca085a97c32736416c52a05a435bcb883f719a450980c8e4e356e7d43339a77d"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/西湖醋鱼.png",
+      "file": "assets/item-011.png",
+      "sha256": "b2569fa94a8dadc3fe7062028883330283b8c210f849de5e82372cef1d8b6e8f"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/昏睡红茶.png",
+      "file": "assets/item-012.png",
+      "sha256": "d6cdb0da70084262018bc3b89c5c378bddb99bd16b95ea9122c11bb0d32e34ad"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/不烧心.png",
+      "file": "assets/item-013.png",
+      "sha256": "a3e2ed90c75e88ed1aa607a2ce0da4a3cbd5f1b5e3499077dbf6026175144ce7"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/NS3.png",
+      "file": "assets/item-014.png",
+      "sha256": "e1139c86a5124897e2e0b5da5d0c6b84db7b5a5e08fa58542d9057d4802daf4d"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/豆汁.png",
+      "file": "assets/item-015.png",
+      "sha256": "535cbf19ea354a61c4d62bded7984694e84074d23ad36e3c0969686f071fe3bc"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/毒马铃薯.png",
+      "file": "assets/item-016.png",
+      "sha256": "75dd17469b14e586806116a734ec2eda18868f9ededf6493b0f341b16c6bce06"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/氪石.png",
+      "file": "assets/item-017.png",
+      "sha256": "50e2cc11f713395113ae7d914e4abaa861b5cfa4023f4f3abb5eef90cacf358b"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/网抑云播放器.png",
+      "file": "assets/item-018.png",
+      "sha256": "2f66a66821e7f6bbf09958e3a6cf2bc3f15f0f6a5157419a91c3bc8b789567df"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/太阳系.png",
+      "file": "assets/item-019.png",
+      "sha256": "9f5b887178d5a410955a9f9ba5b43f22732492689b1a94168697d38dcd135eac"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/维生素C含片.png",
+      "file": "assets/item-020.png",
+      "sha256": "b8ee4356651d4abf788f35f17c01fb8f20e179409babeedd9eecfeff9fb9ff2b"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/钙片.png",
+      "file": "assets/item-021.png",
+      "sha256": "864394e42660b1ebbb88f1af79c5497363b56ef39dc06b9d1a546829de45643a"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/脑黑金.png",
+      "file": "assets/item-022.png",
+      "sha256": "9365c80e9839fa2e8496a701ff789b0e5c7ce27cb9e3cb263ac9ac3f31a9fe2e"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/666感冒灵颗粒.png",
+      "file": "assets/item-023.png",
+      "sha256": "8618eb8ec0d4ae9084c68c5927d3eda3eb0c5e23ebd1abba1834cee71ff2a592"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/健胃整肠丸.png",
+      "file": "assets/item-024.png",
+      "sha256": "deadfe15af02c6156adf1e51483c95f71f5d4997563d0078c7bde73ecdfb3558"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/布洛芬缓释胶囊.png",
+      "file": "assets/item-025.png",
+      "sha256": "87a9aec597e07f363bd751fe940f5f7b53007099a487579f959b3e8bccf4fa56"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/速效救心丸.png",
+      "file": "assets/item-026.png",
+      "sha256": "9c4bc7b349e914dcd529595a169f55766855ecb0f7a72f6943f7f9efe4ccfd11"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/大力丸.png",
+      "file": "assets/item-027.png",
+      "sha256": "312ea05e426294d9b56407648296909a77af02344fdd02128b43e809f520bf86"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/阿司匹林.png",
+      "file": "assets/item-028.png",
+      "sha256": "b1f3500ab32d6a28620dd8a957227a0b03e2a7281a64a2108cc2187bc9c22ba2"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/ab钙奶.png",
+      "file": "assets/item-029.png",
+      "sha256": "8e41a20cfa6e2693d6e8171038c317614fcbc5cc398ac4344cfd022af10b5172"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/果汁.png",
+      "file": "assets/item-030.png",
+      "sha256": "059c0efa8937690ecb36c994731fb4b795f3d1d009d1d77ee58e284dff30fb64"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/可乐.png",
+      "file": "assets/item-031.png",
+      "sha256": "05b0555411ff4e8377b85d14bfd8fccf3b2a3ed179d1e27924d2772c81696f17"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/凉茶.png",
+      "file": "assets/item-032.png",
+      "sha256": "3cc5c792c364892f13ed92d9d5894139675b10b0471b9dcbd2eec180fa83734a"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/维他奶.png",
+      "file": "assets/item-033.png",
+      "sha256": "3fdbc99ad174334c8cdcf7916ab877885be010350b39e65dec31b15cbf5f383f"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/雷碧.png",
+      "file": "assets/item-034.png",
+      "sha256": "9e2aeb8e14eeca8fb39ebe2d47a01992ac37aeccfca0b4e633dbce812ae56245"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/盐汽水.png",
+      "file": "assets/item-035.png",
+      "sha256": "84e082c8e4548d3afb9471f7ddd28545b230dde0d8442c0e82bcc5ab8fe72b7d"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/椰汁.png",
+      "file": "assets/item-036.png",
+      "sha256": "49b80df9d1f767c3c95c33af0a55bde525c85f54d3af8569e9219899ee432e7a"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/咖啡饮料.png",
+      "file": "assets/item-037.png",
+      "sha256": "06b960ebbb2afa7846af74d8bded5dd97dc42bde942893bab5abca6d358a8745"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/大鹏特饮.png",
+      "file": "assets/item-038.png",
+      "sha256": "57c8267bec218e6b2a6a4cfd215a463d3dad07bcdb88bbc04436ec552d383a04"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/黄牛.png",
+      "file": "assets/item-039.png",
+      "sha256": "351a992a15dc5414d48864635b534608ede6da0cafcda8b4f7050413e40abaf4"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/能量饮料.png",
+      "file": "assets/item-040.png",
+      "sha256": "2e2725ef6ce49cf0af3dc9428d605a16ec4e70a70bf827aa0a8224f89c4df3fc"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/土力架.png",
+      "file": "assets/item-041.png",
+      "sha256": "e47b3b8ce5bbbc0ce90afec8305a079718bdb1e6abb4845d5308c008835f85f3"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/压缩饼干.png",
+      "file": "assets/item-042.png",
+      "sha256": "418061d4a80993cfbcdf5679a534fb73435005d59721f52ddb6fdbf09af24ade"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/爆米花.png",
+      "file": "assets/item-043.png",
+      "sha256": "3d00c0ebcae484e88360833be6ea71ae33c55fa170ec47c7c525692ca89cf973"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/冰激凌.png",
+      "file": "assets/item-044.png",
+      "sha256": "6cf48536c7737bcd9372cb45e232ddbccfe82e46407d33f9b23ece9fbadc5719"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/瓜子.png",
+      "file": "assets/item-045.png",
+      "sha256": "9513baf481b15a23caf00ee2eb99c0c3b5a32ba95d09c508915d69015bd22572"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/核桃仁.png",
+      "file": "assets/item-046.png",
+      "sha256": "a2c185c32165f48d85beecce637d39c429fcb298127da9c0b790f975a21b13a9"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/火腿肠.png",
+      "file": "assets/item-047.png",
+      "sha256": "b8cfbfad89e90a6950bf2e3b1a2827d64baeaec644d56857961129de3ab3f7c7"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/花生米.png",
+      "file": "assets/item-048.png",
+      "sha256": "fb57c0173a922e121246c9a3a90ece0220316c93657a495c47d24f04a9ba04e5"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/戒指糖.png",
+      "file": "assets/item-049.png",
+      "sha256": "c93d5a5ef751c056a86881c4237b36bcdf063bb271e205254812ac3f20615075"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/老冰棍.png",
+      "file": "assets/item-050.png",
+      "sha256": "b41c9c60c69b1211ec0f4b34946a459fe08e1d687ce6f46043b38d54ae9b0680"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/绿色心情.png",
+      "file": "assets/item-051.png",
+      "sha256": "80dcb208f345d44814072db9f2478a07407d2eea14ad95d843c9148b5a2d3c1e"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/奶片.png",
+      "file": "assets/item-052.png",
+      "sha256": "51ec35816d17e2b81e6457d2c730257e313d2af45590c0d32df04b355156bd4c"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/奶糖.png",
+      "file": "assets/item-053.png",
+      "sha256": "fdfae1289859998dee7b91eb9e8ceacb257ba6205ff3e0ccc69a20a055ec66ca"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/牛板筋.png",
+      "file": "assets/item-054.png",
+      "sha256": "d8c5e123ff429dcd100f9f5e3c5c3bcc175833393d4ffa6a3094c8f028786383"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/牛扎糖.png",
+      "file": "assets/item-055.png",
+      "sha256": "ffbedc4c98bf1e692f9322c8fd0fb204fdf35eb941a97f59e3c5efdba48e8926"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/泡泡糖.png",
+      "file": "assets/item-056.png",
+      "sha256": "3f10e962fa2476bca9d1e67a9a8f17cbd3e47f8b348e1b51ea49ab7cb044005f"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/巧克力.png",
+      "file": "assets/item-057.png",
+      "sha256": "8cd629517b48551d7ed7b41b433cafdaefeaa78241617fe4e0121f4c134a69f3"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/软糖.png",
+      "file": "assets/item-058.png",
+      "sha256": "5dbe41758dcb803f50af74ca9896e90d81405efe31ed8c427dd9cd806d0c70a3"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/薯片.png",
+      "file": "assets/item-059.png",
+      "sha256": "e1de56f3395f05f4763a3119c606d6c41330031c33da803e9c5b98d7518f40c3"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/娃仔小馒头.png",
+      "file": "assets/item-060.png",
+      "sha256": "d6bc7f39bd89bdcee962d5567821d24d7c5037e7c83f8cc368f4936dabc34328"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/小布丁.png",
+      "file": "assets/item-061.png",
+      "sha256": "0701b576c042d2910e65db74491b1a5400193045ee5dc05766eec8b53a18d3eb"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/雪饼.png",
+      "file": "assets/item-062.png",
+      "sha256": "d85bedfa2f4fb8160150fd8c8e63127f40521cd87a58efdc21d86fc45d06be9b"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/散射雪糕.png",
+      "file": "assets/item-063.png",
+      "sha256": "f7e45d2142355eb62d17ac18a1848dd796fc22dba391b83083e30c5e1f257487"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/猪肉脯.png",
+      "file": "assets/item-064.png",
+      "sha256": "f34cea0d132d88b12b817b620f4c27d374f66a88434a4f7701db244a46eb61c5"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/臭豆腐.png",
+      "file": "assets/item-065.png",
+      "sha256": "70bd6f2dc3526238c3110de18f113bc1174593e156bc22756481729fe5f140c4"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/东坡肘子.png",
+      "file": "assets/item-066.png",
+      "sha256": "71080369e6441b55508c96ff8253f3b46432f3f8a7ce2fd2fc1cc74029af822b"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/番茄意面.png",
+      "file": "assets/item-067.png",
+      "sha256": "bf41e220b9bbab8125b9ecc8eb90ad7411b8d5404bb1c38ff773cfffa69dcd61"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/红烧狮子头.png",
+      "file": "assets/item-068.png",
+      "sha256": "2dfb162d04ef6477aa31afe755d8802a8cbf38042d7af2b4bf979a77175b72ac"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/红烧牛肉.png",
+      "file": "assets/item-069.png",
+      "sha256": "76008dba25c0b49409de3443ca7756c9741c4b707dcae5349f752dd8602c5bfc"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/华夫饼.png",
+      "file": "assets/item-070.png",
+      "sha256": "47f4924b64eada5f4b666b154b92319f3eb62ab74f657693ec6c226dc07e808f"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/鸡翅.png",
+      "file": "assets/item-071.png",
+      "sha256": "7c0730e45567441228d4008753196117d5f140e27164cfeed67fc226db11ce40"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/煎西冷牛排.png",
+      "file": "assets/item-072.png",
+      "sha256": "4912cf5eabbeaff1328205c88339fa9dc078bca2843333744a117be68ec3047c"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/辣子鸡.png",
+      "file": "assets/item-073.png",
+      "sha256": "daf18f3ce88fa03dd02af59999aeb1103de8fff590e27766ccf2f5026a666119"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/罗宋汤.png",
+      "file": "assets/item-074.png",
+      "sha256": "d8a4dcf300522290568b34e0d78990f684932bdc10e51cf767f7edf264adfa03"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/麻婆豆腐.png",
+      "file": "assets/item-075.png",
+      "sha256": "02c528a33c613f3a524e67ee3b69d3b501c458f5aec4478d6d00494de759201d"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/梅菜扣肉.png",
+      "file": "assets/item-076.png",
+      "sha256": "797910c8b927a9d9651d8816d94c8ae88f7f276831757230cb02a7db4e748204"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/面包.png",
+      "file": "assets/item-077.png",
+      "sha256": "47508c215884240b2e848a1b152670bd7411c0f995161d62a4683a81006b0af9"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/南瓜吐司.png",
+      "file": "assets/item-078.png",
+      "sha256": "44c52cbc9c5fd78b182ea4e04f329f818b07adc81fa5ae7eb1c3a2ef8fb3f79d"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/酿豆腐.png",
+      "file": "assets/item-079.png",
+      "sha256": "b11351cd54f2a5419bd6cf3b8671bfc3a837e8356161b89d13de14dfbe359400"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/披萨.png",
+      "file": "assets/item-080.png",
+      "sha256": "b322244bd4842827b30c5bf41f565abb2b53614107241771e89a458514f633c9"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/三明治.png",
+      "file": "assets/item-081.png",
+      "sha256": "78f2485767307ee3a5ff0011d55bec38615d5d043efc640ce7e6e60ab4a21588"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/沙拉.png",
+      "file": "assets/item-082.png",
+      "sha256": "c779062428694176d4e50cddfb8f7bb265a727f49282271469b4bbed2efbb450"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/烧鹅.png",
+      "file": "assets/item-083.png",
+      "sha256": "e359b2267b2ace9841d4cf9355df3de15a4e6528d57be70891b45796ecbca42c"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/酸菜鱼.png",
+      "file": "assets/item-084.png",
+      "sha256": "d73b9a3c3bcdd2aac11e10b38c18e5bfb72fdb4c663239cd540678d5cce46517"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/西冷牛排.png",
+      "file": "assets/item-085.png",
+      "sha256": "2683f21de2600e20d2a7f0b65fbc3d4840ca46dc28627a0546fa37dd4c9f86ef"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/香煎牛仔骨.png",
+      "file": "assets/item-086.png",
+      "sha256": "5e66b5747293a18f8103d63535cad4628a73d3f93462ccaab66e0896addba0f0"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/盐焗鸡.png",
+      "file": "assets/item-087.png",
+      "sha256": "979282917b962710d35c18b1994845c39ad6f5d1a3f02dc676c27e1d26199dd1"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/芝士焗虾.png",
+      "file": "assets/item-088.png",
+      "sha256": "5b7362e3e2fb0e8a6db7a16c4bf8e4c2459da16b6fb812666edcab7dfbaedfc9"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/纸包鸡.png",
+      "file": "assets/item-089.png",
+      "sha256": "8e0488a553ee6aac5ffb519cf30838d64e916fd6e41627c1a48de19d6f0bd756"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/炸鸡腿.png",
+      "file": "assets/item-090.png",
+      "sha256": "29cfce56f32a5d4d80ef43b965d18bc8068966d670606b60cf6db0755c1303b7"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/汉堡.png",
+      "file": "assets/item-091.png",
+      "sha256": "6e07a2292b8c1625c3841d3fbad3730cf766419ffae6004dffb42bb0e2d49106"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/地球.png",
+      "file": "assets/item-092.png",
+      "sha256": "daa8ac48fe9ac57c3a0a92a407d5d32110eef74a6bfb1d2165e050bd27925717"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/APhone X.png",
+      "file": "assets/item-093.png",
+      "sha256": "f7af401d759afbbf9d049297713a1b51f6c912547822bbc55fed66bb0a7d27c5"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/APhone 12.png",
+      "file": "assets/item-094.png",
+      "sha256": "5457860c7a9eb9136b29e5f22d914a5b2948c3678ae328683213159eb0300d45"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/APhone 14 Pro.png",
+      "file": "assets/item-095.png",
+      "sha256": "55f9ba45b3ec397566b51d161a41186e9974ec8e29d003e898bc751f82dfa7c0"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/Shiori v1.png",
+      "file": "assets/item-096.png",
+      "sha256": "1bf5f0d288fd65f96a18a17f2c058a42ac39a6721e9a6bf402324a0fb2b68f41"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/Shiori v5.png",
+      "file": "assets/item-097.png",
+      "sha256": "acdf86e7a5cc78026ad1b06ca37a444d5cd3d9e915cb79f3fca99352c415c166"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/Shiori v7.png",
+      "file": "assets/item-098.png",
+      "sha256": "0f6da67c07cea8c28088759b33f4cd225a80ccc92a04f6f85690e71b7d165460"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/Inter i5-8400.png",
+      "file": "assets/item-099.png",
+      "sha256": "11b0ce066463b0e6319d6f0ae8ac7268468c44b81a4631352c265c7d6a799003"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/Inter i7-11700.png",
+      "file": "assets/item-100.png",
+      "sha256": "78ea1bc7c4ee429a7bd3ad52cb9b4af6c40623e5e5ccf3b5a3a49bc7ebe72b6c"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/Inter i9-14900.png",
+      "file": "assets/item-101.png",
+      "sha256": "372b31f0309eb4daadf4aea45a1512ba0eea7b32fd7a35a7fff828e74d0c1ff3"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/普通麦克风.png",
+      "file": "assets/item-102.png",
+      "sha256": "954587ae00cb8e094d90031df52be41b6999aa71cc565e45b73d2d539361418a"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/较好的麦克风.png",
+      "file": "assets/item-103.png",
+      "sha256": "0a8e93313861d3605aca132ce795766dd3d85860da60e6e4c34c53f741d8d257"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/好的麦克风.png",
+      "file": "assets/item-104.png",
+      "sha256": "846b4195125c636fcaf3899ce28146a4faf529e76e6f554f6d45fc5a3f3ff031"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/很好的麦克风.png",
+      "file": "assets/item-105.png",
+      "sha256": "3a5fa5a20a1c35c761764221455cc6fa1d21b2c3df98513d87b08ee6ae5abac8"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/非常好的麦克风.png",
+      "file": "assets/item-106.png",
+      "sha256": "8589fe022ba1c784458273cded042618fac262f7e410ca28d8f68d1a050716df"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/超级好的麦克风.png",
+      "file": "assets/item-107.png",
+      "sha256": "c44b4e3e6d7d86e89bea7d916805b0be41e591ca57d7c3cee2a5e789dc9325b3"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/GTC1660.png",
+      "file": "assets/item-108.png",
+      "sha256": "e9824b9a4cb437d993489b4f7720f262aca392a5043b0d1223388e81d1aaa96f"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/GTC2070.png",
+      "file": "assets/item-109.png",
+      "sha256": "58f3ddfef9b4cb59b865a18c665511deaa2376e7560ae7b8428d63777dc78673"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/GTC4090.png",
+      "file": "assets/item-110.png",
+      "sha256": "6816a994b15afafdc6485ac90267f3870e70c6c2be6a4295b7d583a53fe7a909"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/GTC5090.png",
+      "file": "assets/item-111.png",
+      "sha256": "8bcfaf369b94c78f8aad67b33bd51219ebb2e423ecf7e683cb157e5ee84c8fd6"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/嗨神话吗喽.png",
+      "file": "assets/item-112.png",
+      "sha256": "a2b8aeaf1792109a2542496da424d1f660880559abee07c8dec95bce14175104"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/茶.png",
+      "file": "assets/item-113.png",
+      "sha256": "7519888712b5c26edc94e06ce1584bd2bdce5a3600ea43e74fdfcf18f305ff07"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/纯牛奶.png",
+      "file": "assets/item-114.png",
+      "sha256": "9c82ee038a1affc216aee029b429e9afbf2ffeee3acfae1dbda242c5e30c318f"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/格瓦斯.png",
+      "file": "assets/item-115.png",
+      "sha256": "0bbd998d604f07263b225c974b2a607d078255ddc977738b6042be0c2aaeab90"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/1L纯净水.png",
+      "file": "assets/item-116.png",
+      "sha256": "be99ea9bce867a26427cebf03fe800f444c48a2aee79621f263279a98b83623d"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/奶茶.png",
+      "file": "assets/item-117.png",
+      "sha256": "58c2160a5e8dc1428913dbbb4258dd0d41710dced77ed4b8b81844cb501b2512"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/啤酒.png",
+      "file": "assets/item-118.png",
+      "sha256": "0b8f7e815738156393c7785f308730edc960ccb569b7fd219d9c61deafba4e1e"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/威士忌.png",
+      "file": "assets/item-119.png",
+      "sha256": "28f3dc2742016006f9c3b3e237101b0ac7a7c347b127aa72a31fbc880a75cc0f"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/白酒.png",
+      "file": "assets/item-120.png",
+      "sha256": "69395a22b9a0e5a1f318312ffcffe816d305d612d75df667b007322f0c2c3dc2"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/伏特加.png",
+      "file": "assets/item-121.png",
+      "sha256": "40c78caa5665a5fa688d901ddb82f307f2cc204db6a126728d1b016a30970a8c"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/鸡尾酒.png",
+      "file": "assets/item-122.png",
+      "sha256": "c370d8b4adef6a28960cf1311dc2a75da93cae78ea9e09af813c389aba6f860e"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/矿泉水.png",
+      "file": "assets/item-123.png",
+      "sha256": "1775906fb34e94df48315b24b87a9591df3223617f79d5c4ff87c770a80b835a"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/苏打水.png",
+      "file": "assets/item-124.png",
+      "sha256": "1a37ede98dc943cfb63bdf0c1ab4213e853c75ca64fe9b5b59322a1685b7bf18"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/热白开.png",
+      "file": "assets/item-125.png",
+      "sha256": "ef41ae72d47a4c6ec8c3ad10d09f27036992ff17bea23b188457843783fe333c"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/电解质水.png",
+      "file": "assets/item-126.png",
+      "sha256": "737d7ae4e53036b7790a8ac5a68249897b6e5325ba577892d7c2a77db71828ed"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/蒸馏水.png",
+      "file": "assets/item-127.png",
+      "sha256": "9b1f9e549090ee822e51d604bc4d6d6067ee2a1cf14bef859144e414da24f19d"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/莲蓉蛋黄月饼.png",
+      "file": "assets/item-128.png",
+      "sha256": "ebe4114f7c0cc04ff0fcdef5507ecfc9f50a5ba6c28de222e9d23715f9463dbc"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/五仁月饼.png",
+      "file": "assets/item-129.png",
+      "sha256": "e901b1e77d96c554fa9714f63132968c784f3519755ddc54634c58df4a811d57"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/巧克力花生月饼.png",
+      "file": "assets/item-130.png",
+      "sha256": "1b6ff49de05673c809013efcf3b09173c1c902bd829a5f79cffb93f46c9880a8"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/黄金月饼.png",
+      "file": "assets/item-131.png",
+      "sha256": "c2ad12b8f143131a7e2c0efaf7fb5326759df28f6c6c17dfd5a4eb7d00beb779"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/圣诞帽.png",
+      "file": "assets/item-132.png",
+      "sha256": "662b1d73fb6f04ca476e98f4a2e003813c8bb689fa850fc675d4b60de9aef781"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/礼物盒子.png",
+      "file": "assets/item-133.png",
+      "sha256": "a6707d2b6f93af63dd63f0eec24d170b24d2f71596a7aad8925ee59d483c2171"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/糖果棒.png",
+      "file": "assets/item-134.png",
+      "sha256": "d6c4ad018a5ec91f77119c39fbc85624942b855043d41148850394ff41e55b1f"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/圣诞草莓奶茶.png",
+      "file": "assets/item-135.png",
+      "sha256": "65d7121825b097535feafeba8adf374df14b5bc22e553b826e61107aeda8441e"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/萝莉丝姜饼人.png",
+      "file": "assets/item-136.png",
+      "sha256": "35811d5f5e2dcb1a5bcf6de98b2d027f09e1a4c5660a97a409b1228f7e675907"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/大肉粽.png",
+      "file": "assets/item-137.png",
+      "sha256": "e86033919edc3f2afa3d6831d484bc96d0272277c6c86e707a9c93042cc508a3"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/凉粽.png",
+      "file": "assets/item-138.png",
+      "sha256": "df1b66d6aab12f9a4eaf9fb60f0bb78e55bc58a5b7da7fc2efa93d51eb358973"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/甜粽子.png",
+      "file": "assets/item-139.png",
+      "sha256": "895fccc055d8bb1ce31e22e18a22aa75650b03dd391de56f54d2555f37663419"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/咸粽子.png",
+      "file": "assets/item-140.png",
+      "sha256": "8c96eefc851899f6f5ce749819aac7e2c21ba726fea58076d8a8c9415e632eec"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/粽叶糍粑.png",
+      "file": "assets/item-141.png",
+      "sha256": "13dd77025a369f760c9e8f9770a808bba62f2b539d29520ab00278de4c75d681"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/yearmantou.png",
+      "file": "assets/item-142.png",
+      "sha256": "5b5e55e73a3b4d529212dac9c872dea54b0c94021008cee6321d5623719d81a4"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/yearchicken.png",
+      "file": "assets/item-143.png",
+      "sha256": "28ad7d9342efd00160a938726df373dc6fdd29258b0fb329f6daee8282ffc1e6"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/yearfish.png",
+      "file": "assets/item-144.png",
+      "sha256": "8686d7aef97c5da357463c2ed6201fdfccbd85f6ae52dc3eb4ae320303be2c74"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/yearjiaozi.png",
+      "file": "assets/item-145.png",
+      "sha256": "0e2c94511e4f453323eb686c991fbb7bc45300fd70791010002aad1d4cc874a7"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/白切鸡.png",
+      "file": "assets/item-146.png",
+      "sha256": "f2822ab9266aed3ae7644452e0ecca09ab0c6771ed57f252f9998da8c7b04fd4"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/清蒸鲈鱼.png",
+      "file": "assets/item-147.png",
+      "sha256": "898e8e6d68ca08b67a53db9935a8d7e56b2a62a6ef46eb35979f9e51a91fbc89"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/芋头扣肉.png",
+      "file": "assets/item-148.png",
+      "sha256": "eac68e3cba9a864c0660a0ce17b0aa27c13b29efccbad4dba8bd641017839f09"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/油爆大虾.png",
+      "file": "assets/item-149.png",
+      "sha256": "c7902be25554e3be64e5e0478fe1c849fa8a7c541feab5c9aeefe48af0f4214f"
+    },
+    {
+      "source": "VPet-Simulator.Windows/mod/0000_core/image/food/为了这碟醋.png",
+      "file": "assets/item-150.png",
+      "sha256": "f4125cace30157a921752e06ed9c4bc3a12188bc3cbeb6b5ffc0618d7182df5b"
+    }
+  ],
+  "dataSources": [
+    "VPet-Simulator.Windows/mod/0000_core/food/bufffood.lps",
+    "VPet-Simulator.Windows/mod/0000_core/food/drug.lps",
+    "VPet-Simulator.Windows/mod/0000_core/food/food.lps",
+    "VPet-Simulator.Windows/mod/0000_core/food/gift.lps",
+    "VPet-Simulator.Windows/mod/0000_core/food/moredrink.lps",
+    "VPet-Simulator.Windows/mod/0000_core/food/timelimit.lps",
+    "VPet-Simulator.Windows/mod/0000_core/pet/vup.lps"
+  ]
+}

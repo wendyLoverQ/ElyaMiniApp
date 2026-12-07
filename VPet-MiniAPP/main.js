@@ -3,16 +3,10 @@
 
   const STORAGE_KEY = 'sprout-companion-state-v1'
   const DEFAULT_STATE = Object.freeze({
-    version: 2,
-    mood: 76,
-    energy: 82,
-    fullness: 68,
-    hydration: 72,
-    affection: 20,
-    health: 100,
+    version: 3,
+    mode: 'normal',
     asleep: false,
-    lastInteractionAt: Date.now(),
-    updatedAt: Date.now()
+    activity: null
   })
 
   const app = document.querySelector('#app')
@@ -31,25 +25,26 @@
   const ruleStatus = document.querySelector('#rule-status')
   const runtime = window.elyaPet
   const behavior = window.VPET_BEHAVIOR_RULES
-
-  const meters = Object.fromEntries(['mood', 'energy', 'fullness', 'hydration', 'affection', 'health'].map((name) => {
-    const meter = document.querySelector(`#${name}`)
-    const value = document.querySelector(`#${name}-value`)
-    if (!(meter instanceof HTMLMeterElement) || !(value instanceof HTMLElement)) {
-      throw new Error(`芽芽状态控件缺失: ${name}`)
-    }
-    return [name, { meter, value }]
-  }))
+  const appearance = window.VPET_APPEARANCE_CATALOG
+  const activityList = document.querySelector('#activity-list')
+  const propList = document.querySelector('#prop-list')
+  const foodImage = document.querySelector('#food-prop')
+  const frontImage = document.querySelector('#food-front')
+  const backImage = document.querySelector('#food-back')
+  const i18n = window.VPET_I18N
 
   if (!(app instanceof HTMLElement) || !(pet instanceof HTMLElement) || !(animationImage instanceof HTMLImageElement) ||
       !(scene instanceof HTMLElement) || !(head instanceof HTMLElement) || !(body instanceof HTMLElement) || !(toolbar instanceof HTMLElement) ||
       !(panel instanceof HTMLElement) || !(closePanel instanceof HTMLButtonElement) ||
       !(notice instanceof HTMLOutputElement) || !(localBubble instanceof HTMLElement) || !(speakButton instanceof HTMLButtonElement) ||
-      !(stateLabel instanceof HTMLElement) || !(ruleStatus instanceof HTMLOutputElement) || !behavior) {
+      !(stateLabel instanceof HTMLElement) || !(ruleStatus instanceof HTMLOutputElement) || !behavior || !appearance || !i18n ||
+      !(activityList instanceof HTMLElement) || !(propList instanceof HTMLElement) ||
+      !(foodImage instanceof HTMLImageElement) || !(frontImage instanceof HTMLImageElement) || !(backImage instanceof HTMLImageElement)) {
     throw new Error('芽芽桌伴页面结构不完整')
   }
 
   let state = { ...DEFAULT_STATE }
+  const t = (key) => i18n.text(key)
   let ready = false
   let activeState = 'idle'
   let actionTimer = 0
@@ -66,6 +61,10 @@
   let animationToken = 0
   let cancelAnimation = null
   let isVisible = true
+  let paused = false
+  let musicPlayback = { active: false, remainingSeconds: null }
+  let foodTimer = 0
+  let foodFrame = 0
   let pointerDownAt = 0
   let activePointerButton = -1
   let raised = false
@@ -91,14 +90,13 @@
   if (!window.VPET_ACTION_CATALOG?.sequences || !window.VPET_MOVEMENT_CATALOG?.sequences || !window.VPET_MOVEMENT_CATALOG?.graphs) throw new Error('VPet 动作目录未加载')
   const animations = { ...window.VPET_ACTION_CATALOG.sequences, ...window.VPET_MOVEMENT_CATALOG.sequences }
 
-  const clamp = (value) => Math.max(0, Math.min(100, value))
-
   const graphTypes = {
     default: 'Default', 'touch-head': 'Touch_Head', 'touch-body': 'Touch_Body',
     'raised-dynamic': 'Raised_Dynamic', raised: 'Raised_Static', sleep: 'Sleep', say: 'Say',
     startup: 'StartUP', shutdown: 'Shutdown', 'state-one': 'StateONE', 'state-two': 'StateTWO',
     'switch-up': 'Switch_Up', 'switch-down': 'Switch_Down', 'switch-hunger': 'Switch_Hunger',
-    'switch-thirsty': 'Switch_Thirsty', work: 'Work',
+    'switch-thirsty': 'Switch_Thirsty', work: 'Work', pinch: 'Common', think: 'Common',
+    music: 'Common', birthday: 'Common', levelup: 'Common',
     'side-left': 'SideHide_Left_Main', 'side-right': 'SideHide_Right_Main',
     'side-left-rise': 'SideHide_Left_Rise', 'side-right-rise': 'SideHide_Right_Rise'
   }
@@ -112,10 +110,13 @@
     const type = prefix.startsWith('idle-') ? 'Idel' : graphTypes[prefix]
     const graphs = window.VPET_ACTION_CATALOG.graphs[type]
     if (!graphs) throw new TypeError(`未知动作类型: ${name}`)
-    let family = prefix.startsWith('idle-') ? prefix.slice(5) : graphBindings.get(prefix)
+    const commonFamily = { pinch: 'pinch', think: 'think', music: 'music', birthday: 'bday', levelup: 'levelup', startup: 'startup' }[prefix]
+    let family = commonFamily ?? (type === 'Work' && state.activity ? appearance.activities.find((activity) => activity.id === state.activity)?.graph :
+      prefix.startsWith('idle-') ? prefix.slice(5) : graphBindings.get(prefix))
     if (!family || phase === 'start') {
       const names = Object.keys(graphs)
-      family = prefix.startsWith('idle-') ? prefix.slice(5) : names[Math.floor(Math.random() * names.length)]
+      family = commonFamily ?? (type === 'Work' && state.activity ? appearance.activities.find((activity) => activity.id === state.activity).graph :
+        prefix.startsWith('idle-') ? prefix.slice(5) : names[Math.floor(Math.random() * names.length)])
       graphBindings.set(prefix, family)
     }
     if (!graphs[family]) throw new TypeError(`未知动作组: ${type}/${family}`)
@@ -142,6 +143,7 @@
     let index = 0
     const next = () => {
       if (token !== animationToken) return
+      if (paused) return
       const duration = durations[index]
       animationImage.src = `assets/${sequence}-${String(index).padStart(3, '0')}-${duration}.png`
       frameTimer = window.setTimeout(() => {
@@ -169,6 +171,7 @@
   }
 
   function playBaseAnimation() {
+    if (paused || !ready) return
     activeState = state.asleep ? 'sleeping' : dockedEdge ? 'docked' : working ? 'working' : 'idle'
     if (state.asleep) playActionChain('sleep')
     else if (dockedEdge) playLoop(`side-${dockedEdge}`)
@@ -207,9 +210,11 @@
 
   function showNotice(text, timeout = 3600) {
     window.clearTimeout(noticeTimer)
-    notice.textContent = text
+    const code = /[（(]([A-Z_]+)[）)]/.exec(text)?.[1]
+    notice.textContent = i18n.isChinese ? text : `${t('failure')}${code ? ` (${code})` : ''}`
     notice.hidden = false
     runtime?.invalidateInteractionSurface?.()
+    if (timeout <= 0) return
     noticeTimer = window.setTimeout(() => {
       notice.hidden = true
       runtime?.invalidateInteractionSurface?.()
@@ -226,7 +231,7 @@
 
   function showLocalMessage(text, timeout = 2200) {
     window.clearTimeout(bubbleTimer)
-    localMessage = text
+    localMessage = i18n.isChinese ? text : t('helloText')
     renderBubble()
     bubbleTimer = window.setTimeout(() => {
       localMessage = null
@@ -254,65 +259,31 @@
     renderBubble()
   }
 
-  function renderStats() {
-    for (const name of Object.keys(meters)) {
-      meters[name].meter.value = state[name]
-      meters[name].value.textContent = String(Math.round(state[name]))
-    }
-  }
-
   function describeState() {
-    if (state.asleep) return '安稳休息中'
-    if (working) return '认真写字工作'
-    if (dockedEdge) return `躲在${dockedEdge === 'left' ? '左' : '右'}边观察`
-    if (activeState === 'walking') return '好奇地散步'
-    if (activeState === 'talking') return '正在和你说话'
-    if (state.energy < 25) return '有一点困了'
-    if (state.fullness < 25) return '肚子咕咕叫'
-    if (state.hydration < 25) return '有一点口渴'
-    if (state.mood > 82) return '心情闪闪发亮'
-    return '悠闲待机中'
+    if (paused) return t('paused')
+    if (state.asleep) return t('sleeping')
+    if (working) return i18n.activity(state.activity)
+    if (dockedEdge) return t('hidden')
+    if (activeState === 'walking') return t('walking')
+    if (activeState === 'talking') return t('talking')
+    return t('idle')
   }
 
   function render() {
     app.classList.toggle('is-sleeping', state.asleep)
-    app.classList.toggle('is-ill', behavior.modeFromState(state) === behavior.modes.ill)
+    app.classList.toggle('is-ill', state.mode === 'ill')
     stateLabel.textContent = describeState()
-    renderStats()
   }
 
   function validatedState(value) {
-    if (!value || typeof value !== 'object' || Array.isArray(value) || value.version !== 2) {
-      throw new TypeError('保存数据格式无效')
-    }
-    for (const key of ['mood', 'energy', 'fullness', 'hydration', 'affection', 'health', 'lastInteractionAt', 'updatedAt']) {
-      if (typeof value[key] !== 'number' || !Number.isFinite(value[key])) {
-        throw new TypeError(`保存字段无效: ${key}`)
-      }
-    }
-    if (typeof value.asleep !== 'boolean') throw new TypeError('保存字段无效: asleep')
-    return {
-      version: 2,
-      mood: clamp(value.mood),
-      energy: clamp(value.energy),
-      fullness: clamp(value.fullness),
-      hydration: clamp(value.hydration),
-      affection: clamp(value.affection),
-      health: clamp(value.health),
-      asleep: value.asleep,
-      lastInteractionAt: value.lastInteractionAt,
-      updatedAt: value.updatedAt
-    }
-  }
-
-  function applyElapsedTime() {
-    const now = Date.now()
-    const elapsed = Math.max(0, now - state.updatedAt)
-    if (elapsed > 0) behavior.advanceState(state, elapsed / 300000, now, working)
+    if (!value || typeof value !== 'object' || Array.isArray(value) || value.version !== 3 ||
+      !Object.hasOwn(behavior.modes, value.mode) || typeof value.asleep !== 'boolean' ||
+      (value.activity !== null && !appearance.activities.some((activity) => activity.id === value.activity)) ||
+      (value.asleep && value.activity !== null)) throw new TypeError('VPET_APPEARANCE_SNAPSHOT_UNSUPPORTED')
+    return { version: 3, mode: value.mode, asleep: value.asleep, activity: value.activity }
   }
 
   function snapshot() {
-    applyElapsedTime()
     return { ...state }
   }
 
@@ -333,16 +304,17 @@
 
   async function restore() {
     if (!runtime?.storage) {
-      state = { ...DEFAULT_STATE, updatedAt: Date.now() }
+      state = { ...DEFAULT_STATE }
       showNotice('浏览器预览模式：托管存储与宿主动作未连接', 5000)
       return
     }
     const stored = await runtime.storage.get(STORAGE_KEY)
-    state = stored === undefined ? { ...DEFAULT_STATE, updatedAt: Date.now() } : validatedState(stored)
-    applyElapsedTime()
+    state = stored === undefined ? { ...DEFAULT_STATE } : validatedState(stored)
+    working = state.activity !== null
   }
 
   function clearActionClasses() {
+    clearFoodAnimation()
     walkToken += 1
     touchAction = null
     if (hostMotionActive) {
@@ -359,7 +331,7 @@
   }
 
   function setAction(name, duration, message = '') {
-    if (raised) return false
+    if (raised || paused || !ready) return false
     normalCount = 0
     if ((name === 'is-head-pat' || name === 'is-body-pat') && touchAction?.name === name) {
       if (touchAction.phase === 'loop') touchAction.continue = true
@@ -373,20 +345,36 @@
       'is-head-pat': 'touch-head',
       'is-body-pat': 'touch-body',
       'is-happy': 'touch-body',
-      'is-talking': 'say'
+      'is-talking': 'say',
+      'is-pinching': 'pinch',
+      'is-thinking': 'think',
+      'is-dancing': 'music',
+      'is-birthday': 'birthday',
+      'is-celebrating': 'levelup'
     }[name]
     if (animationPrefix) {
       const token = walkToken
       const action = { name, phase: 'start', continue: false }
       touchAction = action
       void (async () => {
+        const single = actionSequence(animationPrefix)
+        if (single !== null && actionSequence(`${animationPrefix}-start`) === null) {
+          if (await playAnimationOnce(single) && token === walkToken) {
+            touchAction = null
+            app.classList.remove(name)
+            playBaseAnimation()
+            render()
+          }
+          return
+        }
         if (!await playAnimationOnce(`${animationPrefix}-start`) || token !== walkToken) return
         if (actionSequence(`${animationPrefix}-loop`) !== null) {
           do {
             action.phase = 'loop'
             action.continue = false
             if (!await playAnimationOnce(`${animationPrefix}-loop`) || token !== walkToken) return
-          } while (action.continue || (name === 'is-talking' && (speaking ||
+          } while (action.continue || (name === 'is-thinking' && chatStatus === 'thinking') ||
+            (name === 'is-dancing' && musicPlayback.active && !speechPlayback.active) || (name === 'is-talking' && (speaking ||
             (speechPlayback.active && (speechPlayback.remainingSeconds === null || speechPlayback.remainingSeconds > 2)) ||
             chatStatus === 'responding')))
         }
@@ -422,7 +410,7 @@
   }
 
   function touchHead() {
-    if (!ready || suppressNextClick) return
+    if (!ready || paused || suppressNextClick) return
     if (dockedEdge) {
       void exitSideHide('点击角色').catch((error) => showNotice(`侧挂回正失败（${runtimeErrorCode(error)}）`, 5000))
       return
@@ -434,7 +422,7 @@
   }
 
   function touchBody() {
-    if (!ready || suppressNextClick) return
+    if (!ready || paused || suppressNextClick) return
     if (dockedEdge) {
       void exitSideHide('点击角色').catch((error) => showNotice(`侧挂回正失败（${runtimeErrorCode(error)}）`, 5000))
       return
@@ -446,12 +434,7 @@
   }
 
   function applyTouchAttributes() {
-    applyElapsedTime()
-    state.lastInteractionAt = Date.now()
-    if (state.energy >= 10 && state.mood < 100) {
-      state.energy = clamp(state.energy - 2)
-      state.mood = clamp(state.mood + 1)
-    }
+    normalCount = 0
   }
 
   function originalPointer(point) {
@@ -467,7 +450,7 @@
   }
 
   function startRaised(point = lastDragPoint) {
-    if (!ready || raised || !point || !behavior.canRaise(originalPointer(point), behavior.modeFromState(state))) return
+    if (!ready || paused || raised || !point || !behavior.canRaise(originalPointer(point), behavior.modeFromState(state))) return
     raised = true
     raisedPhase = 0
     suppressNextClick = true
@@ -527,7 +510,7 @@
   }
 
   function stroke(event) {
-    if (!ready || event.buttons !== 0 || state.asleep || working || raised) return
+    if (!ready || paused || event.buttons !== 0 || state.asleep || working || raised) return
     const bounds = pet.getBoundingClientRect()
     const point = { x: (event.clientX - bounds.left) * 500 / bounds.width, y: (event.clientY - bounds.top) * 500 / bounds.height }
     const zone = behavior.wave(lastStroke, point, performance.now(), activeState === 'idle',
@@ -538,7 +521,7 @@
 
   function toggleToolbar(event) {
     event.preventDefault()
-    if (!ready) return
+    if (!ready || paused) return
     clearActionClasses()
     hideLocalMessage()
     panel.hidden = true
@@ -549,13 +532,140 @@
   function toggleSleep() {
     const wasAsleep = state.asleep
     state.asleep = !wasAsleep
-    if (state.asleep) working = false
+    if (state.asleep) { working = false; state.activity = null }
     clearActionClasses()
     if (state.asleep) playAnimation('sleep-start', false, () => playAnimation('sleep-loop'))
     else playAnimation('sleep-end', false, () => playAnimation('default'))
     render()
     showLocalMessage(state.asleep ? '晚安，我先充一会儿电。' : '伸个懒腰，醒来啦！')
     scheduleSave()
+  }
+
+  // TRAE / GPT-6 / model ID unavailable: menu activities are persistent visual loops, without stats or timers.
+  function renderActivities() {
+    activityList.replaceChildren()
+    for (const activity of appearance.activities) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.dataset.activity = activity.id
+      button.textContent = i18n.activity(activity.id)
+      button.setAttribute('aria-pressed', String(state.activity === activity.id))
+      activityList.append(button)
+    }
+  }
+
+  function selectActivity(id) {
+    if (!ready || paused) return
+    const activity = appearance.activities.find((candidate) => candidate.id === id)
+    if (!activity) throw new TypeError('VPET_UNKNOWN_ACTIVITY')
+    const graph = window.VPET_ACTION_CATALOG.graphs.Work[activity.graph]
+    if (!behavior.graphCandidates(graph, behavior.modeFromState(state), 'loop').length) {
+      showNotice(t('unavailable'))
+      return
+    }
+    state.asleep = false
+    state.activity = id
+    working = true
+    clearActionClasses()
+    panel.hidden = true
+    render()
+    scheduleSave()
+    runtime?.invalidateInteractionSurface()
+  }
+
+  function showProps(graph) {
+    panel.hidden = false
+    activityList.hidden = true
+    propList.hidden = false
+    propList.replaceChildren()
+    for (const prop of appearance.props.filter((candidate) => candidate.graph.toLowerCase() === graph)) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.dataset.prop = prop.id
+      const image = document.createElement('img')
+      image.src = prop.icon
+      image.alt = ''
+      const label = document.createElement('span')
+      label.textContent = prop.name
+      button.append(image, label)
+      propList.append(button)
+    }
+    runtime?.invalidateInteractionSurface()
+  }
+
+  function clearFoodAnimation() {
+    window.clearTimeout(foodTimer)
+    window.cancelAnimationFrame(foodFrame)
+    foodTimer = 0
+    foodFrame = 0
+    foodImage.hidden = true
+    frontImage.hidden = true
+    backImage.hidden = true
+    animationImage.hidden = false
+  }
+
+  // TRAE / GPT-6 / model ID unavailable: source FoodAnimation supplies back/prop/front layers and frame geometry.
+  function playFood(prop) {
+    if (!ready || paused || raised) return
+    const graphs = window.VPET_ACTION_CATALOG.foodGraphs[prop.graph.toLowerCase()]
+    const mode = behavior.modeName(behavior.modeFromState(state))
+    const graph = graphs?.[mode]
+    if (!graph) { showNotice(t('unavailable')); return }
+    const selectLayer = (name) => {
+      const candidates = behavior.graphCandidates(window.VPET_ACTION_CATALOG.graphs.Common[name], behavior.modeFromState(state), 'single')
+      return candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : null
+    }
+    const back = selectLayer(graph.back), front = selectLayer(graph.front)
+    if (!back && !front) { showNotice(t('unavailable')); return }
+    clearActionClasses()
+    const token = walkToken
+    animationToken++
+    window.clearTimeout(frameTimer)
+    cancelAnimation?.()
+    cancelAnimation = null
+    animationImage.hidden = true
+    panel.hidden = true
+    activeState = prop.graph
+    foodImage.src = prop.icon
+    const start = performance.now()
+    const duration = graph.frames.reduce((sum, frame) => sum + frame[0], 0)
+    const paintLayer = (image, sequence, elapsed) => {
+      image.hidden = sequence === null
+      if (sequence === null) return
+      const durations = animations[sequence]
+      let index = 0, remaining = elapsed
+      while (index < durations.length - 1 && remaining >= durations[index]) { remaining -= durations[index]; index++ }
+      image.src = `assets/${sequence}-${String(index).padStart(3, '0')}-${durations[index]}.png`
+    }
+    const paint = () => {
+      if (token !== walkToken || paused) return
+      const elapsed = Math.min(performance.now() - start, duration)
+      paintLayer(backImage, back, elapsed)
+      paintLayer(frontImage, front, elapsed)
+      let remaining = elapsed, index = 0
+      while (index < graph.frames.length - 1 && remaining >= graph.frames[index][0]) { remaining -= graph.frames[index][0]; index++ }
+      const frame = graph.frames[index]
+      foodImage.hidden = frame.length === 1
+      if (frame.length > 1) {
+        const width = frame[3] * .84, angle = (frame[4] ?? 0) * Math.PI / 180
+        const layoutOffset = width * (Math.abs(Math.cos(angle)) + Math.abs(Math.sin(angle)) - 1) / 2
+        foodImage.style.left = `${frame[1] * .84 + layoutOffset}px`
+        foodImage.style.top = `${frame[2] * .84 + layoutOffset}px`
+        foodImage.style.width = `${width}px`
+        foodImage.style.height = `${width}px`
+        foodImage.style.transform = `rotate(${frame[4] ?? 0}deg)`
+        foodImage.style.opacity = String(frame[5] ?? 1)
+      }
+      foodFrame = window.requestAnimationFrame(paint)
+    }
+    paint()
+    foodTimer = window.setTimeout(() => {
+      if (token !== walkToken) return
+      clearFoodAnimation()
+      playBaseAnimation()
+      render()
+    }, duration)
+    runtime?.invalidateInteractionSurface()
   }
 
   function movementSequence(graph, mode, phase) {
@@ -677,7 +787,7 @@
 
   async function runRandomMove(forceGraph = null, token = walkToken) {
     const placement = runtime?.placement
-    if (!placement) throw new Error('Host placement is unavailable')
+    if (!placement || !runtime.permissions.includes('hostPlacement') || paused) return false
     const current = await placement.get()
     if (token !== walkToken) return false
     const mode = behavior.modeFromState(state)
@@ -702,34 +812,16 @@
       clearActionClasses()
       showNotice(`桌面移动失败（${runtimeErrorCode(error)}）`, 5000)
     })
-    state.energy = clamp(state.energy - 3)
-    state.mood = clamp(state.mood + 2)
     render()
     scheduleSave()
   }
 
   function snack() {
-    if (state.asleep) {
-      showLocalMessage('点心先放在旁边吧……')
-      return
-    }
-    state.fullness = clamp(state.fullness + 14)
-    state.mood = clamp(state.mood + 3)
-    state.affection = clamp(state.affection + 1)
-    setAction('is-happy', 900, '脆脆的，好吃！')
-    render()
-    scheduleSave()
+    showProps('eat')
   }
 
   function drink() {
-    if (state.asleep) return
-    clearActionClasses()
-    state.hydration = clamp(state.hydration + 18)
-    state.mood = clamp(state.mood + 2)
-    playAnimation('switch-up', false, playBaseAnimation)
-    showLocalMessage('喝到水啦。')
-    render()
-    scheduleSave()
+    showProps('drink')
   }
 
   async function climb() {
@@ -750,18 +842,16 @@
 
   function stopWork() {
     if (!working) return
+    const sequence = actionSequence('work-end')
     working = false
+    state.activity = null
     clearActionClasses()
-    playAnimation('work-end', false, () => {
+    if (sequence) playAnimation(sequence, false, () => {
       app.classList.remove('is-working')
       activeState = 'idle'
       playBaseAnimation()
       render()
     })
-    state.energy = clamp(state.energy - 5)
-    state.fullness = clamp(state.fullness - 3)
-    state.hydration = clamp(state.hydration - 4)
-    state.mood = clamp(state.mood + 4)
     scheduleSave()
   }
 
@@ -770,19 +860,10 @@
       stopWork()
       return
     }
-    if (state.asleep || behavior.modeFromState(state) === behavior.modes.ill || state.energy < 18 || state.fullness < 12 || state.hydration < 12) {
-      clearActionClasses()
-      playAnimation(state.hydration < 12 ? 'switch-thirsty' : state.fullness < 12 ? 'switch-hunger' : 'switch-down', false, playBaseAnimation)
-      showLocalMessage('现在状态不适合工作。')
-      return
-    }
-    clearActionClasses()
-    working = true
-    app.classList.add('is-working')
-    activeState = 'working'
-    playActionChain('work')
-    showLocalMessage('开始认真写字。再点一次结束工作。')
-    render()
+    panel.hidden = false
+    activityList.hidden = false
+    propList.hidden = true
+    renderActivities()
   }
 
   async function enterSideHide(edge, reason, expectedToken = walkToken) {
@@ -887,7 +968,7 @@
     speakButton.disabled = true
     try {
       const result = await runtime.showHostMessage({
-        text: state.mood >= 70 ? '今天也一起悠闲地待一会儿吧！' : '摸摸头，我会慢慢打起精神。',
+        text: t('helloText'),
         presentation: voiceEnabled ? (bubbleMode === 'off' ? 'voice' : 'bubble-and-voice') : 'bubble'
       })
       if (!result.accepted) showNotice(`宿主消息未展示（${result.reason}）`)
@@ -927,16 +1008,24 @@
 
   function toolbarAction(event) {
     const button = event.target.closest('button[data-action]')
-    if (!(button instanceof HTMLButtonElement) || !ready) return
+    if (!(button instanceof HTMLButtonElement) || !ready || paused) return
     const action = button.dataset.action
     if (action === 'status') {
       panel.hidden = !panel.hidden
+      activityList.hidden = false
+      propList.hidden = true
+      renderActivities()
       render()
     } else if (action === 'snack') snack()
     else if (action === 'drink') drink()
     else if (action === 'walk') walk()
     else if (action === 'climb') void climb().catch((error) => showNotice(`攀爬失败（${runtimeErrorCode(error)}）`, 5000))
     else if (action === 'work') toggleWork()
+    else if (action === 'gift') showProps('gift')
+    else if (action === 'pinch') setAction('is-pinching', 0)
+    else if (action === 'birthday') setAction('is-birthday', 0)
+    else if (action === 'celebrate') setAction('is-celebrating', 0)
+    else if (action === 'dance') setAction('is-dancing', 0)
     else if (action === 'dock') void toggleDock().catch((error) => showNotice(`侧边停靠失败（${runtimeErrorCode(error)}）`, 5000))
     else if (action === 'sleep') toggleSleep()
     else if (action === 'hello') void hello()
@@ -946,11 +1035,12 @@
   }
 
   function react(event) {
-    if (raised) return
+    if (raised || paused || !ready) return
     const tag = String(event?.tag ?? '')
     if (tag === 'idle' || tag === 'neutral') clearActionClasses()
-    else if (tag === 'think' || tag === 'curious' || tag === 'confused') setAction('is-body-pat', 900, '嗯……让我想一想。')
-    else if (['happy', 'excited', 'playful', 'relieved', 'dance'].includes(tag)) setAction('is-happy', 1000)
+    else if (tag === 'think' || tag === 'curious' || tag === 'confused') setAction('is-thinking', 0)
+    else if (tag === 'dance') setAction('is-dancing', 0)
+    else if (['happy', 'excited', 'playful', 'relieved'].includes(tag)) setAction('is-happy', 1000)
     else if (['sad', 'worried', 'annoyed', 'angry', 'scared', 'embarrassed', 'shy'].includes(tag)) setAction('is-body-pat', 850)
     else clearActionClasses()
   }
@@ -1044,12 +1134,7 @@
     window.clearTimeout(idleTimer)
     if (!isVisible) return
     idleTimer = window.setTimeout(() => {
-      if (ready) {
-        applyElapsedTime()
-        if (working && behavior.modeFromState(state) === behavior.modes.ill) stopWork()
-        render()
-        scheduleSave()
-      }
+      if (ready) render()
       if (ready && !dragActive && !state.asleep && ['idle', 'working'].includes(activeState)) {
         const roll = behavior.idleRoll(normalCount, working)
         let task
@@ -1067,13 +1152,23 @@
     const type = String(value?.type ?? '')
     if (type === 'shown' || type === 'resumed') {
       isVisible = true
+      paused = false
       app.classList.remove('is-paused')
+      clearActionClasses()
+      if (speechPlayback.active) setAction('is-talking', 0)
+      else if (musicPlayback.active) setAction('is-dancing', 0)
       scheduleIdle()
     } else if (type === 'hidden' || type === 'paused') {
       isVisible = false
+      paused = true
       app.classList.add('is-paused')
       window.clearTimeout(idleTimer)
       clearActionClasses()
+      animationToken++
+      window.clearTimeout(frameTimer)
+      cancelAnimation?.()
+      cancelAnimation = null
+      render()
       if (type === 'paused') persist().catch((error) => showNotice(`暂停保存失败（${runtimeErrorCode(error)}）`, 5000))
     }
   }
@@ -1091,6 +1186,31 @@
   scene.addEventListener('contextmenu', toggleToolbar)
   toolbar.addEventListener('click', toolbarAction)
   panel.addEventListener('click', runRuleTest)
+  activityList.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-activity]')
+    if (button) selectActivity(button.dataset.activity)
+  })
+  propList.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-prop]')
+    if (!button) return
+    const prop = appearance.props.find((candidate) => candidate.id === button.dataset.prop)
+    if (prop) playFood(prop)
+  })
+  document.querySelector('#mode-list').addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-mode]')
+    if (!button || !ready || paused) return
+    state.mode = button.dataset.mode
+    clearActionClasses()
+    renderActivities()
+    render()
+    scheduleSave()
+  })
+  document.querySelector('#vpet-pinch-hit').addEventListener('pointerup', (event) => {
+    if (event.button === 0 && ready && !paused) setAction('is-pinching', 0)
+  })
+  document.querySelector('#vpet-pinch-hit').addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setAction('is-pinching', 0) }
+  })
   closePanel.addEventListener('click', () => {
     panel.hidden = true
     runtime?.invalidateInteractionSurface?.()
@@ -1109,6 +1229,25 @@
   })
 
   if (runtime) {
+    runtime.onLocaleChange((locale) => {
+      i18n.setLocale(locale)
+      if (ready) { renderActivities(); render() }
+      runtime.invalidateInteractionSurface()
+    })
+    runtime.onPermissionsChange((permissions) => {
+      for (const button of toolbar.querySelectorAll('[data-action]')) {
+        if (['walk', 'climb', 'dock'].includes(button.dataset.action)) button.disabled = !permissions.includes('hostPlacement')
+        else if (button.dataset.action === 'chat') button.disabled = !permissions.includes('hostActions')
+      }
+      if (!permissions.includes('hostPlacement') && hostMotionActive) {
+        hostMotionActive = false
+        clearActionClasses()
+      }
+      if (ready && permissions.includes('hostPlacement')) {
+        runtime.placement.setBounds({ x: 0, y: 112, width: 420, height: 420 })
+          .catch((error) => showNotice(`位置区域更新失败（${runtimeErrorCode(error)}）`, 5000))
+      }
+    })
     runtime.onHostBubble((bubble) => {
       hostBubble = bubble
       renderBubble()
@@ -1129,7 +1268,6 @@
       if (event.phase === 'start') {
         dragActive = true
         normalCount = 0
-        state.lastInteractionAt = Date.now()
         dockedEdge = null
         sideRiseActive = false
         app.classList.remove('is-docked')
@@ -1152,12 +1290,16 @@
     })
     runtime.onChatStatus?.((status) => {
       chatStatus = status
-      if (status === 'thinking') setAction('is-body-pat', 1000)
+      if (status === 'thinking') setAction('is-thinking', 0)
       else if (status === 'responding' && touchAction?.name !== 'is-talking') setAction('is-talking', 0)
     })
     runtime.onSpeechPlayback((playback) => {
       speechPlayback = playback
       if (playback.active && touchAction?.name !== 'is-talking') setAction('is-talking', 0)
+    })
+    runtime.onMusicPlayback((playback) => {
+      musicPlayback = playback
+      if (playback.active && !speechPlayback.active && touchAction?.name !== 'is-dancing') setAction('is-dancing', 0)
     })
     runtime.onDispose?.(() => {
       window.clearTimeout(idleTimer)
@@ -1169,15 +1311,17 @@
       window.clearTimeout(frameTimer)
       cancelAnimation?.()
       cancelAnimation = null
-      return persist()
+      return persist().catch((error) => showNotice(`状态保存失败（${runtimeErrorCode(error)}）`, 5000))
     })
   }
 
   async function initialize() {
     if (runtime) {
       await runtime.whenReady()
-      if (runtime.placement) await runtime.placement.setBounds({ x: 0, y: 112, width: 420, height: 420 })
+      i18n.setLocale(runtime.locale)
+      if (runtime.permissions.includes('hostPlacement')) await runtime.placement.setBounds({ x: 0, y: 112, width: 420, height: 420 })
     }
+    else i18n.setLocale('zh-CN')
     await restore()
   }
 
@@ -1185,7 +1329,8 @@
     ready = true
     app.classList.remove('is-restoring')
     render()
-    playAnimation('startup', false, playBaseAnimation)
+    renderActivities()
+    if (!paused) playAnimation('startup', false, playBaseAnimation)
     updateBubbleAnchor()
     runtime?.invalidateInteractionSurface?.()
     scheduleIdle()

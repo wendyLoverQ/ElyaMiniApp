@@ -126,9 +126,9 @@ button { font: inherit; }
 .status-panel {
   position: absolute;
   z-index: 12;
-  top: 112px;
+  top: 160px;
   left: 50%;
-  width: 314px;
+  width: 386px;
   padding: 14px 16px 15px;
   transform: translateX(-50%);
   border: 2px solid var(--panel-border);
@@ -143,13 +143,18 @@ button { font: inherit; }
 .status-panel strong { font-size: 20px; }
 .status-panel header span { color: #58825f; font-size: 12px; }
 .status-panel header button { width: 28px; height: 28px; border: 0; border-radius: 50%; color: #41684a; background: #e4f1c9; cursor: pointer; font-size: 20px; line-height: 1; }
-.meter-row { display: grid; grid-template-columns: 42px 1fr 28px; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; font-weight: 700; }
-.meter-row b { text-align: right; }
-meter { width: 100%; height: 14px; accent-color: var(--mint); }
-.rule-status { display: block; min-height: 32px; margin-top: 10px; padding: 7px 8px; border-radius: 9px; background: #edf6dc; color: #45664c; font-size: 11px; line-height: 1.35; }
-.rule-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 7px; }
-.rule-actions button { min-width: 0; padding: 5px 2px; border: 1px solid #9dbd82; border-radius: 8px; background: #f8ffe9; color: var(--ink); cursor: pointer; font-size: 10px; font-weight: 700; }
-.rule-actions button:hover, .rule-actions button:focus-visible { outline: none; background: #e2f3c5; }
+.activity-list, .mode-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 7px; }
+.mode-list { grid-template-columns: repeat(4, 1fr); }
+.activity-list button, .mode-list button, .prop-list button { min-width: 0; padding: 6px 3px; border: 1px solid #9dbd82; border-radius: 8px; background: #f8ffe9; color: var(--ink); cursor: pointer; font-size: 11px; font-weight: 700; }
+.activity-list button:hover, .mode-list button:hover, .prop-list button:hover { background: #e2f3c5; }
+.prop-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; max-height: 280px; overflow-y: auto; margin-top: 8px; }
+.prop-list img { display: block; width: 48px; height: 48px; margin: auto; object-fit: contain; }
+.prop-list span { display: block; overflow-wrap: anywhere; }
+.prop-list[hidden], .activity-list[hidden] { display: none; }
+.food-back { z-index: 0; }
+.food-prop { position: absolute; z-index: 1; object-fit: contain; pointer-events: none; }
+.food-front { z-index: 2; }
+.vpet-animation[hidden], .food-prop[hidden] { display: none; }
 .vpet-motion {
   position: absolute;
   top: 0;
@@ -173,8 +178,9 @@ meter { width: 100%; height: 14px; accent-color: var(--mint); }
 .vpet-hit { position: absolute; cursor: grab; outline: none; }
 .vpet-hit:active { cursor: grabbing; }
 .vpet-hit:focus-visible { filter: drop-shadow(0 0 7px #fff18b); }
-.vpet-head-hit { z-index: 1; top: 13.44px; left: 133.56px; width: 158.76px; height: 149.52px; }
-.vpet-body-hit { z-index: 1; top: 173.04px; left: 139.44px; width: 136.92px; height: 114.24px; }
+.vpet-head-hit { z-index: 3; top: 13.44px; left: 133.56px; width: 158.76px; height: 149.52px; }
+.vpet-body-hit { z-index: 3; top: 173.04px; left: 139.44px; width: 136.92px; height: 114.24px; }
+.vpet-pinch-hit { z-index: 4; top: 107.52px; left: 125.16px; width: 47.04px; height: 49.56px; cursor: pointer; }
 .vpet-raised-hit { top: 42px; left: 0; width: 420px; height: 168px; }
 .app.is-ill .vpet-raised-hit { top: 168px; height: 252px; }
 
