@@ -173,8 +173,10 @@ meter { width: 100%; height: 14px; accent-color: var(--mint); }
 .vpet-hit { position: absolute; cursor: grab; outline: none; }
 .vpet-hit:active { cursor: grabbing; }
 .vpet-hit:focus-visible { filter: drop-shadow(0 0 7px #fff18b); }
-.vpet-head-hit { top: 16px; left: 142px; width: 140px; height: 154px; border-radius: 50%; }
-.vpet-body-hit { top: 164px; left: 136px; width: 153px; height: 244px; border-radius: 45% 45% 38% 38%; }
+.vpet-head-hit { top: 13.44px; left: 133.56px; width: 158.76px; height: 149.52px; }
+.vpet-body-hit { top: 173.04px; left: 139.44px; width: 136.92px; height: 114.24px; }
+.vpet-raised-hit { display: none; top: 42px; left: 0; width: 420px; height: 168px; }
+.app.is-raised .vpet-raised-hit { display: block; }
 
 .ambient-stars { position: absolute; inset: 30px 10px 20px; pointer-events: none; opacity: 0; }
 .ambient-stars i { position: absolute; width: 9px; height: 9px; transform: rotate(45deg); border-radius: 2px; background: #fff39b; box-shadow: 0 0 10px #f6dc68; animation: star-pop 850ms ease-out infinite; }
@@ -188,14 +190,9 @@ meter { width: 100%; height: 14px; accent-color: var(--mint); }
 .sleep-cloud span:nth-child(3) { font-size: 28px; animation-delay: .7s; }
 
 .app.is-happy .ambient-stars { opacity: 1; }
-.app.is-raised .vpet-motion { animation: raised-bob 720ms ease-in-out infinite alternate; }
-.app.is-walking .vpet-motion { animation: walk-across 2.8s ease-in-out; }
-.app.is-walking.is-host-walking .vpet-motion { animation: none; }
 .app.is-sleeping .sleep-cloud { opacity: 1; }
 @keyframes toolbar-in { from { opacity: 0; transform: translate(-50%, 8px) scale(.97); } }
 @keyframes panel-in { from { opacity: 0; transform: translate(-50%, -8px) scale(.98); } }
-@keyframes raised-bob { from { transform: translateY(-18px) rotate(-2deg); } to { transform: translateY(-25px) rotate(2deg); } }
-@keyframes walk-across { 0%, 100% { transform: translateX(0); } 22% { transform: translateX(-54px); } 72% { transform: translateX(54px); } }
 @keyframes z-float { 0% { opacity: 0; transform: translate(0, 7px) scale(.7); } 45% { opacity: 1; } 100% { opacity: 0; transform: translate(9px, -18px) scale(1.05); } }
 @keyframes star-pop { 0%, 100% { opacity: .25; transform: rotate(45deg) scale(.55); } 50% { opacity: 1; transform: rotate(45deg) scale(1); } }
 

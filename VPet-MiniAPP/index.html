@@ -28,6 +28,12 @@
           <button type="button" data-rule-test="move">自动移动</button>
           <button type="button" data-rule-test="climb-left-up">左上攀</button>
           <button type="button" data-rule-test="climb-right-down">右下攀</button>
+          <button type="button" data-rule-test="climb-top-left">顶左攀</button>
+          <button type="button" data-rule-test="climb-top-right">顶右攀</button>
+          <button type="button" data-rule-test="fall-right">下落</button>
+          <button type="button" data-rule-test="walk-right-faster">快走</button>
+          <button type="button" data-rule-test="walk-left-slow">慢走</button>
+          <button type="button" data-rule-test="crawl-left">爬行</button>
           <button type="button" data-rule-test="dock-left">左躲边</button>
           <button type="button" data-rule-test="dock-right">右躲边</button>
           <button type="button" data-rule-test="state-chain">状态链</button>
@@ -53,13 +59,15 @@
         <div id="sleep-cloud" class="sleep-cloud" aria-hidden="true"><span>z</span><span>z</span><span>Z</span></div>
         <div id="pet-motion" class="vpet-motion">
           <img id="pet-animation" class="vpet-animation" src="assets/default-000-250.png" alt="VPet 默认角色动画">
-          <div id="vpet-head-hit" class="vpet-hit vpet-head-hit" data-elya-hit="drag" data-elya-hit-shape="ellipse" data-elya-host-gestures="move scale-wheel scale-hold" tabindex="0" role="button" aria-label="摸摸 VPet 的头"></div>
-          <div id="vpet-body-hit" class="vpet-hit vpet-body-hit" data-elya-hit="drag" data-elya-hit-shape="ellipse" data-elya-host-gestures="move scale-wheel scale-hold" tabindex="0" role="button" aria-label="拍拍 VPet 的身体"></div>
+          <div id="vpet-head-hit" class="vpet-hit vpet-head-hit" data-elya-hit="drag" data-elya-host-gestures="move scale-wheel" tabindex="0" role="button" aria-label="摸摸 VPet 的头"></div>
+          <div id="vpet-body-hit" class="vpet-hit vpet-body-hit" data-elya-hit="drag" data-elya-host-gestures="move scale-wheel" tabindex="0" role="button" aria-label="拍拍 VPet 的身体"></div>
+          <div class="vpet-hit vpet-raised-hit" data-elya-hit="drag" data-elya-host-gestures="move scale-wheel" aria-label="提起 VPet"></div>
         </div>
         <p id="local-bubble" class="local-bubble" role="status" aria-live="polite" data-elya-hit="interactive" hidden></p>
       </section>
     </main>
     <script src="action-catalog.js" defer></script>
+    <script src="movement-catalog.js" defer></script>
     <script src="behavior-rules.js" defer></script>
     <script src="main.js" defer></script>
   </body>

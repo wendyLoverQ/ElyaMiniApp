@@ -51,7 +51,6 @@
   let ready = false
   let activeState = 'idle'
   let actionTimer = 0
-  let secondaryActionTimer = 0
   let idleTimer = 0
   let noticeTimer = 0
   let bubbleTimer = 0
@@ -61,9 +60,9 @@
   let voiceEnabled = true
   let speaking = false
   let saveTimer = 0
-  let motionSyncTimer = 0
   let frameTimer = 0
   let animationToken = 0
+  let cancelAnimation = null
   let isVisible = true
   let pointerDownAt = 0
   let activePointerButton = -1
@@ -71,21 +70,28 @@
   let suppressNextClick = false
   let walkToken = 0
   let working = false
+  let hostMotionActive = false
+  let motionStopTask = Promise.resolve()
+  let touchAction = null
+  let lastDragPoint = null
   let dockedEdge = null
   let sideRiseActive = false
   let lastStroke = { zone: '', x: 0, y: 0, distance: 0, at: 0 }
   const hasHostDragLifecycle = typeof runtime?.onDragGesture === 'function'
 
-  const animations = window.VPET_ACTION_CATALOG?.sequences
-  if (!animations || typeof animations !== 'object') throw new Error('VPet 动作目录未加载')
+  if (!window.VPET_ACTION_CATALOG?.sequences || !window.VPET_MOVEMENT_CATALOG?.sequences || !window.VPET_MOVEMENT_CATALOG?.graphs) throw new Error('VPet 动作目录未加载')
+  const animations = { ...window.VPET_ACTION_CATALOG.sequences, ...window.VPET_MOVEMENT_CATALOG.sequences }
 
   const clamp = (value) => Math.max(0, Math.min(100, Math.round(value)))
 
-  function playAnimation(name, loop = true, onComplete = null) {
+  // TRAE / GPT-6 / 模型 ID 无法确认：替换动画也必须结清上一动作的等待，成功回调只在正常结束触发。
+  function playAnimation(name, loop = true, onComplete = null, onCancel = null) {
     const durations = animations[name]
     if (!durations) throw new TypeError(`未知动画: ${name}`)
     const token = ++animationToken
     window.clearTimeout(frameTimer)
+    cancelAnimation?.()
+    cancelAnimation = onCancel
     let index = 0
     const next = () => {
       if (token !== animationToken) return
@@ -95,6 +101,7 @@
         index += 1
         if (index >= durations.length) {
           if (!loop) {
+            cancelAnimation = null
             onComplete?.()
             return
           }
@@ -107,11 +114,7 @@
   }
 
   function playAnimationOnce(name) {
-    return new Promise((resolve) => playAnimation(name, false, resolve))
-  }
-
-  function sequenceDuration(name) {
-    return animations[name].reduce((total, duration) => total + duration, 0)
+    return new Promise((resolve) => playAnimation(name, false, () => resolve(true), () => resolve(false)))
   }
 
   function setRuleStatus(text) {
@@ -119,21 +122,12 @@
   }
 
   function playBaseAnimation() {
-    playAnimation(state.asleep ? 'sleep-loop' : 'default')
+    activeState = state.asleep ? 'sleeping' : dockedEdge ? 'docked' : working ? 'working' : 'idle'
+    playAnimation(state.asleep ? 'sleep-loop' : dockedEdge ? `side-${dockedEdge}-loop` : working ? 'work-loop' : 'default')
   }
 
   function playActionChain(prefix) {
     playAnimation(`${prefix}-start`, false, () => playAnimation(`${prefix}-loop`))
-  }
-
-  function finishAction(name, prefix) {
-    playAnimation(`${prefix}-end`, false, () => {
-      if (name) app.classList.remove(name)
-      activeState = state.asleep ? 'sleeping' : 'idle'
-      playBaseAnimation()
-      render()
-      runtime?.invalidateInteractionSurface?.()
-    })
   }
 
   function runtimeErrorCode(error) {
@@ -280,17 +274,27 @@
 
   function clearActionClasses() {
     walkToken += 1
-    working = false
+    touchAction = null
+    if (hostMotionActive) {
+      hostMotionActive = false
+      motionStopTask = runtime.placement.stopMotion()
+      motionStopTask.catch((error) => showNotice(`停止移动失败（${runtimeErrorCode(error)}）`, 5000))
+    }
     window.clearTimeout(actionTimer)
-    window.clearTimeout(secondaryActionTimer)
     for (const name of ['is-head-pat', 'is-body-pat', 'is-happy', 'is-walking', 'is-host-walking', 'is-talking', 'is-working', 'is-climbing']) app.classList.remove(name)
-    activeState = state.asleep ? 'sleeping' : 'idle'
     playBaseAnimation()
+    app.classList.toggle('is-working', working)
     render()
   }
 
   function setAction(name, duration, message = '') {
+    if (raised) return false
     if (state.asleep && name !== 'is-talking') return false
+    if ((name === 'is-head-pat' || name === 'is-body-pat') && touchAction?.name === name) {
+      if (touchAction.phase === 'loop') touchAction.continue = true
+      if (message) showLocalMessage(message)
+      return true
+    }
     clearActionClasses()
     app.classList.add(name)
     activeState = name.replace('is-', '')
@@ -300,30 +304,37 @@
       'is-happy': 'touch-body',
       'is-talking': 'say'
     }[name]
-    if (animationPrefix) playActionChain(animationPrefix)
+    if (animationPrefix) {
+      const token = walkToken
+      const action = { name, phase: 'start', continue: false }
+      touchAction = action
+      void (async () => {
+        if (!await playAnimationOnce(`${animationPrefix}-start`) || token !== walkToken) return
+        const deadline = performance.now() + duration
+        do {
+          action.phase = 'loop'
+          action.continue = false
+          if (!await playAnimationOnce(`${animationPrefix}-loop`) || token !== walkToken) return
+        } while (action.continue || (name === 'is-talking' && performance.now() < deadline))
+        action.phase = 'end'
+        if (!await playAnimationOnce(`${animationPrefix}-end`) || token !== walkToken) return
+        touchAction = null
+        app.classList.remove(name)
+        playBaseAnimation()
+        render()
+        runtime?.invalidateInteractionSurface?.()
+      })().catch((error) => showNotice(`动作失败（${runtimeErrorCode(error)}）`, 5000))
+    }
     if (message) showLocalMessage(message)
     runtime?.invalidateInteractionSurface?.()
-    actionTimer = window.setTimeout(() => {
-      if (animationPrefix) finishAction(name, animationPrefix)
-      else {
+    if (!animationPrefix) actionTimer = window.setTimeout(() => {
         app.classList.remove(name)
         activeState = state.asleep ? 'sleeping' : 'idle'
         playBaseAnimation()
         render()
         runtime?.invalidateInteractionSurface?.()
-      }
     }, duration)
     return true
-  }
-
-  function syncMotion(duration) {
-    window.clearInterval(motionSyncTimer)
-    const started = performance.now()
-    motionSyncTimer = window.setInterval(() => {
-      runtime?.invalidateInteractionSurface?.()
-      updateBubbleAnchor()
-      if (performance.now() - started >= duration) window.clearInterval(motionSyncTimer)
-    }, 80)
   }
 
   function updateBubbleAnchor() {
@@ -375,26 +386,49 @@
     scheduleSave()
   }
 
-  function startRaised() {
+  function startRaised(point = lastDragPoint) {
     if (!ready || state.asleep || raised) return
     raised = true
     suppressNextClick = true
     clearActionClasses()
     app.classList.add('is-raised')
     activeState = 'raised'
-    playAnimation('raised-dynamic', false, () => playActionChain('raised'))
+    const token = walkToken
+    void (async () => {
+      await motionStopTask
+      if (token !== walkToken || !raised) return
+      if (runtime?.placement && point) {
+        const current = await runtime.placement.get()
+        if (token !== walkToken || !raised) return
+        await runtime.placement.moveBy({
+          x: (point.x - 290 * 420 / 500) * current.width / 420,
+          y: (point.y - 112 - 128 * 420 / 500) * current.height / 420,
+          boundary: 'none'
+        })
+      }
+      for (let count = 0; count < 3; count++) {
+        if (token !== walkToken || !raised || !await playAnimationOnce('raised-dynamic')) return
+      }
+      if (token === walkToken && raised) playActionChain('raised')
+    })().catch((error) => showNotice(`提起失败（${runtimeErrorCode(error)}）`, 5000))
     showLocalMessage('被提起来啦——')
     runtime?.invalidateInteractionSurface?.()
   }
 
-  function stopRaised() {
+  async function stopRaised(cancelled = false) {
     if (!raised) return
     raised = false
     app.classList.remove('is-raised')
-    activeState = 'idle'
-    playAnimation('raised-end', false, playBaseAnimation)
-    runtime?.invalidateInteractionSurface?.()
-    window.setTimeout(() => { suppressNextClick = false }, 80)
+    clearActionClasses()
+    const token = walkToken
+    try {
+      if (!cancelled && await evaluateSideHide('松开提起')) return
+      if (token !== walkToken) return
+      if (await playAnimationOnce('raised-end') && token === walkToken) playBaseAnimation()
+      runtime?.invalidateInteractionSurface?.()
+    } finally {
+      suppressNextClick = false
+    }
   }
 
   function pointerDown(event) {
@@ -406,7 +440,7 @@
   function pointerUp() {
     window.clearTimeout(pointerDownAt)
     pointerDownAt = 0
-    stopRaised()
+    if (!hasHostDragLifecycle) void stopRaised().catch((error) => showNotice(`松开提起失败（${runtimeErrorCode(error)}）`, 5000))
     activePointerButton = -1
   }
 
@@ -441,6 +475,7 @@
   function toggleSleep() {
     const wasAsleep = state.asleep
     state.asleep = !wasAsleep
+    if (state.asleep) working = false
     clearActionClasses()
     if (state.asleep) playAnimation('sleep-start', false, () => playAnimation('sleep-loop'))
     else playAnimation('sleep-end', false, () => playAnimation('default'))
@@ -449,79 +484,108 @@
     scheduleSave()
   }
 
-  function finishWalk(token, prefix) {
-    if (token !== walkToken) return
-    playAnimation(`${prefix}-end`, false, () => {
-      if (token !== walkToken) return
-      app.classList.remove('is-walking', 'is-host-walking')
-      activeState = 'idle'
-      playBaseAnimation()
-      render()
-    })
+  function movementSequence(graph, mode, phase) {
+    const modeName = mode === behavior.modes.happy ? 'happy' : mode === behavior.modes.poor ? 'poor' : 'normal'
+    const candidates = window.VPET_MOVEMENT_CATALOG.graphs[graph]?.[modeName]?.[phase]
+    if (!candidates?.length) throw new Error(`移动动画未提供: ${graph}/${modeName}/${phase}`)
+    return candidates[Math.floor(Math.random() * candidates.length)]
   }
 
-  function fallbackWalk(token) {
-    playActionChain('walk-right')
-    actionTimer = window.setTimeout(() => {
-      if (token !== walkToken) return
-      playAnimation('walk-right-end', false, () => playActionChain('walk-left'))
-    }, 1250)
-    secondaryActionTimer = window.setTimeout(() => finishWalk(token, 'walk-left'), 2450)
-    syncMotion(2850)
-  }
-
-  async function runMoveGraph(move, options = {}) {
+  // TRAE / GPT-6 / 模型 ID 无法确认：位移泵独立于 A/B/C 动画边界；停止位移后才能播放 C_End。
+  async function runMoveGraph(firstMove, options = {}) {
     const placement = runtime?.placement
     if (!placement?.animateBy) throw new Error('Host-managed placement is unavailable')
-    const token = options.token ?? ++walkToken
+    const requestToken = walkToken
+    await motionStopTask
     let current = await placement.get()
+    if (requestToken !== walkToken) return false
     const mode = behavior.modeFromState(state)
-    const naturallyTriggered = behavior.triggered(move, current, mode)
+    const naturallyTriggered = behavior.triggered(firstMove, current, mode)
     if (!naturallyTriggered && options.force !== true) {
-      setRuleStatus(`${move.id} 未满足 TriggerType；L${current.edgeDistances.left} R${current.edgeDistances.right} T${current.edgeDistances.top} B${current.edgeDistances.bottom}`)
+      setRuleStatus(`${firstMove.id} 未满足 Mode/TriggerType`)
       return false
     }
-    setRuleStatus(`${options.force === true && !naturallyTriggered ? '强制' : '自然'}触发 ${move.id}`)
     clearActionClasses()
-    walkToken = token
-    app.classList.add(move.graph.startsWith('climb') ? 'is-climbing' : 'is-walking', 'is-host-walking')
-    activeState = move.graph.startsWith('climb') ? 'climbing' : 'walking'
-    await playAnimationOnce(`${move.graph}-start`)
-    if (token !== walkToken) return false
-    if (move.locate) {
-      const visibleExtent = Math.max(1, current.width - move.locateLength * Math.max(0.1, current.width / 500))
-      current = await placement.dock({ edge: move.locate, visibleExtent, offset: 0 })
-    }
-    const loopName = `${move.graph}-loop`
-    const loopDuration = sequenceDuration(loopName)
-    let walkLength = 0
-    let loops = 0
-    while (token === walkToken && loops < 24 && behavior.checked(move, current) && behavior.shouldContinue(move.distance, walkLength, Math.random())) {
-      const deltaFactor = loopDuration / move.interval
-      await Promise.all([
-        playAnimationOnce(loopName),
-        placement.animateBy({ x: move.speedX * deltaFactor, y: move.speedY * deltaFactor, duration: loopDuration, easing: 'linear' })
-      ])
+    const token = walkToken
+    let move = firstMove
+    while (token === walkToken) {
+      const currentMode = behavior.modeFromState(state)
+      const graphMode = (move.modeType & currentMode) !== 0 ? currentMode : move.modeType === 2 ? behavior.modes.happy : move.modeType === 8 ? behavior.modes.poor : behavior.modes.normal
+      setRuleStatus(`${options.force && !naturallyTriggered ? '手动' : '自然'}触发 ${move.id}`)
+      app.classList.remove('is-climbing', 'is-walking')
+      app.classList.add(move.graph.startsWith('climb') ? 'is-climbing' : 'is-walking', 'is-host-walking')
+      activeState = move.graph.startsWith('climb') ? 'climbing' : 'walking'
+      if (!await playAnimationOnce(movementSequence(move.graph, graphMode, 'start')) || token !== walkToken) return false
       current = await placement.get()
-      walkLength += 1
-      loops += 1
+      if (token !== walkToken) return false
+      if (move.locate) {
+        const extent = move.locate === 'top' || move.locate === 'bottom' ? current.height : current.width
+        current = await placement.dock({ edge: move.locate, visibleExtent: Math.max(1, extent - move.locateLength * current.width / 500), offset: 0 })
+      }
+      if (token !== walkToken) return false
+      let moving = true
+      hostMotionActive = true
+      let pumpError = null
+      const pump = (async () => {
+        while (moving && token === walkToken) {
+          const duration = move.interval * 8
+          const zoom = current.width / 500
+          const result = await placement.animateBy({
+            x: move.speedX * 8 * zoom, y: move.speedY * 8 * zoom,
+            duration, easing: 'linear', boundary: 'none'
+          })
+          if (result.motion === 'cancelled') {
+            if (moving && token === walkToken) clearActionClasses()
+            return
+          }
+          current = result
+        }
+      })().catch((error) => {
+        pumpError = error
+        if (token === walkToken) clearActionClasses()
+      })
+      let walkLength = 0
+      try {
+        while (token === walkToken) {
+          current = await placement.get()
+          if (token !== walkToken) break
+          if (!behavior.checked(move, current) || !behavior.shouldContinue(move.distance, walkLength++, Math.random())) break
+          if (!await playAnimationOnce(movementSequence(move.graph, graphMode, 'loop'))) break
+        }
+      } finally {
+        moving = false
+        if (hostMotionActive && token === walkToken) {
+          hostMotionActive = false
+          motionStopTask = placement.stopMotion()
+        }
+        await motionStopTask
+        await pump
+      }
+      if (pumpError) throw pumpError
+      if (token !== walkToken) return false
+      current = await placement.get()
+      if (token !== walkToken) return false
+      const nextMoves = Math.floor(Math.random() * 5) <= 1 ? behavior.compatibleMoves(move, current, behavior.modeFromState(state)) : []
+      if (nextMoves.length) {
+        move = nextMoves[Math.floor(Math.random() * nextMoves.length)]
+        continue
+      }
+      setRuleStatus(`${move.id} 结束：${walkLength} 次循环`)
+      if (!await playAnimationOnce(movementSequence(move.graph, graphMode, 'end')) || token !== walkToken) return false
+      app.classList.remove('is-walking', 'is-host-walking', 'is-climbing')
+      playBaseAnimation()
+      render()
+      await evaluateSideHide('移动结束', token)
+      return true
     }
-    if (token !== walkToken) return false
-    setRuleStatus(`${move.id} 结束：循环 ${loops} 次；L${current.edgeDistances.left} R${current.edgeDistances.right} T${current.edgeDistances.top} B${current.edgeDistances.bottom}`)
-    await playAnimationOnce(`${move.graph}-end`)
-    if (move.locate) await placement.undock()
-    app.classList.remove('is-walking', 'is-host-walking', 'is-climbing')
-    activeState = 'idle'
-    playBaseAnimation()
-    render()
-    await evaluateSideHide('移动结束')
-    return true
+    return false
   }
 
-  async function runRandomMove(forceGraph = null, token = ++walkToken) {
+  async function runRandomMove(forceGraph = null, token = walkToken) {
     const placement = runtime?.placement
     if (!placement) throw new Error('Host placement is unavailable')
     const current = await placement.get()
+    if (token !== walkToken) return false
     const mode = behavior.modeFromState(state)
     let available = behavior.availableMoves(current, mode)
     if (forceGraph) available = available.filter((move) => move.graph === forceGraph)
@@ -530,26 +594,22 @@
       return false
     }
     const move = available[Math.floor(Math.random() * available.length)]
-    return runMoveGraph(move, { token })
+    return runMoveGraph(move)
   }
 
   function walk() {
     if (state.asleep) return
     clearActionClasses()
-    const token = ++walkToken
-    app.classList.add('is-walking')
-    activeState = 'walking'
+    const token = walkToken
     showLocalMessage('去桌面那边看看。')
     runRandomMove(null, token).then((moved) => {
-      if (!moved && token === walkToken) fallbackWalk(token)
+      if (!moved && token === walkToken) showLocalMessage('这里没有满足移动条件的方向。')
     }).catch((error) => {
-      if (token !== walkToken) return
-      showNotice(`桌面移动失败（${runtimeErrorCode(error)}），改为原地散步`, 5000)
-      fallbackWalk(token)
+      clearActionClasses()
+      showNotice(`桌面移动失败（${runtimeErrorCode(error)}）`, 5000)
     })
     state.energy = clamp(state.energy - 3)
     state.mood = clamp(state.mood + 2)
-    syncMotion(2850)
     render()
     scheduleSave()
   }
@@ -586,7 +646,7 @@
     const mode = behavior.modeFromState(state)
     const available = behavior.availableMoves(current, mode).filter((move) => move.graph.startsWith('climb'))
     if (available.length === 0) {
-      setRuleStatus(`攀爬未触发：需要靠近左右边缘且距移动方向边缘至少 200px`)
+      setRuleStatus('攀爬未触发：需要靠近侧边或顶边，并满足缩放后的移动方向距离')
       showLocalMessage('这里没有满足攀爬条件的边缘。')
       return
     }
@@ -628,17 +688,22 @@
     render()
   }
 
-  async function enterSideHide(edge, reason) {
+  async function enterSideHide(edge, reason, expectedToken = walkToken) {
     const placement = runtime?.placement
     if (!placement?.dock || !placement?.undock) {
       showNotice('侧边隐藏需要宿主停靠能力')
       return false
     }
     if (dockedEdge === edge) return true
+    if (expectedToken !== walkToken) return false
     clearActionClasses()
+    const token = walkToken
+    await motionStopTask
     const current = await placement.get()
+    if (token !== walkToken) return false
     const prefix = `side-${edge}`
     await placement.dock({ edge, visibleExtent: Math.max(1, current.width * 281 / 500), offset: 0 })
+    if (token !== walkToken) return false
     dockedEdge = edge
     sideRiseActive = false
     app.classList.add('is-docked')
@@ -652,10 +717,12 @@
   async function exitSideHide(reason) {
     if (!dockedEdge || !runtime?.placement?.undock) return false
     const edge = dockedEdge
+    clearActionClasses()
+    const token = walkToken
     dockedEdge = null
     sideRiseActive = false
     await runtime.placement.undock()
-    await playAnimationOnce(`side-${edge}-end`)
+    if (token !== walkToken || !await playAnimationOnce(`side-${edge}-end`) || token !== walkToken) return false
     app.classList.remove('is-docked')
     activeState = 'idle'
     playBaseAnimation()
@@ -675,21 +742,25 @@
   function leaveSideRise() {
     if (!dockedEdge || !sideRiseActive) return
     sideRiseActive = false
-    const rise = `side-${dockedEdge}-rise`
-    playAnimation(`${rise}-end`, false, () => playAnimation(`side-${dockedEdge}-loop`))
+    const edge = dockedEdge
+    const rise = `side-${edge}-rise`
+    playAnimation(`${rise}-end`, false, () => {
+      if (dockedEdge === edge && !sideRiseActive) playAnimation(`side-${edge}-loop`)
+    })
     setRuleStatus('指针离开触发探头缩回')
   }
 
-  async function evaluateSideHide(reason) {
+  async function evaluateSideHide(reason, token = walkToken) {
     if (dockedEdge || !runtime?.placement) return false
     const current = await runtime.placement.get()
+    if (token !== walkToken) return false
     const threshold = current.width / 10
     const edge = behavior.sideHideEdge(current, threshold)
     if (!edge) {
       setRuleStatus(`${reason}未越界：阈值 ${Math.round(threshold)}；L${current.edgeDistances.left} R${current.edgeDistances.right}`)
       return false
     }
-    return enterSideHide(edge, reason)
+    return enterSideHide(edge, reason, token)
   }
 
   async function toggleDock() {
@@ -773,6 +844,7 @@
   }
 
   function react(event) {
+    if (raised) return
     const tag = String(event?.tag ?? '')
     if (tag === 'idle' || tag === 'neutral') clearActionClasses()
     else if (tag === 'think' || tag === 'curious' || tag === 'confused') setAction('is-body-pat', 900, '嗯……让我想一想。')
@@ -783,36 +855,50 @@
 
   async function runStateChain(forceStateTwo = false) {
     clearActionClasses()
-    const token = ++walkToken
+    const token = walkToken
     activeState = 'state-one'
     setRuleStatus('进入 StateONE A→B 层级')
-    await playAnimationOnce('state-one-start')
-    let stateOneLoops = 0
-    while (token === walkToken && stateOneLoops < 30) {
-      await playAnimationOnce('state-one-loop')
-      stateOneLoops += 1
-      if (stateOneLoops > 10 && Math.floor(Math.random() * stateOneLoops) > 10) break
-    }
-    if (token !== walkToken) return
-    const entersStateTwo = forceStateTwo || Math.random() < 0.5
-    if (entersStateTwo) {
-      activeState = 'state-two'
-      setRuleStatus(`StateONE 循环 ${stateOneLoops} 次后进入 StateTWO`)
-      await playAnimationOnce('state-two-start')
-      let stateTwoLoops = 0
-      while (token === walkToken && stateTwoLoops < 30) {
-        await playAnimationOnce('state-two-loop')
-        stateTwoLoops += 1
-        if (stateTwoLoops > 10 && Math.floor(Math.random() * stateTwoLoops) > 10) break
+    if (!await playAnimationOnce('state-one-start') || token !== walkToken) return
+    let normalCount = 0
+    while (token === walkToken) {
+      let loops = 0
+      while (Math.floor(Math.random() * ++loops) <= 10) {
+        if (token !== walkToken || !await playAnimationOnce('state-one-loop')) return
       }
       if (token !== walkToken) return
-      await playAnimationOnce('state-two-end')
-      await playAnimationOnce('state-one-loop')
-      setRuleStatus(`StateTWO 循环 ${stateTwoLoops} 次并返回 StateONE`)
+      const entersStateTwo = forceStateTwo || Math.floor(Math.random() * (2 + normalCount)) === 0
+      forceStateTwo = false
+      if (!entersStateTwo) {
+        if (await playAnimationOnce('state-one-end') && token === walkToken) {
+          playBaseAnimation()
+          render()
+        }
+        return
+      }
+      normalCount++
+      activeState = 'state-two'
+      setRuleStatus(`StateONE → StateTWO，第 ${normalCount} 次`)
+      if (!await playAnimationOnce('state-two-start') || token !== walkToken) return
+      loops = 0
+      while (Math.floor(Math.random() * ++loops) <= 10) {
+        if (token !== walkToken || !await playAnimationOnce('state-two-loop')) return
+      }
+      if (token !== walkToken || !await playAnimationOnce('state-two-end') || token !== walkToken) return
+      activeState = 'state-one'
+      setRuleStatus('StateTWO → StateONE，继续循环判定')
     }
-    await playAnimationOnce('state-one-end')
-    if (token !== walkToken) return
-    activeState = 'idle'
+  }
+
+  async function runIdleGraph(prefix, duration) {
+    clearActionClasses()
+    const token = walkToken
+    activeState = prefix
+    if (!await playAnimationOnce(`${prefix}-start`) || token !== walkToken) return
+    let loops = 0
+    while (Math.floor(Math.random() * ++loops) <= duration) {
+      if (token !== walkToken || !await playAnimationOnce(`${prefix}-loop`)) return
+    }
+    if (token !== walkToken || !await playAnimationOnce(`${prefix}-end`) || token !== walkToken) return
     playBaseAnimation()
     render()
   }
@@ -851,21 +937,11 @@
         } else if (roll < .23) {
           clearActionClasses()
           activeState = 'idle-yawn'
-          playAnimation('idle-yawn', false)
-          actionTimer = window.setTimeout(() => {
-            activeState = 'idle'
-            playBaseAnimation()
-          }, 2250)
+          playAnimation('idle-yawn', false, playBaseAnimation)
         } else if (roll < .39) {
-          clearActionClasses()
-          activeState = 'idle-boring'
-          playActionChain('idle-boring')
-          actionTimer = window.setTimeout(() => finishAction('', 'idle-boring'), 3000)
+          void runIdleGraph('idle-boring', 20).catch((error) => showNotice(`待机动作失败（${runtimeErrorCode(error)}）`, 5000))
         } else if (roll < .52) {
-          clearActionClasses()
-          activeState = 'idle-squat'
-          playActionChain('idle-squat')
-          actionTimer = window.setTimeout(() => finishAction('', 'idle-squat'), 4200)
+          void runIdleGraph('idle-squat', 20).catch((error) => showNotice(`待机动作失败（${runtimeErrorCode(error)}）`, 5000))
         } else if (roll < .78) {
           void runStateChain().catch((error) => showNotice(`状态链失败（${runtimeErrorCode(error)}）`, 5000))
         } else if (roll < .9) walk()
@@ -885,6 +961,7 @@
       isVisible = false
       app.classList.add('is-paused')
       window.clearTimeout(idleTimer)
+      clearActionClasses()
       if (type === 'paused') persist().catch((error) => showNotice(`暂停保存失败（${runtimeErrorCode(error)}）`, 5000))
     }
   }
@@ -926,7 +1003,10 @@
       renderBubble()
     })
     runtime.onSettingsChange(applyPresentationSettings)
-    runtime.onPresentationChange?.(() => updateBubbleAnchor())
+    runtime.onPresentationChange?.(() => {
+      if (!raised) clearActionClasses()
+      updateBubbleAnchor()
+    })
     runtime.onReaction?.(react)
     runtime.onLifecycle?.(lifecycle)
     runtime.onPetStatus?.((status) => {
@@ -934,18 +1014,19 @@
       else render()
     })
     runtime.onDragGesture?.((event) => {
+      lastDragPoint = { x: event.x, y: event.y }
       if (event.phase === 'start') {
         window.clearTimeout(pointerDownAt)
-        pointerDownAt = window.setTimeout(startRaised, 260)
+        pointerDownAt = window.setTimeout(() => startRaised(), 260)
       } else if (event.phase === 'move') {
         window.clearTimeout(pointerDownAt)
         pointerDownAt = 0
-        startRaised()
+        startRaised(lastDragPoint)
       } else if (event.phase === 'end') {
         window.clearTimeout(pointerDownAt)
         pointerDownAt = 0
-        stopRaised()
-        void evaluateSideHide('拖动结束').catch((error) => showNotice(`边缘判定失败（${runtimeErrorCode(error)}）`, 5000))
+        void (raised ? stopRaised(event.cancelled) : event.cancelled ? Promise.resolve(false) : evaluateSideHide('拖动结束'))
+          .catch((error) => showNotice(`边缘判定失败（${runtimeErrorCode(error)}）`, 5000))
       }
     })
     runtime.onChatStatus?.((status) => {
@@ -954,12 +1035,26 @@
     })
     runtime.onDispose?.(() => {
       window.clearTimeout(idleTimer)
-      window.clearInterval(motionSyncTimer)
+      ready = false
+      hostMotionActive = false
+      clearActionClasses()
+      animationToken++
+      window.clearTimeout(frameTimer)
+      cancelAnimation?.()
+      cancelAnimation = null
       return persist()
     })
   }
 
-  restore().then(() => {
+  async function initialize() {
+    if (runtime) {
+      await runtime.whenReady()
+      if (runtime.placement) await runtime.placement.setBounds({ x: 0, y: 112, width: 420, height: 420 })
+    }
+    await restore()
+  }
+
+  initialize().then(() => {
     ready = true
     app.classList.remove('is-restoring')
     render()
