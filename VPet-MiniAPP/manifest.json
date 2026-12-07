@@ -7,6 +7,98 @@
   "storageScope": "instance",
   "permissions": ["hostActions", "hostPlacement"],
   "preview": "preview.png",
+  "operationGuide": [
+    {
+      "zh-CN": "点击头部或身体：摸头或互动；睡着时点击头部可以唤醒。",
+      "zh-TW": "點擊頭部或身體：摸頭或互動；睡著時點擊頭部可以喚醒。",
+      "en": "Click the head or body to interact. Click the head while asleep to wake the pet.",
+      "es": "Haz clic en la cabeza o el cuerpo para interactuar. Toca la cabeza cuando duerma para despertarla.",
+      "ja": "頭や体をクリックしてふれあえます。眠っているときは頭をクリックすると起きます。",
+      "ko": "머리나 몸을 클릭해 교감하세요. 잠들었을 때 머리를 클릭하면 깨어납니다.",
+      "ru": "Нажмите на голову или тело для взаимодействия. Нажатие на голову разбудит спящего питомца.",
+      "de": "Kopf oder Körper anklicken, um zu interagieren. Ein Klick auf den Kopf weckt das schlafende Haustier.",
+      "fr": "Cliquez sur la tête ou le corps pour interagir. Cliquez sur la tête pendant le sommeil pour le réveiller."
+    },
+    {
+      "zh-CN": "按住角色并用左键拖动：提起角色，移动到桌面上的其他位置。",
+      "zh-TW": "按住角色並用左鍵拖曳：提起角色，移動到桌面上的其他位置。",
+      "en": "Hold and drag the pet with the left mouse button to pick it up and move it around the desktop.",
+      "es": "Mantén pulsado el botón izquierdo y arrastra la mascota para levantarla y moverla por el escritorio.",
+      "ja": "キャラクターを左ボタンで押したままドラッグすると、持ち上げてデスクトップ上を移動できます。",
+      "ko": "마우스 왼쪽 버튼으로 캐릭터를 누른 채 드래그하면 들어 올려 바탕화면에서 이동할 수 있습니다.",
+      "ru": "Удерживайте левую кнопку и перетаскивайте питомца, чтобы поднять его и переместить по рабочему столу.",
+      "de": "Mit gedrückter linker Maustaste ziehen, um das Haustier anzuheben und auf dem Desktop zu verschieben.",
+      "fr": "Maintenez le bouton gauche et faites glisser le personnage pour le soulever et le déplacer sur le bureau."
+    },
+    {
+      "zh-CN": "右键角色打开操作栏：“状态”查看数值，“点心”和“喝水”补充饱腹和水分。",
+      "zh-TW": "右鍵角色開啟操作列：「狀態」查看數值，「點心」和「喝水」補充飽足和水分。",
+      "en": "Right-click the pet for controls. Status shows its needs; Snack and Drink restore fullness and hydration.",
+      "es": "Haz clic derecho para ver los controles. Estado muestra sus necesidades; Aperitivo y Beber reponen comida y agua.",
+      "ja": "右クリックで操作バーを開きます。「状態」で数値を確認し、「おやつ」「水」で満腹度と水分を補給します。",
+      "ko": "캐릭터를 우클릭하면 조작 메뉴가 열립니다. 상태를 확인하고 간식과 물로 포만감과 수분을 채우세요.",
+      "ru": "Правый щелчок открывает панель. «Состояние» показывает потребности; перекус и вода восполняют сытость и влагу.",
+      "de": "Rechtsklick öffnet die Bedienleiste. Status zeigt Bedürfnisse; Snack und Trinken erhöhen Sättigung und Wasser.",
+      "fr": "Le clic droit ouvre les commandes. État affiche les besoins ; Goûter et Boire rétablissent satiété et hydratation."
+    },
+    {
+      "zh-CN": "“工作”开始写字，再点一次结束；“休息”切换睡眠和清醒。状态过低时无法开始工作。",
+      "zh-TW": "「工作」開始寫字，再點一次結束；「休息」切換睡眠和清醒。狀態過低時無法開始工作。",
+      "en": "Work starts writing; click again to stop. Rest toggles sleep. Work requires enough energy, food and water.",
+      "es": "Trabajar inicia la escritura; pulsa otra vez para parar. Descansar alterna el sueño. Se requiere energía, comida y agua.",
+      "ja": "「仕事」で書き始め、もう一度押すと終了します。「休憩」で睡眠を切り替えます。状態が低いと仕事できません。",
+      "ko": "일하기를 누르면 글을 쓰고 다시 누르면 멈춥니다. 휴식으로 수면을 전환합니다. 상태가 낮으면 일할 수 없습니다.",
+      "ru": "«Работа» начинает письмо, повторное нажатие завершает его. «Отдых» переключает сон. Для работы нужны силы, еда и вода.",
+      "de": "Arbeit startet das Schreiben; erneut klicken zum Beenden. Ruhe schaltet Schlaf um. Arbeit braucht Energie, Nahrung und Wasser.",
+      "fr": "Travail lance l'écriture ; cliquez à nouveau pour arrêter. Repos bascule le sommeil. Il faut assez d'énergie, de nourriture et d'eau."
+    },
+    {
+      "zh-CN": "“散步”尝试自动移动；靠近左右桌面边缘可用“攀爬”。“躲边”切换侧边隐藏，隐藏后点击角色可返回。",
+      "zh-TW": "「散步」嘗試自動移動；靠近左右桌面邊緣可用「攀爬」。「躲邊」切換側邊隱藏，隱藏後點擊角色可返回。",
+      "en": "Walk attempts automatic movement. Climb works near side edges. Hide toggles edge hiding; click the hidden pet to return.",
+      "es": "Pasear intenta moverla automáticamente. Trepar funciona junto a los bordes. Ocultar la esconde; haz clic para volver.",
+      "ja": "「散歩」で自動移動を試みます。左右端の近くで「登る」を使えます。「隠れる」で端に隠れ、クリックで戻ります。",
+      "ko": "산책은 자동 이동을 시도합니다. 화면 좌우 가장자리에서 오르기를 사용하세요. 숨기기로 숨고 클릭하면 돌아옵니다.",
+      "ru": "«Прогулка» запускает попытку перемещения. Лазание работает у боковых краёв. Скрытие прячет питомца; щелчок возвращает его.",
+      "de": "Spaziergang versucht automatische Bewegung. Klettern geht am Seitenrand. Verstecken blendet ihn am Rand aus; anklicken zum Zurückholen.",
+      "fr": "Promenade tente un déplacement automatique. Grimper fonctionne près des bords. Cacher masque le personnage ; cliquez pour le ramener."
+    },
+    {
+      "zh-CN": "“说话”使用 Elya 的气泡和语音；“聊天”打开这只桌宠的 Elya 聊天窗口。",
+      "zh-TW": "「說話」使用 Elya 的氣泡和語音；「聊天」開啟這隻桌寵的 Elya 聊天視窗。",
+      "en": "Speak uses Elya's speech bubble and voice. Chat opens this pet's Elya chat window.",
+      "es": "Hablar usa la burbuja y la voz de Elya. Chat abre la conversación de esta mascota en Elya.",
+      "ja": "「話す」は Elya の吹き出しと音声を使います。「チャット」でこのキャラクターの Elya チャットを開きます。",
+      "ko": "말하기는 Elya의 말풍선과 음성을 사용합니다. 채팅은 이 캐릭터의 Elya 채팅 창을 엽니다.",
+      "ru": "«Говорить» использует облачко и голос Elya. «Чат» открывает окно чата Elya для этого питомца.",
+      "de": "Sprechen nutzt Elyas Sprechblase und Stimme. Chat öffnet das Elya-Chatfenster dieses Haustiers.",
+      "fr": "Parler utilise la bulle et la voix d'Elya. Chat ouvre la conversation Elya de ce personnage."
+    },
+    {
+      "zh-CN": "每只桌宠独立保存心情、精力、饱腹、水分、亲密和睡眠状态。",
+      "zh-TW": "每隻桌寵獨立儲存心情、精力、飽足、水分、親密和睡眠狀態。",
+      "en": "Each pet independently saves its mood, energy, fullness, hydration, affection and sleep state.",
+      "es": "Cada mascota guarda por separado su ánimo, energía, saciedad, hidratación, afecto y sueño.",
+      "ja": "気分、元気、満腹度、水分、親密度、睡眠状態はキャラクターごとに個別保存されます。",
+      "ko": "기분, 에너지, 포만감, 수분, 친밀도, 수면 상태는 캐릭터마다 개별 저장됩니다.",
+      "ru": "Настроение, энергия, сытость, вода, привязанность и сон сохраняются отдельно для каждого питомца.",
+      "de": "Stimmung, Energie, Sättigung, Wasser, Zuneigung und Schlaf werden für jedes Haustier getrennt gespeichert.",
+      "fr": "Humeur, énergie, satiété, hydratation, affection et sommeil sont sauvegardés séparément pour chaque personnage."
+    },
+    "动画来源：《虚拟桌宠模拟器》萝莉斯动画 / VPet-Simulator. © 深圳市零版计算机有限公司。",
+    "https://github.com/LorisYounger/VPet",
+    {
+      "zh-CN": "本作品是免费社区适配 MOD，动画按作者提供的非商用授权使用；不得售卖原动画、用于商业推广或损害角色形象。",
+      "zh-TW": "本作品是免費社群適配 MOD，動畫依作者提供的非商用授權使用；不得販售原動畫、用於商業推廣或損害角色形象。",
+      "en": "Free community MOD; animations use the author's noncommercial license. Do not sell the animations, promote commercially or harm the character.",
+      "es": "MOD comunitario gratuito; animaciones bajo licencia no comercial. No venderlas, usarlas en promoción comercial ni dañar al personaje.",
+      "ja": "無料のコミュニティ MOD です。アニメーションは作者の非商用許諾に基づき使用し、販売、商業宣伝、キャラクターを損なう利用は禁止です。",
+      "ko": "무료 커뮤니티 MOD입니다. 애니메이션은 제작자의 비상업적 허가에 따라 사용하며 판매, 상업 홍보, 캐릭터 훼손은 금지됩니다.",
+      "ru": "Бесплатный MOD; анимации по некоммерческой лицензии автора. Запрещены их продажа, коммерческая реклама и вред образу персонажа.",
+      "de": "Kostenloser Community-MOD, Animationen mit nichtkommerzieller Lizenz. Kein Verkauf der Animationen, keine Werbung oder Schädigung der Figur.",
+      "fr": "MOD communautaire gratuit, animations sous licence non commerciale. Ni vente des animations, ni promotion commerciale, ni atteinte au personnage."
+    }
+  ],
   "presentation": {
     "viewport": {
       "preferredWidth": 420,
