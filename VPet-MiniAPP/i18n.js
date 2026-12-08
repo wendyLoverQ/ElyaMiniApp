@@ -58,6 +58,76 @@
     ja: ['執筆', 'バーベキュー', '掃除', '配信', '画面修理', '勉強', '研究', '書道', '絵の練習', 'ゲーム', 'エラー削除', '縄跳び', '水遊び'],
     ko: ['글쓰기', '바비큐', '청소', '방송', '화면 수리', '공부', '연구', '서예', '그림', '게임', '오류 수정', '줄넘기', '물놀이'],
   }
+  // TRAE / GPT-6 / 模型 ID 无法确认：原版 ClickText 台词与现有动作提示按事件选择，不结算养成数值。
+  const dialogue = {
+    'zh-CN': {
+      hello: ['需要我做什么呢？', '主人~在干嘛呢', '陪我玩嘛主人~'],
+      head: ['摸头很舒服，再摸一下吧。', '嗯哼哼~'],
+      body: ['嘿嘿，有点痒。', '怎么了吗？'],
+      sleepTouch: ['别摸啦。。', '抱抱呼呼。。'],
+      pickup: ['被提起来啦——', '主人抱抱~'],
+      sleep: ['晚安。。主人。。'], wake: ['伸个懒腰，醒来啦！'],
+      walk: ['去桌面那边看看。', '走呀走呀走'],
+      farewell: ['下次再一起玩。'],
+      eat: ['啊呜，好吃！'], drink: ['喝口水，舒服多啦。'], gift: ['送给我的？谢谢主人！'],
+      work: ['一起专心一会儿吧。'], pinch: ['轻一点嘛，脸都被捏圆啦。'],
+      birthday: ['生日快乐！今天也要开开心心。'], celebrate: ['太棒啦！一起庆祝吧！'],
+      moveUnavailable: ['这里没有满足移动条件的方向。'], climbUnavailable: ['这里没有满足攀爬条件的边缘。'],
+    },
+    'zh-TW': {
+      hello: ['需要我做什麼呢？', '主人~在幹嘛呢', '陪我玩嘛主人~'],
+      head: ['摸頭很舒服，再摸一下吧。', '嗯哼哼~'],
+      body: ['嘿嘿，有點癢。', '怎麼了嗎？'], sleepTouch: ['別摸啦。。', '抱抱呼呼。。'],
+      pickup: ['被提起來啦——', '主人抱抱~'],
+      sleep: ['晚安。。主人。。'], wake: ['伸個懶腰，醒來啦！'],
+      walk: ['去桌面那邊看看。', '走呀走呀走'], farewell: ['下次再一起玩。'],
+      eat: ['啊嗚，好吃！'], drink: ['喝口水，舒服多啦。'], gift: ['送給我的？謝謝主人！'],
+      work: ['一起專心一會兒吧。'], pinch: ['輕一點嘛，臉都被捏圓啦。'],
+      birthday: ['生日快樂！今天也要開開心心。'], celebrate: ['太棒啦！一起慶祝吧！'],
+      moveUnavailable: ['這裡沒有滿足移動條件的方向。'], climbUnavailable: ['這裡沒有滿足攀爬條件的邊緣。'],
+    },
+    en: {
+      hello: ['What do you need me to do?', 'Master, what are you up to?', 'Play with me master!'],
+      head: ['That feels nice. Pat my head again!', 'Hmmmm...'],
+      body: ['Hehe, that tickles!', "What's wrong?"], sleepTouch: ['No more pats... sleepy...', 'Hugs... zzz...'],
+      pickup: ["I'm being picked up!", 'Master, hugs please.'],
+      sleep: ['Good night, Master.'], wake: ["A big stretch... I'm awake!"],
+      walk: ["Let's explore the desktop.", 'Walk, walk and walk...'], farewell: ["Let's play again next time."],
+      eat: ['Yum, delicious!'], drink: ['A sip of water feels so refreshing.'], gift: ['For me? Thank you, Master!'],
+      work: ["Let's focus together for a while."], pinch: ['Gently! My cheeks are getting round!'],
+      birthday: ['Happy birthday! Have a wonderful day.'], celebrate: ["Hooray! Let's celebrate!"],
+      moveUnavailable: ['No direction meets the movement conditions here.'], climbUnavailable: ['No edge meets the climbing conditions here.'],
+    },
+    ja: {
+      hello: ['何をしましょうか？', 'ご主人、何をしているの？', '一緒に遊ぼう、ご主人！'],
+      head: ['なでなで、気持ちいい！もう一回！', 'ふふふ〜'],
+      body: ['えへへ、くすぐったい。', 'どうしたの？'], sleepTouch: ['もうなでないで……眠い……', 'ぎゅー……すやすや……'],
+      pickup: ['持ち上げられちゃった！', 'ご主人、抱っこして〜'],
+      sleep: ['おやすみ、ご主人……'], wake: ['ぐーっと伸びて、おはよう！'],
+      walk: ['デスクトップを探検しよう。', 'てくてく、てくてく。'], farewell: ['また一緒に遊ぼうね。'],
+      eat: ['もぐもぐ、おいしい！'], drink: ['お水を飲んで、すっきり！'], gift: ['私に？ありがとう、ご主人！'],
+      work: ['一緒にしばらく集中しよう。'], pinch: ['優しくして〜、ほっぺが丸くなっちゃう！'],
+      birthday: ['お誕生日おめでとう！素敵な一日になりますように。'], celebrate: ['やったー！一緒にお祝いしよう！'],
+      moveUnavailable: ['移動条件を満たす方向がありません。'], climbUnavailable: ['登る条件を満たす端がありません。'],
+    },
+    ko: {
+      hello: ['무엇을 해 드릴까요?', '주인님, 뭐 하고 계세요?', '주인님, 같이 놀아요!'],
+      head: ['쓰다듬어 주니 좋아요. 한 번 더!', '흐흥~'],
+      body: ['헤헤, 간지러워요.', '무슨 일이에요?'], sleepTouch: ['그만 쓰다듬어 주세요... 졸려요...', '꼬옥... 쿨쿨...'],
+      pickup: ['들어 올려졌어요!', '주인님, 안아 주세요~'],
+      sleep: ['잘 자요, 주인님...'], wake: ['기지개를 쭉, 일어났어요!'],
+      walk: ['바탕화면을 둘러봐요.', '걸어요, 걸어요.'], farewell: ['다음에 또 같이 놀아요.'],
+      eat: ['냠냠, 맛있어요!'], drink: ['물을 마시니 상쾌해요.'], gift: ['제 거예요? 고마워요, 주인님!'],
+      work: ['잠깐 같이 집중해요.'], pinch: ['살살 해 주세요, 볼이 동그래져요!'],
+      birthday: ['생일 축하해요! 행복한 하루 보내세요.'], celebrate: ['만세! 같이 축하해요!'],
+      moveUnavailable: ['이곳에는 이동 조건에 맞는 방향이 없어요.'], climbUnavailable: ['오르기 조건에 맞는 가장자리가 없어요.'],
+    },
+  }
+  function eventText(event) {
+    const phrases = (dialogue[locale] ?? dialogue.en)[event]
+    if (!phrases?.length) throw new Error(`VPET_DIALOGUE_KEY:${event}`)
+    return phrases[Math.floor(Math.random() * phrases.length)]
+  }
   function text(key) {
     if (key === 'helloText') return locale.startsWith('zh') ? '今天也一起悠闲地待一会儿吧！' :
       locale === 'ja' ? '今日も一緒にのんびり過ごしましょう！' : locale === 'ko' ? '오늘도 함께 편하게 쉬어요!' : "Let's spend a relaxing day together!"
@@ -67,7 +137,7 @@
     return value
   }
   window.VPET_I18N = Object.freeze({
-    locales: Object.keys(catalogs), text,
+    locales: Object.keys(catalogs), text, dialogue: eventText,
     get isChinese() { return locale.startsWith('zh') },
     setLocale(value) {
       if (!catalogs[value]) throw new TypeError(`VPET_LOCALE_UNSUPPORTED:${value}`)

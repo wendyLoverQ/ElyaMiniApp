@@ -56,6 +56,9 @@
   let bubbleMode = 'app'
   let voiceEnabled = true
   let speaking = false
+  let eventSpeech = false
+  let lastHostMessageAt = -Infinity
+  let bubblePointer = null
   let saveTimer = 0
   let frameTimer = 0
   let animationToken = 0
@@ -221,17 +224,35 @@
     }, timeout)
   }
 
-  // TRAE / GPT-6 / 模型 ID 无法确认：自带气泡承接可选宿主显示投影；宿主消息优先，日常提示保留自身寿命。
+  // TRAE / GPT-6 / 模型 ID 无法确认：只以应用内 CSS 矩形定位气泡，长正文向下让位并保留滚动阅读。
+  function layoutLocalBubble() {
+    if (localBubble.hidden) return
+    const appBox = app.getBoundingClientRect()
+    const headBox = head.getBoundingClientRect()
+    if (appBox.width <= 0 || appBox.height <= 0) return
+    const scaleX = appBox.width / app.clientWidth, scaleY = appBox.height / app.clientHeight
+    const anchorX = (headBox.left - appBox.left + headBox.width / 2) / scaleX
+    const anchorY = (headBox.top - appBox.top + 8) / scaleY
+    localBubble.style.left = `${Math.max(16, Math.min(app.clientWidth - localBubble.offsetWidth - 16, anchorX - localBubble.offsetWidth / 2))}px`
+    localBubble.style.top = `${Math.max(16, Math.min(app.clientHeight - localBubble.offsetHeight - 16, anchorY - localBubble.offsetHeight - 16))}px`
+    runtime?.invalidateInteractionSurface?.()
+  }
+
+  // TRAE / GPT-6 / 模型 ID 无法确认：宿主投影沿用宿主寿命，同一条消息更新布局时不重置选区与阅读位置。
   function renderBubble() {
     const text = bubbleMode === 'app' && hostBubble !== null ? hostBubble.text : localMessage
-    localBubble.textContent = text ?? ''
+    if (localBubble.textContent !== (text ?? '')) {
+      localBubble.textContent = text ?? ''
+      localBubble.scrollTop = 0
+    }
     localBubble.hidden = text === null
+    layoutLocalBubble()
     runtime?.invalidateInteractionSurface?.()
   }
 
   function showLocalMessage(text, timeout = 2200) {
     window.clearTimeout(bubbleTimer)
-    localMessage = i18n.isChinese ? text : t('helloText')
+    localMessage = text
     renderBubble()
     bubbleTimer = window.setTimeout(() => {
       localMessage = null
@@ -255,7 +276,7 @@
     bubbleMode = mode
     voiceEnabled = voice
     runtime.setHostPresentation({ bubble: mode !== 'off', voice, bubbleOwner: mode === 'app' ? 'app' : 'host' })
-    speakButton.disabled = speaking || (mode === 'off' && !voice)
+    updateSpeakButton()
     renderBubble()
   }
 
@@ -335,7 +356,7 @@
     normalCount = 0
     if ((name === 'is-head-pat' || name === 'is-body-pat') && touchAction?.name === name) {
       if (touchAction.phase === 'loop') touchAction.continue = true
-      if (message) showLocalMessage(message)
+      if (message) void showDialogue(message)
       return true
     }
     clearActionClasses()
@@ -387,7 +408,7 @@
         runtime?.invalidateInteractionSurface?.()
       })().catch((error) => showNotice(`动作失败（${runtimeErrorCode(error)}）`, 5000))
     }
-    if (message) showLocalMessage(message)
+    if (message) void showDialogue(message)
     runtime?.invalidateInteractionSurface?.()
     if (!animationPrefix) actionTimer = window.setTimeout(() => {
         app.classList.remove(name)
@@ -400,6 +421,7 @@
   }
 
   function updateBubbleAnchor() {
+    layoutLocalBubble()
     if (!runtime?.setBubbleAnchor) return
     const headBox = head.getBoundingClientRect()
     const sceneBox = app.getBoundingClientRect()
@@ -416,7 +438,7 @@
       return
     }
     applyTouchAttributes()
-    setAction('is-head-pat', 1500, '摸头很舒服，再摸一下吧。')
+    setAction('is-head-pat', 1500, state.asleep ? 'sleepTouch' : 'head')
     render()
     scheduleSave()
   }
@@ -428,7 +450,7 @@
       return
     }
     applyTouchAttributes()
-    setAction('is-body-pat', 1600, '嘿嘿，有点痒。')
+    setAction('is-body-pat', 1600, state.asleep ? 'sleepTouch' : 'body')
     render()
     scheduleSave()
   }
@@ -472,7 +494,7 @@
         if (!await playAnimationOnce(animation)) return
       }
     })().catch((error) => showNotice(`提起失败（${runtimeErrorCode(error)}）`, 5000))
-    showLocalMessage('被提起来啦——')
+    void showDialogue('pickup')
     runtime?.invalidateInteractionSurface?.()
   }
 
@@ -537,7 +559,7 @@
     if (state.asleep) playAnimation('sleep-start', false, () => playAnimation('sleep-loop'))
     else playAnimation('sleep-end', false, () => playAnimation('default'))
     render()
-    showLocalMessage(state.asleep ? '晚安，我先充一会儿电。' : '伸个懒腰，醒来啦！')
+    void showDialogue(state.asleep ? 'sleep' : 'wake')
     scheduleSave()
   }
 
@@ -569,6 +591,7 @@
     clearActionClasses()
     panel.hidden = true
     render()
+    void showDialogue('work')
     scheduleSave()
     runtime?.invalidateInteractionSurface()
   }
@@ -659,6 +682,7 @@
       foodFrame = window.requestAnimationFrame(paint)
     }
     paint()
+    void showDialogue(prop.graph.toLowerCase())
     foodTimer = window.setTimeout(() => {
       if (token !== walkToken) return
       clearFoodAnimation()
@@ -805,9 +829,9 @@
     if (state.asleep) return
     clearActionClasses()
     const token = walkToken
-    showLocalMessage('去桌面那边看看。')
+    void showDialogue('walk')
     runRandomMove(null, token).then((moved) => {
-      if (!moved && token === walkToken) showLocalMessage('这里没有满足移动条件的方向。')
+      if (!moved && token === walkToken) showLocalMessage(i18n.dialogue('moveUnavailable'))
     }).catch((error) => {
       clearActionClasses()
       showNotice(`桌面移动失败（${runtimeErrorCode(error)}）`, 5000)
@@ -834,7 +858,7 @@
     const available = behavior.availableMoves(current, mode).filter((move) => move.graph.startsWith('climb'))
     if (available.length === 0) {
       setRuleStatus('攀爬未触发：需要靠近侧边或顶边，并满足缩放后的移动方向距离')
-      showLocalMessage('这里没有满足攀爬条件的边缘。')
+      showLocalMessage(i18n.dialogue('climbUnavailable'))
       return
     }
     await runMoveGraph(available[Math.floor(Math.random() * available.length)])
@@ -957,18 +981,28 @@
     return enterSideHide(edge, '工具栏')
   }
 
-  async function hello() {
-    if (speaking || (bubbleMode === 'off' && !voiceEnabled)) return
+  function updateSpeakButton() {
+    speakButton.disabled = speaking || speechPlayback.active || (bubbleMode === 'off' && !voiceEnabled)
+  }
+
+  // TRAE / GPT-6 / 模型 ID 无法确认：固定台词共用宿主 TTS、文字开关和冷却；抚摸不排队，语音不替换触发动作。
+  async function showDialogue(event, preserveAction = true) {
+    if (!ready || paused || !isVisible || speaking || speechPlayback.active || chatStatus === 'thinking' ||
+      chatStatus === 'responding' || (bubbleMode === 'off' && !voiceEnabled)) return
     if (!runtime?.showHostMessage) {
       showNotice('浏览器预览中无法连接 Elya 消息与语音')
       return
     }
+    const now = performance.now()
+    if (now - lastHostMessageAt < runtime.protocol.limits.hostMessage.minIntervalMs) return
+    lastHostMessageAt = now
     speaking = true
-    setAction('is-talking', 0)
-    speakButton.disabled = true
+    eventSpeech = preserveAction
+    if (!preserveAction) setAction('is-talking', 0)
+    updateSpeakButton()
     try {
       const result = await runtime.showHostMessage({
-        text: t('helloText'),
+        text: i18n.dialogue(event),
         presentation: voiceEnabled ? (bubbleMode === 'off' ? 'voice' : 'bubble-and-voice') : 'bubble'
       })
       if (!result.accepted) showNotice(`宿主消息未展示（${result.reason}）`)
@@ -976,9 +1010,14 @@
       showNotice(`宿主消息失败（${runtimeErrorCode(error)}）`, 5000)
     } finally {
       speaking = false
-      speakButton.disabled = bubbleMode === 'off' && !voiceEnabled
+      if (!speechPlayback.active) eventSpeech = false
+      updateSpeakButton()
       runtime?.invalidateInteractionSurface?.()
     }
+  }
+
+  async function hello() {
+    await showDialogue('hello', false)
   }
 
   async function openChat() {
@@ -1003,7 +1042,7 @@
       playBaseAnimation()
       render()
     })
-    showLocalMessage('下次再一起玩。')
+    void showDialogue('farewell')
   }
 
   function toolbarAction(event) {
@@ -1022,9 +1061,9 @@
     else if (action === 'climb') void climb().catch((error) => showNotice(`攀爬失败（${runtimeErrorCode(error)}）`, 5000))
     else if (action === 'work') toggleWork()
     else if (action === 'gift') showProps('gift')
-    else if (action === 'pinch') setAction('is-pinching', 0)
-    else if (action === 'birthday') setAction('is-birthday', 0)
-    else if (action === 'celebrate') setAction('is-celebrating', 0)
+    else if (action === 'pinch') setAction('is-pinching', 0, 'pinch')
+    else if (action === 'birthday') setAction('is-birthday', 0, 'birthday')
+    else if (action === 'celebrate') setAction('is-celebrating', 0, 'celebrate')
     else if (action === 'dance') setAction('is-dancing', 0)
     else if (action === 'dock') void toggleDock().catch((error) => showNotice(`侧边停靠失败（${runtimeErrorCode(error)}）`, 5000))
     else if (action === 'sleep') toggleSleep()
@@ -1213,20 +1252,31 @@
     scheduleSave()
   })
   document.querySelector('#vpet-pinch-hit').addEventListener('pointerup', (event) => {
-    if (event.button === 0 && ready && !paused) setAction('is-pinching', 0)
+    if (event.button === 0 && ready && !paused) setAction('is-pinching', 0, 'pinch')
   })
   document.querySelector('#vpet-pinch-hit').addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setAction('is-pinching', 0) }
+    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setAction('is-pinching', 0, 'pinch') }
   })
   closePanel.addEventListener('click', () => {
     panel.hidden = true
     runtime?.invalidateInteractionSurface?.()
   })
-  localBubble.addEventListener('click', () => {
+  // TRAE / GPT-6 / 模型 ID 无法确认：滚动条和拖动选字不触发关闭；普通点击仍可关闭当前消息。
+  localBubble.addEventListener('pointerdown', (event) => {
+    bubblePointer = { x: event.clientX, y: event.clientY, scrollTop: localBubble.scrollTop }
+  })
+  localBubble.addEventListener('click', (event) => {
     if (window.getSelection()?.toString().trim()) return
+    if (!bubblePointer || Math.hypot(event.clientX - bubblePointer.x, event.clientY - bubblePointer.y) > 4 ||
+      localBubble.scrollTop !== bubblePointer.scrollTop) return
+    const bounds = localBubble.getBoundingClientRect()
+    const scrollbarWidth = localBubble.offsetWidth - localBubble.clientWidth - 4
+    if (scrollbarWidth > 0 && event.clientX >= bounds.right - (scrollbarWidth + 2) * bounds.width / localBubble.offsetWidth) return
     if (bubbleMode === 'app' && hostBubble !== null) runtime.dismissHostBubble(hostBubble.messageId)
     else hideLocalMessage()
   })
+  const bubbleResizeObserver = new ResizeObserver(layoutLocalBubble)
+  for (const element of [app, head, localBubble]) bubbleResizeObserver.observe(element)
   document.addEventListener('pointerdown', (event) => {
     if (!toolbar.hidden && !toolbar.contains(event.target) && !scene.contains(event.target)) {
       toolbar.hidden = true
@@ -1300,18 +1350,22 @@
     })
     runtime.onChatStatus?.((status) => {
       chatStatus = status
+      if (status === 'thinking' || status === 'responding') eventSpeech = false
       if (status === 'thinking') setAction('is-thinking', 0)
       else if (status === 'responding' && touchAction?.name !== 'is-talking') setAction('is-talking', 0)
     })
     runtime.onSpeechPlayback((playback) => {
       speechPlayback = playback
-      if (playback.active && touchAction?.name !== 'is-talking') setAction('is-talking', 0)
+      if (playback.active && !eventSpeech && touchAction?.name !== 'is-talking') setAction('is-talking', 0)
+      if (!playback.active && !speaking) eventSpeech = false
+      updateSpeakButton()
     })
     runtime.onMusicPlayback((playback) => {
       musicPlayback = playback
       if (playback.active && !speechPlayback.active && touchAction?.name !== 'is-dancing') setAction('is-dancing', 0)
     })
     runtime.onDispose?.(() => {
+      bubbleResizeObserver.disconnect()
       window.clearTimeout(idleTimer)
       ready = false
       runtime.setDragAnchor(null)

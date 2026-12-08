@@ -43,10 +43,11 @@ button { font: inherit; }
 .local-bubble {
   position: absolute;
   z-index: 6;
-  top: 18px;
-  left: 50%;
-  max-width: 230px;
-  max-height: 120px;
+  top: 16px;
+  left: 16px;
+  width: max-content;
+  max-width: min(340px, calc(100% - 32px));
+  max-height: min(280px, calc(100% - 32px));
   overflow-y: auto;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
@@ -55,7 +56,6 @@ button { font: inherit; }
   cursor: pointer;
   margin: 0;
   padding: 10px 15px;
-  transform: translate(-50%, -100%);
   border: 2px solid #79a66c;
   border-radius: 18px 18px 18px 5px;
   background: var(--panel);
