@@ -1,0 +1,86 @@
+{
+  "type": "web-pet",
+  "title": "星湾咖啡馆 · Starbay Café",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "width": 940,
+  "height": 734,
+  "preview": "preview.png",
+  "storageScope": "resource",
+  "permissions": [],
+  "presentation": {
+    "viewport": {
+      "preferredWidth": 940,
+      "preferredHeight": 734,
+      "minWidth": 940,
+      "minHeight": 734,
+      "maxWidth": 940,
+      "maxHeight": 734,
+      "resize": "none",
+      "aspectRatio": "preserve"
+    },
+    "visualScale": {
+      "owner": "host",
+      "default": 1,
+      "min": 0.65,
+      "max": 1.35,
+      "gestures": ["scale-wheel"]
+    }
+  },
+  "settings": [
+    {
+      "key": "reducedMotion",
+      "type": "boolean",
+      "default": false,
+      "label": {
+        "zh-CN": "减少动效",
+        "zh-TW": "減少動效",
+        "en": "Reduce motion",
+        "ja": "モーションを減らす"
+      }
+    },
+    {
+      "key": "showHints",
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "zh-CN": "显示场景提示",
+        "zh-TW": "顯示場景提示",
+        "en": "Show scene hints",
+        "ja": "シーン内ヒントを表示"
+      }
+    }
+  ],
+  "operationGuide": [
+    {
+      "zh-CN": "先看客人头顶的订单，再在下方吧台选择对应设备与配方；制作条走完后点“交付”。",
+      "zh-TW": "先看客人頭頂的訂單，再在下方吧台選擇對應設備與配方；製作條走完後點「交付」。",
+      "en": "Read the order above a guest, then pick the matching station and recipe below; press Serve when the bar fills."
+    },
+    {
+      "zh-CN": "订单卡上的“制作”会直接为那位客人开工；点客人或订单卡可切换到对应设备。",
+      "zh-TW": "訂單卡上的「製作」會直接為那位客人開工；點客人或訂單卡可切換到對應設備。",
+      "en": "Brew on an order card starts that guest’s drink; tapping a guest or card switches to its station."
+    },
+    {
+      "zh-CN": "制作按真实时间推进；关掉窗口后饮品仍会煮好，客人会耐心等你回来。",
+      "zh-TW": "製作按真實時間推進；關掉視窗後飲品仍會煮好，客人會耐心等你回來。",
+      "en": "Brewing follows real time; drinks finish while the window is closed and guests wait for you."
+    },
+    {
+      "zh-CN": "暂停会冻结制作、耐心与到店计时；从暂停继续后按剩余时间接着走。",
+      "zh-TW": "暫停會凍結製作、耐心與到店計時；從暫停繼續後按剩餘時間接著走。",
+      "en": "Pause freezes brewing, patience and arrivals; resuming continues from the remaining time."
+    },
+    {
+      "zh-CN": "店铺手册可升级设备、解锁菜单、布置装饰与扩建座位；之后每天首次开门有 20 金币开门礼。",
+      "zh-TW": "店鋪手冊可升級設備、解鎖菜單、佈置裝飾與擴建座位；之後每天首次開門有 20 金幣開門禮。",
+      "en": "The shop book upgrades equipment, unlocks the menu, adds décor and seats; each following day’s first opening brings 20 coins."
+    },
+    {
+      "zh-CN": "拖动左上角店名移动窗口；进度自动保存在 Elya 本地，保存失败会在底部提示并可重试。",
+      "zh-TW": "拖動左上角店名移動視窗；進度自動儲存在 Elya 本地，儲存失敗會在底部提示並可重試。",
+      "en": "Drag the café name to move the window. Progress saves locally in Elya; failures show at the bottom with a retry."
+    }
+  ]
+}

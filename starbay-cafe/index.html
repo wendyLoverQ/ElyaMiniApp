@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>星湾咖啡馆 · Starbay Café</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="cafe" id="cafe">
+    <header class="topbar">
+      <div class="brand" id="brand" data-elya-hit="drag" data-elya-host-gestures="move,scale-wheel">
+        <span class="brand-mark" id="brand-mark" aria-hidden="true"></span>
+        <div class="brand-copy">
+          <h1 data-text="brand">星湾咖啡馆</h1>
+          <p><span class="latin" data-text="latin"></span><span class="sep">·</span><span id="day-label" data-text="dayLabel"></span></p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="goal-chip" id="goal-chip" type="button">
+          <span class="goal-ring" aria-hidden="true"></span>
+          <span id="goal-chip-text"></span>
+        </button>
+        <span class="coin-pill" id="coin-pill">
+          <span class="coin-glyph" id="coin-glyph" aria-hidden="true"></span>
+          <b id="coin-value">0</b>
+        </span>
+        <button class="icon-button" id="sound-button" type="button"></button>
+        <button class="pill-button" id="shop-button" type="button">
+          <span class="button-icon" id="shop-icon" aria-hidden="true"></span>
+          <span data-text="shop"></span>
+        </button>
+        <button class="icon-button" id="pause-button" type="button"></button>
+        <button class="icon-button" id="help-button" type="button"></button>
+      </div>
+    </header>
+
+    <section class="scene" id="scene" data-elya-hit="interactive">
+      <div class="scene-art-host" id="scene-svg"></div>
+      <div class="station-layer" id="station-layer"></div>
+      <div class="guest-layer" id="guest-layer"></div>
+      <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+      <p class="scene-hint" id="scene-hint"></p>
+      <div class="pause-cover" id="pause-cover" hidden>
+        <div class="pause-card">
+          <p class="eyebrow" data-text="pauseEyebrow">PAUSED</p>
+          <h2 data-text="pauseTitle"></h2>
+          <p data-text="pauseText"></p>
+          <p class="pause-stats" id="pause-stats"></p>
+          <button class="primary" id="resume-button" type="button" data-text="pauseResume"></button>
+          <small data-text="pauseHint"></small>
+        </div>
+      </div>
+    </section>
+
+    <section class="dock" data-elya-hit="interactive">
+      <div class="panel tickets-panel">
+        <div class="panel-head">
+          <h2 data-text="orders"></h2>
+          <span class="panel-count" id="orders-count"></span>
+        </div>
+        <div class="ticket-list" id="ticket-list"></div>
+        <div class="empty-orders" id="empty-orders">
+          <span class="empty-art" id="empty-art" aria-hidden="true"></span>
+          <strong data-text="emptyOrders"></strong>
+          <em data-text="emptyOrdersHint"></em>
+        </div>
+      </div>
+      <div class="panel bar-panel">
+        <div class="panel-head">
+          <h2 data-text="counter"></h2>
+          <div class="station-tabs" id="station-tabs" role="tablist"></div>
+        </div>
+        <div class="recipe-grid" id="recipe-grid"></div>
+      </div>
+    </section>
+
+    <footer class="statusbar">
+      <button class="save-status" id="save-status" type="button"></button>
+      <p class="hint-line" id="hint-line"></p>
+      <span class="today-stats" id="today-stats"></span>
+    </footer>
+
+    <div class="goal-pop" id="goal-pop" data-elya-hit="interactive" hidden>
+      <div class="goal-pop-head">
+        <h3 data-text="goalTitle"></h3>
+        <button class="icon-button small" id="goal-close" type="button" data-icon="close"></button>
+      </div>
+      <p class="goal-line" id="goal-line"></p>
+      <div class="goal-track"><i id="goal-bar"></i></div>
+      <p class="goal-reward-line" id="goal-reward-line"></p>
+      <p class="goal-gift" id="goal-gift"></p>
+      <button class="primary" id="goal-claim" type="button"></button>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <div class="announcer" id="announcer" role="status" aria-live="polite"></div>
+
+    <dialog class="sheet shop-sheet" id="shop-dialog" data-elya-hit="interactive">
+      <header class="sheet-head">
+        <div>
+          <p class="eyebrow">STARBAY CAFÉ</p>
+          <h2 data-text="shopTitle"></h2>
+        </div>
+        <span class="sheet-balance" id="shop-balance"></span>
+        <button class="icon-button" type="button" data-close="shop-dialog" data-icon="close"></button>
+      </header>
+      <nav class="shop-tabs" id="shop-tabs"></nav>
+      <div class="shop-body" id="shop-body"></div>
+      <footer class="shop-foot">
+        <span id="shop-stats"></span>
+        <span id="shop-missed"></span>
+      </footer>
+    </dialog>
+
+    <dialog class="sheet help-sheet" id="help-dialog" data-elya-hit="interactive">
+      <header class="sheet-head">
+        <div><p class="eyebrow" data-text="helpEyebrow">GUIDE</p><h2 data-text="helpTitle"></h2></div>
+        <button class="icon-button" type="button" data-close="help-dialog" data-icon="close"></button>
+      </header>
+      <div class="help-body">
+        <section>
+          <h3 data-text="helpHow"></h3>
+          <ol>
+            <li data-text="helpHow1"></li>
+            <li data-text="helpHow2"></li>
+            <li data-text="helpHow3"></li>
+            <li data-text="helpHow4"></li>
+          </ol>
+        </section>
+        <section>
+          <h3 data-text="helpTiming"></h3>
+          <ul>
+            <li data-text="helpTiming1"></li>
+            <li data-text="helpTiming2"></li>
+            <li data-text="helpTiming3"></li>
+          </ul>
+        </section>
+        <section>
+          <h3 data-text="helpGentle"></h3>
+          <ul>
+            <li data-text="helpGentle1"></li>
+            <li data-text="helpGentle2"></li>
+          </ul>
+        </section>
+        <section>
+          <h3 data-text="helpControls"></h3>
+          <ul>
+            <li data-text="helpControls1"></li>
+            <li data-text="helpControls2"></li>
+          </ul>
+        </section>
+        <section>
+          <h3 data-text="helpData"></h3>
+          <ul>
+            <li data-text="helpData1"></li>
+            <li data-text="helpData2"></li>
+            <li data-text="helpData3"></li>
+          </ul>
+        </section>
+        <p class="help-about" data-text="helpAbout"></p>
+      </div>
+    </dialog>
+
+    <dialog class="sheet welcome-sheet" id="welcome-dialog" data-elya-hit="interactive">
+      <div class="welcome-mark" aria-hidden="true"></div>
+      <p class="eyebrow">STARBAY CAFÉ</p>
+      <h2 data-text="welcomeTitle"></h2>
+      <p class="welcome-lead" data-text="welcomeLead"></p>
+      <ol class="welcome-steps">
+        <li><span class="step-no">1</span><div><strong data-text="welcomeStep1"></strong><p data-text="welcomeStep1Text"></p></div></li>
+        <li><span class="step-no">2</span><div><strong data-text="welcomeStep2"></strong><p data-text="welcomeStep2Text"></p></div></li>
+        <li><span class="step-no">3</span><div><strong data-text="welcomeStep3"></strong><p data-text="welcomeStep3Text"></p></div></li>
+      </ol>
+      <p class="welcome-gift" id="welcome-gift"></p>
+      <div class="welcome-actions">
+        <button class="primary" id="welcome-start" type="button" data-text="welcomeStart"></button>
+        <button id="welcome-guide" type="button" data-text="welcomeGuide"></button>
+      </div>
+      <small class="welcome-note" id="welcome-note"></small>
+    </dialog>
+
+    <dialog class="sheet fresh-sheet" id="fresh-dialog" data-elya-hit="interactive">
+      <h2 data-text="readFreshTitle"></h2>
+      <p data-text="readFreshText"></p>
+      <div class="welcome-actions">
+        <button id="fresh-cancel" type="button" data-text="readCancel"></button>
+        <button class="danger" id="fresh-confirm" type="button" data-text="readFreshConfirm"></button>
+      </div>
+    </dialog>
+
+    <div class="cover" id="read-error" hidden>
+      <div class="cover-card">
+        <p class="eyebrow">STARBAY CAFÉ</p>
+        <h2 data-text="readTitle"></h2>
+        <p data-text="readText"></p>
+        <p class="error-code" id="read-code"></p>
+        <div class="cover-actions">
+          <button class="primary" id="read-retry" type="button" data-text="readRetry"></button>
+          <button id="read-fresh" type="button" data-text="readFresh"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cover" id="loading">
+      <div class="loading-card">
+        <span class="loading-steam" aria-hidden="true"><i></i><i></i><i></i></span>
+        <p id="loading-text" data-text="loading"></p>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

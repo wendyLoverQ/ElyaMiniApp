@@ -1,0 +1,11 @@
+{
+  "name": "elya-starbay-cafe",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Starbay Café — a relaxed seaside café management Mini App for Elya.",
+  "scripts": {
+    "check": "node --check app.mjs && node --check sim.mjs && node --check data.mjs && node --check scene.mjs && node --check i18n.mjs && node tools/check.mjs",
+    "preview": "node tools/make-preview.mjs"
+  }
+}
