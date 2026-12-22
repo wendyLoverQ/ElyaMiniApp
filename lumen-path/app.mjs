@@ -101,6 +101,7 @@ function chapterNote(chapter) {
 function renderView() {
   if (session.view === 'game' && session.level) renderGame();
   else renderSelect();
+  refreshHitSurface();
 }
 
 function completedCount() {
@@ -636,6 +637,8 @@ function renderResult(stars) {
         <button class="tool" type="button" data-action="levels">${esc(t('result.levels'))}</button>
       </div>
     </div>`;
+  settlePointer();
+  refreshHitSurface();
   sheet.querySelector('[data-action="next"], [data-action="replay"]').focus();
 }
 
@@ -651,6 +654,7 @@ function renderHelp() {
         <button class="primary" type="button" data-action="close-sheet">${esc(t('app.close'))}</button>
       </div>
     </div>`;
+  refreshHitSurface();
   sheet.querySelector('[data-action="close-sheet"]').focus();
 }
 
@@ -663,6 +667,7 @@ function renderSheet() {
 function closeSheet() {
   sheet.hidden = true;
   sheet.innerHTML = '';
+  refreshHitSurface();
 }
 
 /* ------------------------------------------------------------------ 存档 */
@@ -770,6 +775,7 @@ function hideVeil() {
   veil.hidden = true;
   veil.innerHTML = '';
   stage.setAttribute('aria-busy', 'false');
+  refreshHitSurface();
 }
 
 /* ------------------------------------------------------------------ 启动 */
@@ -852,12 +858,88 @@ function applyDisplaySettings() {
   document.body.classList.toggle('high-contrast', session.settings.contrast === 'high');
 }
 
+/* ------------------------------------------------------------------ 指针手势 */
+
+// 单击只旋转一次：指针移动超过阈值、指针取消或指针离开后，后续 click 一律作废。
+// 编写：TRAE / DeepSeek / DeepSeek-V4.1-Flash
+const DRAG_THRESHOLD = 8;
+const pointerState = { id: null, x: 0, y: 0, moved: false, canceled: false };
+
+function beginPointer(event) {
+  pointerState.id = event.pointerId;
+  pointerState.x = event.clientX;
+  pointerState.y = event.clientY;
+  pointerState.moved = false;
+  pointerState.canceled = false;
+}
+
+function trackPointer(event) {
+  if (pointerState.id !== event.pointerId || pointerState.moved) return;
+  if (Math.hypot(event.clientX - pointerState.x, event.clientY - pointerState.y) > DRAG_THRESHOLD) {
+    pointerState.moved = true;
+  }
+}
+
+function cancelPointer() {
+  if (pointerState.id === null && !pointerState.moved) return;
+  pointerState.moved = true;
+  pointerState.canceled = true;
+  pointerState.id = null;
+  // 取消通常不会再有 click；若个别环境仍补发，400ms 内仍按取消处理，之后恢复键盘可用。
+  window.setTimeout(settlePointer, 400);
+}
+
+function settlePointer() {
+  pointerState.id = null;
+  pointerState.moved = false;
+  pointerState.canceled = false;
+}
+
+function pointerSuppressed() {
+  return pointerState.moved || pointerState.canceled;
+}
+
+// 视图、弹层与缩放的命中区域由宿主按 DOM 重新采集；这里只是显式要求刷新，不自建交互面。
+function refreshHitSurface() {
+  if (host && typeof host.invalidateInteractionSurface === 'function') host.invalidateInteractionSurface();
+}
+
 /* ------------------------------------------------------------------ 事件 */
 
 function bindEvents() {
   helpButton.addEventListener('click', () => renderHelp());
 
+  stage.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    beginPointer(event);
+  });
+
+  stage.addEventListener('pointermove', (event) => {
+    trackPointer(event);
+  });
+
+  stage.addEventListener('pointerup', (event) => {
+    if (pointerState.id !== event.pointerId) return;
+    // 同一轮里 click 紧跟 pointerup，等它读完 moved 再清空。
+    window.setTimeout(settlePointer, 0);
+  });
+
+  stage.addEventListener('pointercancel', () => { cancelPointer(); });
+  stage.addEventListener('lostpointercapture', () => { cancelPointer(); });
+  // 在窗口外释放时 stage 收不到 pointerup，这里兜底清空，避免下一次点击被旧状态影响。
+  window.addEventListener('pointerup', () => { window.setTimeout(settlePointer, 0); });
+  stage.addEventListener('pointerleave', (event) => {
+    if (pointerState.id !== null && event.buttons > 0) pointerState.moved = true;
+  });
+  window.addEventListener('blur', () => { settlePointer(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) settlePointer();
+  });
+
   stage.addEventListener('click', (event) => {
+    const suppressed = pointerSuppressed();
+    settlePointer();
+    if (suppressed) return;
     const actionNode = event.target.closest('[data-action]');
     if (actionNode) {
       event.preventDefault();
@@ -869,10 +951,9 @@ function bindEvents() {
   });
 
   stage.addEventListener('contextmenu', (event) => {
-    const tile = event.target.closest('.tile[data-index]');
-    if (!tile) return;
     event.preventDefault();
-    rotate(Number(tile.dataset.index), -1);
+    const tile = event.target.closest('.tile[data-index]');
+    if (tile) rotate(Number(tile.dataset.index), -1);
   });
 
   stage.addEventListener('keydown', (event) => {

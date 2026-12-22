@@ -37,6 +37,7 @@ body {
   -webkit-font-smoothing: antialiased;
   user-select: none;
   overflow: hidden;
+  touch-action: manipulation;
 }
 
 .shell {
@@ -235,6 +236,7 @@ body {
   width: 100%;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding-right: 2px;
   scrollbar-width: thin;
   scrollbar-color: #2a3c5f transparent;
