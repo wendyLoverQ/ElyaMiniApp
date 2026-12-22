@@ -90,6 +90,14 @@ for (const match of appSource.matchAll(/\bt\('([a-zA-Z0-9_]+)'/g)) {
 for (const match of html.matchAll(/data-(?:text|label)="([a-zA-Z0-9_]+)"/g)) {
   assert(keys.includes(match[1]), `missing markup key: ${match[1]}`);
 }
+const HOST_GESTURES = new Set(['move', 'scale-wheel', 'scale-hold']);
+for (const match of html.matchAll(/data-elya-host-gestures="([^"]*)"/g)) {
+  const raw = match[1].trim();
+  assert(!raw.includes(','), 'host gestures must be space separated');
+  const gestures = raw.split(/\s+/u).filter(Boolean);
+  assert(gestures.every(gesture => HOST_GESTURES.has(gesture)), `invalid host gesture: ${raw}`);
+  assert(new Set(gestures).size === gestures.length, `duplicate host gesture: ${raw}`);
+}
 
 // ------------------------------------------------------------- source hygiene
 for (const file of ['app.mjs', 'engine.mjs', 'levels.mjs', 'art.mjs', 'i18n.mjs', 'audio.mjs']) {
