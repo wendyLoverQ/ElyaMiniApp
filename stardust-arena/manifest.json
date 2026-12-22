@@ -1,0 +1,94 @@
+{
+  "type": "web-pet",
+  "title": "星尘竞技场 · Stardust Arena",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "width": 560,
+  "height": 720,
+  "preview": "preview.png",
+  "storageScope": "resource",
+  "permissions": [],
+  "presentation": {
+    "viewport": {
+      "preferredWidth": 560,
+      "preferredHeight": 720,
+      "minWidth": 560,
+      "minHeight": 720,
+      "maxWidth": 560,
+      "maxHeight": 720,
+      "resize": "none",
+      "aspectRatio": "preserve"
+    },
+    "visualScale": {
+      "owner": "host",
+      "default": 1,
+      "min": 0.7,
+      "max": 1.6,
+      "gestures": ["scale-wheel"]
+    }
+  },
+  "settings": [
+    {
+      "key": "sound",
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "zh-CN": "音效",
+        "zh-TW": "音效",
+        "en": "Sound"
+      }
+    },
+    {
+      "key": "reduceMotion",
+      "type": "boolean",
+      "default": false,
+      "label": {
+        "zh-CN": "减少动效",
+        "zh-TW": "減少動效",
+        "en": "Reduce motion"
+      }
+    },
+    {
+      "key": "minimap",
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "zh-CN": "显示小地图",
+        "zh-TW": "顯示小地圖",
+        "en": "Show minimap"
+      }
+    }
+  ],
+  "operationGuide": [
+    {
+      "zh-CN": "鼠标移入竞技场即跟随转向，触屏按住拖动；WASD / 方向键同样可操控。",
+      "zh-TW": "滑鼠移入競技場即跟隨轉向，觸控按住拖曳；WASD / 方向鍵同樣可操控。",
+      "en": "Move the pointer inside the arena to steer, or press and drag on touch; WASD and arrow keys also work."
+    },
+    {
+      "zh-CN": "空格消耗约 7% 质量短冲刺，冷却 3.2 秒；只有比对手大约 16% 才能吞噬它。",
+      "zh-TW": "空白鍵消耗約 7% 質量短衝刺，冷卻 3.2 秒；只有比對手大約 16% 才能吞噬它。",
+      "en": "Space spends about 7% of your mass on a short dash with a 3.2 second cooldown. You need about 16% more mass to eat a rival."
+    },
+    {
+      "zh-CN": "150 秒结束按质量排名，被吞噬会立即结算；开局 3 秒出生保护，冲刺会提前结束保护。",
+      "zh-TW": "150 秒結束按質量排名，被吞噬會立即結算；開局 3 秒出生保護，衝刺會提前結束保護。",
+      "en": "The 150 second round ranks by mass; being eaten ends it at once. Every planet starts with a 3 second spawn shield that a dash cancels."
+    },
+    {
+      "zh-CN": "P 或 Esc 暂停；窗口失焦或切到后台会自动暂停，回来后手动继续。",
+      "zh-TW": "P 或 Esc 暫停；視窗失焦或切到背景會自動暫停，回來後手動繼續。",
+      "en": "P or Esc pauses. Losing focus or going to the background pauses automatically; resume manually when you return."
+    },
+    {
+      "zh-CN": "拖动顶部标题移动窗口；游戏画布只控制星球，不会拖动窗口。",
+      "zh-TW": "拖曳頂部標題移動視窗；遊戲畫布只控制星球，不會拖曳視窗。",
+      "en": "Drag the title bar to move the window; the game canvas only steers your planet."
+    },
+    {
+      "zh-CN": "9 个对手全部是离线电脑，各有个性；不联网，也不是真人联机。成绩与外观解锁只保存在 Elya 存档中。",
+      "zh-TW": "9 個對手全部是離線電腦，各有個性；不連網，也不是真人連線。成績與外觀解鎖只保存在 Elya 存檔中。",
+      "en": "All nine rivals are offline computers with different habits. Nothing is online and nobody is a real player. Records and unlocks live only in Elya storage."
+    }
+  ]
+}

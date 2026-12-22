@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>星尘竞技场 · Stardust Arena</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="grip" id="grip" data-elya-hit="drag" data-elya-host-gestures="move scale-wheel">
+        <span class="grip-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="brand">
+          <strong data-text="appName">星尘竞技场</strong>
+          <em data-text="appTagline">离线星尘乱斗</em>
+        </span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="icon-button" id="pause-btn" data-label="pause" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>
+        </button>
+        <button type="button" class="icon-button" id="help-btn" data-label="help">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M9.2 9a2.9 2.9 0 1 1 4.1 2.6c-.9.4-1.3 1-1.3 2M12 17.4h.01"/><circle cx="12" cy="12" r="8.6"/></svg>
+        </button>
+      </div>
+    </header>
+    <main class="stage" id="stage">
+      <canvas id="arena" data-elya-hit="interactive" aria-label=""></canvas>
+      <button type="button" class="dash-button" id="dash-btn" hidden>
+        <span id="dash-label" data-text="hudDashReady">冲刺就绪</span>
+      </button>
+      <div class="overlay" id="overlay" data-elya-hit="interactive" hidden>
+        <section class="panel home" id="screen-home" hidden>
+          <div class="eyebrow"><span>STARDUST ARENA</span><span>09 / OFFLINE</span></div>
+          <h1 data-text="appName">星尘竞技场</h1>
+          <p class="lead" data-text="startLead"></p>
+          <ul class="rule-list">
+            <li><b>01</b><span data-text="ruleEat"></span></li>
+            <li><b>02</b><span data-text="ruleDash"></span></li>
+            <li><b>03</b><span data-text="ruleRank"></span></li>
+          </ul>
+          <p class="offline-note"><span class="live-dot" aria-hidden="true"></span><span data-text="offlineNotice"></span></p>
+          <div class="record-block">
+            <div class="record-head">
+              <span data-text="bestLabel"></span>
+              <strong id="record-best">—</strong>
+            </div>
+            <p id="record-line"></p>
+          </div>
+          <div class="skin-block">
+            <div class="section-head"><span data-text="skinTitle"></span><span class="rule-tag" data-text="roundTag"></span></div>
+            <div class="skin-strip" id="skin-strip"></div>
+          </div>
+          <button type="button" class="primary" id="start-btn" data-text="start" disabled>开始对局</button>
+          <button type="button" class="save-line" id="save-line" hidden></button>
+        </section>
+
+        <section class="panel compact" id="screen-pause" hidden>
+          <div class="eyebrow"><span data-text="pauseTitle"></span><span>PAUSED</span></div>
+          <h2 data-text="pauseTitle"></h2>
+          <p class="lead" id="pause-note"></p>
+          <div class="button-row">
+            <button type="button" class="primary" id="resume-btn" data-text="resume"></button>
+            <button type="button" class="ghost" id="restart-btn" data-text="restart"></button>
+            <button type="button" class="ghost" id="quit-btn" data-text="quit"></button>
+          </div>
+        </section>
+
+        <section class="panel result" id="screen-result" hidden>
+          <div class="eyebrow"><span data-text="resultTitle"></span><span id="result-eyebrow"></span></div>
+          <div class="rank-line"><strong id="result-rank">#4</strong><span id="result-note"></span></div>
+          <dl class="stats">
+            <div><dt data-text="resultMass"></dt><dd id="result-mass">0</dd></div>
+            <div><dt data-text="resultEaten"></dt><dd id="result-dust">0</dd></div>
+            <div><dt data-text="resultSurvived"></dt><dd id="result-time">0:00</dd></div>
+          </dl>
+          <p class="best-line" id="result-best"></p>
+          <p class="unlock-line" id="result-unlock" hidden></p>
+          <div class="button-row">
+            <button type="button" class="primary" id="again-btn" data-text="again"></button>
+            <button type="button" class="ghost" id="home-btn" data-text="home"></button>
+          </div>
+          <button type="button" class="save-line" id="result-save" hidden></button>
+        </section>
+
+        <section class="panel help" id="screen-help" hidden>
+          <div class="eyebrow"><span data-text="guideTitle"></span><span>HOW TO PLAY</span></div>
+          <h2 data-text="guideTitle"></h2>
+          <p class="lead" data-text="guideGoal"></p>
+          <div class="help-grid">
+            <div>
+              <h3 data-text="guideControls"></h3>
+              <ul class="help-list">
+                <li data-text="guidePointer"></li>
+                <li data-text="guideKeys"></li>
+                <li data-text="guideDrag"></li>
+                <li data-text="guideFocus"></li>
+              </ul>
+            </div>
+            <div>
+              <h3 data-text="guideRules"></h3>
+              <ul class="help-list">
+                <li data-text="guideEat"></li>
+                <li data-text="guideSpawn"></li>
+                <li data-text="guideRank"></li>
+                <li data-text="guideOffline"></li>
+              </ul>
+            </div>
+          </div>
+          <button type="button" class="primary" id="help-close" data-text="gotIt"></button>
+        </section>
+
+        <section class="panel compact" id="screen-error" hidden>
+          <div class="eyebrow"><span>STARDUST ARENA</span><span>SAVE</span></div>
+          <h2 id="error-title"></h2>
+          <p class="lead" id="error-note"></p>
+          <div class="button-row">
+            <button type="button" class="primary" id="error-retry" data-text="retry"></button>
+            <button type="button" class="ghost" id="error-reset" data-text="reset"></button>
+          </div>
+        </section>
+      </div>
+      <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    </main>
+  </div>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
