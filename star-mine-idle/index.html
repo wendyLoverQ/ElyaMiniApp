@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>星矿挂机</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="titlebar" id="titlebar" data-elya-hit="drag" data-elya-host-gestures="move">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.5 15 9l6.5 1.2-4.8 4.4 1.2 6.4-5.9-3.2-5.9 3.2 1.2-6.4L2.5 10.2 9 9z"></path>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <strong id="appTitle">星矿挂机</strong>
+          <small id="appSubtitle">小行星矿站</small>
+        </span>
+      </div>
+      <div class="titlebar__meta">
+        <span class="zone-badge" id="zoneBadge">矿区 1/5</span>
+        <span class="save-dot" id="saveDot" data-state="saved" aria-live="polite"></span>
+        <button class="icon-btn" id="soundBtn" type="button"></button>
+        <button class="icon-btn icon-btn--text" id="helpBtn" type="button" aria-label="玩法说明">?</button>
+      </div>
+    </header>
+
+    <section class="scene" aria-label="小行星矿站">
+      <canvas id="scene" data-elya-hit="interactive"></canvas>
+      <div class="scene__hint" id="hintBar" hidden></div>
+      <div class="scene__toast" id="sceneToast" hidden></div>
+    </section>
+
+    <section class="resources" id="resourceBar" aria-label="资源"></section>
+
+    <nav class="tabs" id="tabs" aria-label="面板"></nav>
+
+    <main class="panel" id="panel"></main>
+
+    <footer class="statusbar">
+      <span class="statusbar__advice" id="advice"></span>
+      <div class="statusbar__actions">
+        <span class="statusbar__drone" id="droneStatus"></span>
+        <button class="btn btn--primary" id="collectBtn" type="button">一键收取</button>
+      </div>
+    </footer>
+
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+    <div class="modal-root" id="modalRoot" hidden></div>
+    <div class="boot" id="bootScreen">
+      <div class="boot__card">
+        <span class="boot__spinner" aria-hidden="true"></span>
+        <p id="bootText">正在接入矿站…</p>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

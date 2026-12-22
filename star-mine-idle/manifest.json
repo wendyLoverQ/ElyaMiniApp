@@ -1,0 +1,176 @@
+{
+  "type": "web-pet",
+  "title": "星矿挂机",
+  "entry": "index.html",
+  "width": 460,
+  "height": 700,
+  "storageScope": "resource",
+  "preview": "preview.png",
+  "operationGuide": [
+    {
+      "zh-CN": "点击矿区钻机、熔炼炉、装配台的料仓，把产出收进仓库。",
+      "zh-TW": "點擊礦區鑽機、熔煉爐、裝配台的料倉，把產出收進倉庫。",
+      "en": "Tap the hoppers on rigs, the smelter and the assembler to move output into the warehouse.",
+      "ja": "採掘リグ・精錬炉・組立台のホッパーをタップして、産出物を倉庫に収めます。",
+      "ko": "채굴 리그, 제련로, 조립대의 호퍼를 눌러 생산물을 창고로 옮깁니다.",
+      "ru": "Нажимайте на бункеры буровых вышек, плавильни и сборочного стола, чтобы отправить продукцию на склад.",
+      "de": "Tippe auf die Bunker von Bohrturm, Schmelze und Montage, um die Produktion ins Lager zu bringen.",
+      "fr": "Touchez les trémies des foreuses, du four et de l'assemblage pour stocker la production.",
+      "es": "Toca las tolvas de las perforadoras, el horno y el ensamblador para llevar la producción al almacén."
+    },
+    {
+      "zh-CN": "在「设备」升级钻头与熔炉、解锁更深矿区，或建造装配台。",
+      "zh-TW": "在「設備」升級鑽頭與熔爐、解鎖更深礦區，或建造裝配台。",
+      "en": "Use Equipment to upgrade drills and the smelter, unlock deeper mines, or build the assembler.",
+      "ja": "「設備」でドリルと精錬炉を強化し、より深い鉱区を解放するか、組立台を建造します。",
+      "ko": "「장비」에서 드릴과 제련로를 업그레이드하고 더 깊은 광구를 해금하거나 조립대를 건설합니다.",
+      "ru": "В разделе «Оборудование» улучшайте буры и плавильню, открывайте глубокие шахты или постройте сборочный стол.",
+      "de": "Unter „Ausrüstung“ verbesserst du Bohrer und Schmelze, schaltest tiefere Minen frei oder baust die Montage.",
+      "fr": "Dans « Équipement », améliorez foreuses et four, débloquez des mines plus profondes ou construisez l'assemblage.",
+      "es": "En «Equipo» mejora perforadoras y horno, desbloquea minas más profundas o construye el ensamblador."
+    },
+    {
+      "zh-CN": "在「订单」交付星系合约换取信用点与研究数据；仓库满时可出售库存。",
+      "zh-TW": "在「訂單」交付星系合約換取信用點與研究數據；倉庫滿時可出售庫存。",
+      "en": "Deliver galaxy contracts in Orders for credits and research data; sell stock when the warehouse is full.",
+      "ja": "「注文」で銀河契約を納品してクレジットと研究データを獲得。倉庫が満杯なら在庫を売却できます。",
+      "ko": "「주문」에서 은하 계약을 납품해 크레딧과 연구 데이터를 얻고, 창고가 가득 차면 재고를 판매합니다.",
+      "ru": "В «Заказах» сдавайте галактические контракты за кредиты и данные; при переполнении склада продавайте запасы.",
+      "de": "Liefere unter „Aufträge“ galaktische Verträge für Credits und Forschungsdaten; bei vollem Lager verkaufe Bestände.",
+      "fr": "Livrez des contrats galactiques dans « Commandes » pour des crédits et des données ; vendez le stock quand le dépôt est plein.",
+      "es": "Entrega contratos galácticos en «Pedidos» por créditos y datos; vende existencias si el almacén se llena."
+    },
+    {
+      "zh-CN": "在「研究」消耗研究数据提升产量、仓容、离线上限并解锁物流无人机。",
+      "zh-TW": "在「研究」消耗研究數據提升產量、倉容、離線上線並解鎖物流無人機。",
+      "en": "Spend research data to raise output, storage and offline limits, and to unlock the cargo drone.",
+      "ja": "「研究」で研究データを使い、生産量・倉庫容量・オフライン上限を上げ、輸送ドローンを解放します。",
+      "ko": "「연구」에서 연구 데이터를 써서 생산량, 창고 용량, 오프라인 한도를 높이고 화물 드론을 해금합니다.",
+      "ru": "В «Исследованиях» тратьте данные на рост добычи, склада и лимита офлайна, а также на грузовой дрон.",
+      "de": "Gib Forschungsdaten aus, um Produktion, Lager und Offline-Limit zu erhöhen und die Frachtdrohne freizuschalten.",
+      "fr": "Dépensez des données pour augmenter production, stockage et limite hors ligne, et débloquer le drone de fret.",
+      "es": "Gasta datos de investigación para subir producción, almacenaje y límite offline, y desbloquear el dron de carga."
+    },
+    {
+      "zh-CN": "离线收益按真实离开时间结算，上限 8 小时；夜班会定期代为收取。",
+      "zh-TW": "離線收益按真實離開時間結算，上限 8 小時；夜班會定期代為收取。",
+      "en": "Offline earnings use real away time up to 8 hours; the night shift collects periodically.",
+      "ja": "オフライン収益は実際の離席時間で計算され、上限は 8 時間です。夜勤が定期的に回収します。",
+      "ko": "오프라인 수익은 실제 자리 비운 시간으로 계산되며 최대 8시간입니다. 야간조가 주기적으로 수거합니다.",
+      "ru": "Офлайн-доход считается по реальному времени отсутствия, максимум 8 часов; ночная смена собирает продукцию.",
+      "de": "Offline-Ertrag basiert auf der echten Abwesenheit, maximal 8 Stunden; die Nachtschicht sammelt regelmäßig ein.",
+      "fr": "Les gains hors ligne utilisent le temps réel d'absence, jusqu'à 8 heures ; l'équipe de nuit récolte régulièrement.",
+      "es": "Las ganancias offline usan el tiempo real ausente, hasta 8 horas; el turno de noche recoge periódicamente."
+    },
+    {
+      "zh-CN": "拖动顶部标题栏移动窗口，滚轮缩放界面。",
+      "zh-TW": "拖曳頂部標題列移動視窗，滾輪縮放介面。",
+      "en": "Drag the title bar to move the window; scroll to scale the interface.",
+      "ja": "上部のタイトルバーをドラッグしてウィンドウを移動、スクロールで画面を拡大縮小します。",
+      "ko": "상단 제목 표시줄을 끌어 창을 옮기고, 휠로 화면을 확대/축소합니다.",
+      "ru": "Перетаскивайте заголовок, чтобы переместить окно; колесо масштабирует интерфейс.",
+      "de": "Ziehe die Titelleiste zum Verschieben; mit dem Rad skalierst du die Oberfläche.",
+      "fr": "Faites glisser la barre de titre pour déplacer la fenêtre ; la molette met l'interface à l'échelle.",
+      "es": "Arrastra la barra de título para mover la ventana; la rueda escala la interfaz."
+    }
+  ],
+  "settings": [
+    {
+      "key": "fxLevel",
+      "label": {
+        "zh-CN": "画面特效",
+        "zh-TW": "畫面特效",
+        "en": "Visual effects",
+        "ja": "画面エフェクト",
+        "ko": "화면 효과",
+        "ru": "Визуальные эффекты",
+        "de": "Visuelle Effekte",
+        "fr": "Effets visuels",
+        "es": "Efectos visuales"
+      },
+      "type": "select",
+      "default": "full",
+      "options": [
+        {
+          "value": "full",
+          "label": {
+            "zh-CN": "完整",
+            "zh-TW": "完整",
+            "en": "Full",
+            "ja": "フル",
+            "ko": "전체",
+            "ru": "Полные",
+            "de": "Voll",
+            "fr": "Complets",
+            "es": "Completos"
+          }
+        },
+        {
+          "value": "lite",
+          "label": {
+            "zh-CN": "精简",
+            "zh-TW": "精簡",
+            "en": "Lite",
+            "ja": "軽量",
+            "ko": "간단",
+            "ru": "Лёгкие",
+            "de": "Reduziert",
+            "fr": "Allégés",
+            "es": "Ligeros"
+          }
+        }
+      ]
+    },
+    {
+      "key": "sfx",
+      "label": {
+        "zh-CN": "音效",
+        "zh-TW": "音效",
+        "en": "Sound effects",
+        "ja": "効果音",
+        "ko": "효과음",
+        "ru": "Звуковые эффекты",
+        "de": "Soundeffekte",
+        "fr": "Effets sonores",
+        "es": "Efectos de sonido"
+      },
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "numbers",
+      "label": {
+        "zh-CN": "浮动数字",
+        "zh-TW": "浮動數字",
+        "en": "Floating numbers",
+        "ja": "浮かぶ数字",
+        "ko": "부동 숫자",
+        "ru": "Всплывающие числа",
+        "de": "Schwebende Zahlen",
+        "fr": "Nombres flottants",
+        "es": "Números flotantes"
+      },
+      "type": "boolean",
+      "default": true
+    }
+  ],
+  "presentation": {
+    "viewport": {
+      "preferredWidth": 460,
+      "preferredHeight": 700,
+      "minWidth": 460,
+      "minHeight": 700,
+      "maxWidth": 460,
+      "maxHeight": 700,
+      "resize": "none",
+      "aspectRatio": "preserve"
+    },
+    "visualScale": {
+      "owner": "host",
+      "default": 1,
+      "min": 0.6,
+      "max": 2,
+      "gestures": ["scale-wheel"]
+    }
+  }
+}
