@@ -1,0 +1,93 @@
+{
+  "type": "web-pet",
+  "title": "灯塔来信 · Lighthouse Letters",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "width": 540,
+  "height": 800,
+  "preview": "preview.png",
+  "storageScope": "resource",
+  "permissions": [],
+  "presentation": {
+    "viewport": {
+      "preferredWidth": 540,
+      "preferredHeight": 800,
+      "minWidth": 540,
+      "minHeight": 800,
+      "maxWidth": 540,
+      "maxHeight": 800,
+      "resize": "none",
+      "aspectRatio": "preserve"
+    },
+    "visualScale": {
+      "owner": "host",
+      "default": 1,
+      "min": 0.75,
+      "max": 1.5,
+      "gestures": ["scale-wheel"]
+    }
+  },
+  "settings": [
+    {
+      "key": "typingSpeed",
+      "type": "select",
+      "default": "normal",
+      "label": { "zh-CN": "文字速度", "zh-TW": "文字速度", "en": "Text speed" },
+      "options": [
+        { "value": "slow", "label": { "zh-CN": "慢", "zh-TW": "慢", "en": "Slow" } },
+        { "value": "normal", "label": { "zh-CN": "正常", "zh-TW": "正常", "en": "Normal" } },
+        { "value": "fast", "label": { "zh-CN": "快", "zh-TW": "快", "en": "Fast" } },
+        { "value": "instant", "label": { "zh-CN": "直接显示", "zh-TW": "直接顯示", "en": "Instant" } }
+      ]
+    },
+    {
+      "key": "textSize",
+      "type": "select",
+      "default": "medium",
+      "label": { "zh-CN": "正文字号", "zh-TW": "正文字號", "en": "Text size" },
+      "options": [
+        { "value": "small", "label": { "zh-CN": "小", "zh-TW": "小", "en": "Small" } },
+        { "value": "medium", "label": { "zh-CN": "中", "zh-TW": "中", "en": "Medium" } },
+        { "value": "large", "label": { "zh-CN": "大", "zh-TW": "大", "en": "Large" } }
+      ]
+    },
+    {
+      "key": "reduceMotion",
+      "type": "boolean",
+      "default": false,
+      "label": { "zh-CN": "减少动效", "zh-TW": "減少動效", "en": "Reduce motion" }
+    }
+  ],
+  "operationGuide": [
+    {
+      "zh-CN": "拖动顶部标题条可移动窗口；中间是阅读区，滚动即可继续读。",
+      "zh-TW": "拖動頂部標題列可移動視窗；中間是閱讀區，捲動即可繼續讀。",
+      "en": "Drag the top title strip to move the window. The middle area is the reading page; scroll to continue."
+    },
+    {
+      "zh-CN": "点击正文任意处或按空格，立刻显示整段文字；文字速度与字号在设置里调整。",
+      "zh-TW": "點擊正文任意處或按空白鍵，立刻顯示整段文字；文字速度與字號在設定裡調整。",
+      "en": "Click the text or press Space to reveal a passage immediately. Text speed and size live in Settings."
+    },
+    {
+      "zh-CN": "第二章只有四刻，每一刻只能做一件事，做过的事不能重做。",
+      "zh-TW": "第二章只有四刻，每一刻只能做一件事，做過的事不能重做。",
+      "en": "Chapter two gives you four ticks. Each tick buys one action, and no action can be repeated."
+    },
+    {
+      "zh-CN": "日志可回看已读剧情与收到的信；存档有自动存档加三个手动存档位。",
+      "zh-TW": "日誌可回看已讀劇情與收到的信；存檔有自動存檔加三個手動存檔位。",
+      "en": "Journal replays read passages and letters. Saves include one automatic slot and three manual slots."
+    },
+    {
+      "zh-CN": "结局图鉴跨局保存；第七个结局需要在同一局里凑齐灯、话、真相和一个人的信任。",
+      "zh-TW": "結局圖鑑跨局保存；第七個結局需要在同一局裡湊齊燈、話、真相和一個人的信任。",
+      "en": "The ending gallery persists across runs. The seventh ending needs light, warning, truth and one person's trust in a single run."
+    },
+    {
+      "zh-CN": "无线电需要电池，灯语需要四十三人名单，真相需要那一页日志。",
+      "zh-TW": "無線電需要電池，燈語需要四十三人名單，真相需要那一頁日誌。",
+      "en": "The radio needs a battery, the lamp signal needs the crew list, and the truth needs that page of the log."
+    }
+  ]
+}

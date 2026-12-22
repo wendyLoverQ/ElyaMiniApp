@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>灯塔来信</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <div class="weather" aria-hidden="true">
+      <div class="sky"></div>
+      <div class="beam"></div>
+      <div class="rain rain-back"></div>
+      <div class="rain rain-front"></div>
+      <div class="vignette"></div>
+    </div>
+
+    <section class="screen title-screen" id="screen-title">
+      <div class="title-drag" data-elya-hit="drag" data-elya-host-gestures="move,scale-wheel">
+        <span class="title-kicker">灯岬岛 · 互动小说</span>
+      </div>
+      <div class="title-body" data-elya-hit="interactive">
+        <div class="lighthouse-mark" aria-hidden="true">
+          <span class="mark-beam"></span>
+          <span class="mark-tower"></span>
+          <span class="mark-rock"></span>
+        </div>
+        <h1 class="title-main">灯塔来信</h1>
+        <p class="title-sub">雨夜，灯塔收到了一封来自二十年后的信。</p>
+        <div class="title-menu" id="title-menu"></div>
+        <p class="title-foot" id="title-foot">七封信 · 三条路 · 七个结局</p>
+      </div>
+    </section>
+
+    <section class="screen reader-screen" id="screen-reader" hidden>
+      <header class="topbar">
+        <div class="drag-strip" data-elya-hit="drag" data-elya-host-gestures="move,scale-wheel">
+          <div class="chapter-meta">
+            <span class="chapter-label" id="chapter-label">序章</span>
+            <span class="chapter-date" id="chapter-date"></span>
+          </div>
+          <span class="brand-mini">灯塔来信</span>
+        </div>
+        <nav class="tool-row" id="tool-row">
+          <button type="button" class="tool" id="btn-log">日志</button>
+          <button type="button" class="tool" id="btn-save">存档</button>
+          <button type="button" class="tool" id="btn-codex">图鉴</button>
+          <button type="button" class="tool" id="btn-settings">设置</button>
+        </nav>
+        <div class="chapter-progress" aria-hidden="true"><span id="chapter-progress-fill"></span></div>
+      </header>
+
+      <main class="page" id="page" data-elya-hit="interactive">
+        <article class="story" id="story"></article>
+        <div class="choices" id="choices"></div>
+      </main>
+
+      <footer class="bottombar" data-elya-hit="interactive">
+        <button type="button" class="ghost" id="btn-title">回到标题</button>
+        <span class="save-state" id="save-state">尚未保存</span>
+      </footer>
+    </section>
+
+    <div class="veil" id="veil" hidden data-elya-hit="interactive"></div>
+    <section class="panel" id="panel" hidden data-elya-hit="interactive" aria-modal="true" role="dialog">
+      <header class="panel-head">
+        <h2 id="panel-title">面板</h2>
+        <button type="button" class="panel-close" id="panel-close" aria-label="关闭">关闭</button>
+      </header>
+      <div class="panel-body" id="panel-body"></div>
+    </section>
+
+    <div class="fade" id="fade" aria-hidden="true"></div>
+    <div class="toast" id="toast" role="status" hidden></div>
+  </div>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
