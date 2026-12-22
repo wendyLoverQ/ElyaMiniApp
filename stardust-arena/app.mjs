@@ -85,7 +85,8 @@ let pausedNoteKey = null;
 let lastFrame = performance.now();
 let accumulator = 0;
 let ambientAccumulator = 0;
-let pointer = { x: 0, y: 0, inside: false, active: false, pointerId: null };
+let pointer = { x: 0, y: 0, inside: false, active: false };
+let steerPointerId = null;
 const keys = new Set();
 let audio = null;
 let audioFailed = false;
@@ -252,12 +253,24 @@ function startMatch() {
   setScreen(null);
   elements.pauseBtn.hidden = false;
   elements.dashBtn.hidden = false;
-  elements.dashBtn.disabled = false;
   ensureAudio();
+}
+
+/**
+ * 暂停、结算、失焦或拖动窗口时清理输入归属：按键、指针、触控指针与待执行冲刺
+ * 都属于本次对局的临时意图，不能跨状态残留。编写：TRAE / DeepSeek / DeepSeek-V4.1-Flash
+ */
+function clearInputState() {
+  keys.clear();
+  pointer.active = false;
+  pointer.inside = false;
+  steerPointerId = null;
+  if (match) match.pendingDash = false;
 }
 
 function pauseMatch(noteKey = null) {
   if (mode !== 'playing') return;
+  clearInputState();
   mode = 'paused';
   pausedNoteKey = noteKey;
   elements.pauseNote.textContent = noteKey === null ? t('pauseNote') : t(noteKey);
@@ -318,6 +331,7 @@ function renderResult() {
 function finishMatch() {
   if (resultShown || !match?.result) return;
   resultShown = true;
+  clearInputState();
   const result = match.result;
   const previousBest = record.bestRank;
   const unlockedBefore = SKINS.filter((skin) => isSkinUnlocked(skin, record)).map((skin) => skin.key);
@@ -557,7 +571,8 @@ function updateDashButton() {
   elements.dashLabel.textContent = progress >= 1
     ? t('hudDashReady')
     : t('hudDashCooldown', { seconds: cooldown.toFixed(1) });
-  elements.dashBtn.disabled = progress < 1 || !affordable;
+  // 倒计时、暂停与结算期间冲刺不可用，避免待执行意图跨状态留存。
+  elements.dashBtn.disabled = match.phase !== 'playing' || progress < 1 || !affordable;
 }
 
 function frame(now) {
@@ -667,43 +682,59 @@ function bindEvents() {
 
   elements.dashBtn.addEventListener('pointerdown', (event) => {
     event.preventDefault();
-    if (mode !== 'playing' || !match) return;
+    if (mode !== 'playing' || !match || match.phase !== 'playing' || elements.dashBtn.disabled) return;
     match.pendingDash = true;
     ensureAudio();
   });
 
   elements.canvas.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return;
+    // 第一根按下的指针获得画布操控权，后续手指不再改写移动目标。
+    if (steerPointerId !== null) return;
     const rect = elements.canvas.getBoundingClientRect();
+    steerPointerId = event.pointerId;
     pointer.x = event.clientX - rect.left;
     pointer.y = event.clientY - rect.top;
     pointer.inside = true;
     pointer.active = true;
-    pointer.pointerId = event.pointerId;
     if (event.pointerType !== 'mouse') elements.canvas.setPointerCapture(event.pointerId);
     ensureAudio();
   });
   elements.canvas.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'mouse') {
+      if (steerPointerId !== null) return;
+    } else if (event.pointerId !== steerPointerId) {
+      return;
+    }
     const rect = elements.canvas.getBoundingClientRect();
     pointer.x = event.clientX - rect.left;
     pointer.y = event.clientY - rect.top;
-    pointer.inside = true;
-    if (event.pointerType === 'mouse') pointer.active = true;
+    pointer.inside = pointer.x >= 0 && pointer.y >= 0 && pointer.x <= renderer.width && pointer.y <= renderer.height;
+    pointer.active = pointer.inside;
   });
-  const stopPointer = (event) => {
+
+  const endCanvasPointer = (event) => {
+    if (event.pointerId !== steerPointerId) return;
+    steerPointerId = null;
+    // 鼠标松开后仍可跟随悬停光标；触控松开或取消必须停止移动。
     if (event.pointerType !== 'mouse') {
+      pointer.inside = false;
       pointer.active = false;
-      pointer.pointerId = null;
     }
   };
-  elements.canvas.addEventListener('pointerup', stopPointer);
-  elements.canvas.addEventListener('pointercancel', () => {
-    pointer.active = false;
-    pointer.pointerId = null;
-  });
-  elements.canvas.addEventListener('pointerleave', () => {
-    pointer.inside = false;
-    pointer.active = false;
+  elements.canvas.addEventListener('pointerup', endCanvasPointer);
+  elements.canvas.addEventListener('pointercancel', endCanvasPointer);
+  elements.canvas.addEventListener('lostpointercapture', endCanvasPointer);
+  elements.canvas.addEventListener('pointerleave', (event) => {
+    if (event.pointerType === 'mouse') {
+      if (steerPointerId !== null) return;
+      pointer.inside = false;
+      pointer.active = false;
+    } else if (event.pointerId === steerPointerId) {
+      steerPointerId = null;
+      pointer.inside = false;
+      pointer.active = false;
+    }
   });
   elements.canvas.addEventListener('contextmenu', (event) => event.preventDefault());
 
@@ -717,7 +748,7 @@ function bindEvents() {
     if (event.code === 'Space') {
       event.preventDefault();
       if (event.repeat) return;
-      if (mode === 'playing' && match) match.pendingDash = true;
+      if (mode === 'playing' && match && match.phase === 'playing') match.pendingDash = true;
       ensureAudio();
       return;
     }
@@ -740,14 +771,12 @@ function bindEvents() {
   });
 
   window.addEventListener('blur', () => {
-    keys.clear();
-    pointer.active = false;
+    clearInputState();
     if (mode === 'playing') pauseMatch('pausedAuto');
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
-      keys.clear();
-      pointer.active = false;
+      clearInputState();
       if (mode === 'playing') pauseMatch('pausedAuto');
     }
   });
@@ -772,10 +801,13 @@ function bindHost() {
     host.onSettingsChange((snapshot) => applySettings(snapshot));
     host.onLifecycle((state) => {
       if (state.type === 'hidden' || state.type === 'paused') {
-        keys.clear();
-        pointer.active = false;
+        clearInputState();
         if (mode === 'playing') pauseMatch('pausedAuto');
       }
+    });
+    host.onDragGesture((event) => {
+      // 宿主拖动窗口时立即放弃画布操控，窗口位移不能被解释成新的移动目标。
+      if (event.phase === 'start') clearInputState();
     });
     host.onReaction((event) => {
       if (!match || (mode !== 'playing' && mode !== 'paused')) return;

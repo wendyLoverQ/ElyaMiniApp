@@ -77,6 +77,7 @@ button:focus-visible {
   border-bottom: 1px solid var(--line);
   position: relative;
   z-index: 3;
+  cursor: grab;
 }
 
 .grip {
@@ -584,6 +585,7 @@ h3 {
 
 .dash-button:disabled {
   color: var(--faint);
+  pointer-events: none;
 }
 
 .dash-button:active:not(:disabled) {
@@ -602,6 +604,7 @@ h3 {
   background: rgba(8, 18, 34, 0.94);
   border: 1px solid var(--line-strong);
   color: var(--ink);
+  pointer-events: none;
   font-size: 10.5px;
   text-align: center;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
