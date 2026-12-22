@@ -185,7 +185,7 @@ export class Scene {
     const distance = ambientMode ? this.ambient.distance : run.distance;
     this.curvePhase = distance * 0.0032 + 0.7;
     const speed = ambientMode ? 5.2 : run.speed;
-    const palette = skinById(options.skinId || (source ? source.skinId : 'courier'));
+    const palette = skinById(options.skinId || (source ? source.skinId : 'courier')).palette;
     const shake = source ? source.shake : 0;
     const flash = source ? source.flash : 0;
 
@@ -1179,4 +1179,3 @@ export class Scene {
     ctx.fillRect(0, this.h - 150, this.w, 150);
   }
 }
-
