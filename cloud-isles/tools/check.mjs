@@ -113,6 +113,12 @@ for (const match of html.matchAll(/<button[^>]*>/g)) {
   assert(!/data-elya-host-gestures/.test(match[0]), 'business button must not declare host gestures');
 }
 assert(/<canvas[^>]*data-elya-hit="interactive"/.test(html), 'game canvas must be interactive');
+for (const match of html.matchAll(/<[^>]*data-elya-hit="[^"]+"[^>]*>/g)) {
+  assert(!/aria-hidden="true"/.test(match[0]), 'hit region must not be aria-hidden');
+}
+// 宿主会沿祖先链检查 pointer-events；不要再把弹层包进 pointer-events:none 的容器。
+assert(!/class="screens"/.test(html), 'screens must not be nested in a pointer-events:none wrapper');
+assert(!/\.screens\b[^}]*pointer-events:\s*none/s.test(await readFile(new URL('styles.css', root), 'utf8')), 'screens wrapper must not disable pointer events');
 for (const match of html.matchAll(/<div[^>]*data-elya-hit="drag"[^>]*>([\s\S]*?)<\/div>/g)) {
   assert(!/<button/.test(match[1]), 'drag region must not contain business buttons');
 }
