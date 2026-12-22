@@ -1,0 +1,94 @@
+{
+  "type": "web-pet",
+  "title": "脉冲星谱 · Pulse Score",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "width": 560,
+  "height": 800,
+  "preview": "preview.png",
+  "storageScope": "resource",
+  "permissions": [],
+  "presentation": {
+    "viewport": {
+      "preferredWidth": 560,
+      "preferredHeight": 800,
+      "minWidth": 480,
+      "minHeight": 680,
+      "maxWidth": 720,
+      "maxHeight": 960,
+      "resize": "both",
+      "aspectRatio": "free"
+    },
+    "visualScale": {
+      "owner": "host",
+      "default": 1,
+      "min": 0.7,
+      "max": 1.5,
+      "gestures": ["scale-wheel"]
+    }
+  },
+  "settings": [
+    {
+      "key": "countdown",
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "zh-CN": "开始前 3 秒倒计时",
+        "zh-TW": "開始前 3 秒倒數",
+        "en": "3-second countdown before play"
+      }
+    },
+    {
+      "key": "reduceMotion",
+      "type": "boolean",
+      "default": false,
+      "label": {
+        "zh-CN": "减少动效",
+        "zh-TW": "減少動效",
+        "en": "Reduce motion"
+      }
+    }
+  ],
+  "operationGuide": [
+    {
+      "zh-CN": "先选曲目，再选标准或专家难度开始。三首曲子的音乐都在本地合成，谱面与音轨来自同一份数据。",
+      "zh-TW": "先選曲目，再選標準或專家難度開始。三首曲子的音樂都在本機合成，譜面與音軌來自同一份資料。",
+      "en": "Pick a track, then Standard or Expert. All three tracks are synthesized locally and the chart comes from the same data."
+    },
+    {
+      "zh-CN": "四轨下落：键盘 D F J K、方向键或数字 1–4，也可以直接按住触屏轨道。",
+      "zh-TW": "四軌下落：鍵盤 D F J K、方向鍵或數字 1–4，也可以直接按住觸控軌道。",
+      "en": "Four falling lanes: keys D F J K, arrow keys or 1–4, or press the lane with touch."
+    },
+    {
+      "zh-CN": "Perfect ±45 毫秒，Good ±100 毫秒，超出即 Miss；空击不扣分，长按音符要按住到末端。",
+      "zh-TW": "Perfect ±45 毫秒，Good ±100 毫秒，超出即 Miss；空擊不扣分，長按音符要按住到末端。",
+      "en": "Perfect ±45 ms, Good ±100 ms, otherwise Miss. Empty presses cost nothing; hold notes to their end."
+    },
+    {
+      "zh-CN": "提前松开长按会判 Miss；按住到期会自动以 Perfect 收尾。同一个按键按住不放不会重复计分。",
+      "zh-TW": "提前鬆開長按會判 Miss；按住到期會自動以 Perfect 收尾。同一個按鍵按住不放不會重複計分。",
+      "en": "Releasing a hold early is a Miss; holding to the end scores Perfect. Holding a key does not farm extra score."
+    },
+    {
+      "zh-CN": "空格或右上角暂停键随时暂停；切到后台会自动暂停，继续时重新倒数 3 秒再接着播放。",
+      "zh-TW": "空白鍵或右上角暫停鍵隨時暫停；切到背景會自動暫停，繼續時重新倒數 3 秒再接著播放。",
+      "en": "Space or the pause button pauses any time. Leaving the foreground pauses too; resuming restarts a 3-second countdown."
+    },
+    {
+      "zh-CN": "设置里可以调整音量、判定偏移和下落速度；开始倒计时与减少动效在 Elya 的资源设置中。",
+      "zh-TW": "設定裡可以調整音量、判定偏移和下落速度；開始倒數與減少動效在 Elya 的資源設定中。",
+      "en": "Settings adjust volume, timing offset and note speed. The countdown and reduce-motion options live in Elya's resource settings."
+    },
+    {
+      "zh-CN": "成绩与设置保存在 Elya 的存储中；读取或保存失败时会在界面明确提示，不会假装成功。",
+      "zh-TW": "成績與設定儲存在 Elya 的儲存中；讀取或儲存失敗時會在介面明確提示，不會假裝成功。",
+      "en": "Records and settings are stored through Elya. Read or write failures are reported in the interface instead of pretending success."
+    },
+    {
+      "zh-CN": "拖动顶部标题可以移动窗口；游戏轨道只接收击打，不会触发窗口拖动。",
+      "zh-TW": "拖動頂部標題可以移動視窗；遊戲軌道只接收擊打，不會觸發視窗拖動。",
+      "en": "Drag the header to move the window. The lanes only receive hits and never start a window drag."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "elya-pulse-score",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check src/main.mjs && node --check src/i18n.mjs && node --check src/storage.mjs && node --check src/music/songs.mjs && node --check src/music/synth.mjs && node --check src/music/player.mjs && node --check src/game/chart.mjs && node --check src/game/engine.mjs && node --check src/game/renderer.mjs && node tools/check.mjs"
+  }
+}
