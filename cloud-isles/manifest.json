@@ -1,0 +1,82 @@
+{
+  "type": "web-pet",
+  "title": "云岛跃迁 · Cloud Isles Leap",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "width": 600,
+  "height": 720,
+  "preview": "preview.png",
+  "storageScope": "instance",
+  "permissions": [],
+  "presentation": {
+    "viewport": {
+      "preferredWidth": 600,
+      "preferredHeight": 720,
+      "minWidth": 600,
+      "minHeight": 720,
+      "maxWidth": 600,
+      "maxHeight": 720,
+      "resize": "none",
+      "aspectRatio": "preserve"
+    },
+    "visualScale": {
+      "owner": "host",
+      "default": 1,
+      "min": 0.7,
+      "max": 1.5,
+      "gestures": ["scale-wheel"]
+    }
+  },
+  "settings": [
+    {
+      "key": "sound",
+      "type": "boolean",
+      "default": true,
+      "label": { "zh-CN": "轻柔音效", "zh-TW": "輕柔音效", "en": "Soft sound" }
+    },
+    {
+      "key": "reducedMotion",
+      "type": "boolean",
+      "default": false,
+      "label": { "zh-CN": "减少动效", "zh-TW": "減少動效", "en": "Reduce motion" }
+    },
+    {
+      "key": "screenButtons",
+      "type": "boolean",
+      "default": true,
+      "label": { "zh-CN": "显示屏幕按钮", "zh-TW": "顯示螢幕按鈕", "en": "On-screen buttons" }
+    }
+  ],
+  "operationGuide": [
+    {
+      "zh-CN": "← → 或 A D 奔跑，空格 / ↑ / W 跳跃；按住跳跃键可以跳得更高更远。",
+      "zh-TW": "← → 或 A D 奔跑，空白鍵 / ↑ / W 跳躍；按住跳躍鍵可以跳得更高更遠。",
+      "en": "← → or A D to run, Space / ↑ / W to jump. Hold jump for a higher, longer leap."
+    },
+    {
+      "zh-CN": "屏幕左下方向键与右下跳跃键支持同时按住，适合触控或鼠标操作。",
+      "zh-TW": "螢幕左下方向鍵與右下跳躍鍵支援同時按住，適合觸控或滑鼠操作。",
+      "en": "The on-screen arrows and jump button can be held together for touch or mouse play."
+    },
+    {
+      "zh-CN": "Esc 或 P 暂停；失去焦点、隐藏窗口或系统休眠时游戏会自动暂停。",
+      "zh-TW": "Esc 或 P 暫停；失去焦點、隱藏視窗或系統休眠時遊戲會自動暫停。",
+      "en": "Esc or P pauses. Losing focus, hiding the window or sleeping pauses the game too."
+    },
+    {
+      "zh-CN": "触碰灯柱点亮检查点，R 立即回到最近的检查点；失足也会从灯柱继续。",
+      "zh-TW": "觸碰燈柱點亮檢查點，R 立即回到最近的檢查點；失足也會從燈柱繼續。",
+      "en": "Touch a lamp to light a checkpoint. R returns to it at once; falls resume there too."
+    },
+    {
+      "zh-CN": "抵达终点得 1 星，集齐三枚微光再得 1 星，在标准时间内抵达得第 3 星。",
+      "zh-TW": "抵達終點得 1 星，集齊三枚微光再得 1 星，在標準時間內抵達得第 3 星。",
+      "en": "One star for the goal, one for all three glimmers, one for arriving within par time."
+    },
+    {
+      "zh-CN": "拖动上方标题移动窗口；音效、动效和屏幕按钮在 Elya 的资源设置中调整。",
+      "zh-TW": "拖動上方標題移動視窗；音效、動效和螢幕按鈕在 Elya 的資源設定中調整。",
+      "en": "Drag the title bar to move the window. Sound, motion and buttons live in Elya’s settings."
+    }
+  ]
+}

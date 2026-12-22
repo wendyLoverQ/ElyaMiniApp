@@ -1,0 +1,11 @@
+{
+  "name": "elya-cloud-isles",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check app.mjs && node --check engine.mjs && node --check levels.mjs && node --check render.mjs && node --check state.mjs && node --check storage.mjs && node --check i18n.mjs && node tools/check.mjs",
+    "audit:levels": "node tools/audit-levels.mjs",
+    "preview": "node tools/make-preview.mjs"
+  }
+}

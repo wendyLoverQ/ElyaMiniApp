@@ -1,0 +1,247 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200">
+  <defs>
+    <linearGradient id="poster" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe9da"/>
+      <stop offset="0.52" stop-color="#f3dfe7"/>
+      <stop offset="1" stop-color="#b9dfe9"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe8d9"/>
+      <stop offset="0.55" stop-color="#f6dde4"/>
+      <stop offset="1" stop-color="#b9dfe9"/>
+    </linearGradient>
+    <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8f1e6"/>
+      <stop offset="0.5" stop-color="#ddcbb8"/>
+      <stop offset="1" stop-color="#b39a83"/>
+    </linearGradient>
+    <linearGradient id="raft" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbf4e9"/>
+      <stop offset="1" stop-color="#c9b7a3"/>
+    </linearGradient>
+    <linearGradient id="cloak" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5b6f98"/>
+      <stop offset="0.6" stop-color="#3b4a6b"/>
+      <stop offset="1" stop-color="#2b3552"/>
+    </linearGradient>
+    <linearGradient id="spike" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fdf7f4"/>
+      <stop offset="0.55" stop-color="#d95f52"/>
+      <stop offset="1" stop-color="#8f4a48"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff8dc" stop-opacity="0.95"/>
+      <stop offset="0.55" stop-color="#fff3cc" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#fff3cc" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="wispGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff6c8" stop-opacity="0.95"/>
+      <stop offset="0.5" stop-color="#ffe6a3" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#ffe6a3" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx="0.5" cy="0.45" r="0.72">
+      <stop offset="0.55" stop-color="#26324a" stop-opacity="0"/>
+      <stop offset="1" stop-color="#26324a" stop-opacity="0.2"/>
+    </radialGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <filter id="cardShadow" x="-25%" y="-20%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="26" stdDeviation="30" flood-color="#26324a" flood-opacity="0.22"/>
+    </filter>
+    <clipPath id="windowClip">
+      <rect x="210" y="232" width="780" height="936" rx="40"/>
+    </clipPath>
+    <clipPath id="gameClip">
+      <rect x="210" y="300" width="780" height="658"/>
+    </clipPath>
+  </defs>
+
+  <rect width="1200" height="1200" fill="url(#poster)"/>
+  <circle cx="1010" cy="150" r="240" fill="url(#sunGlow)"/>
+  <g filter="url(#soft)" opacity="0.75">
+    <ellipse cx="120" cy="236" rx="190" ry="52" fill="#ffffff"/>
+    <ellipse cx="1090" cy="330" rx="160" ry="44" fill="#ffffff" opacity="0.8"/>
+    <ellipse cx="180" cy="1050" rx="220" ry="58" fill="#ffffff" opacity="0.7"/>
+    <ellipse cx="1010" cy="1030" rx="170" ry="46" fill="#ffffff" opacity="0.6"/>
+  </g>
+
+  <text x="600" y="72" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="13" letter-spacing="6" fill="#6b7790">ELYA · 云海纪行</text>
+  <text x="600" y="140" text-anchor="middle" font-family="Songti SC, Noto Serif SC, Georgia, serif" font-size="64" font-weight="600" letter-spacing="10" fill="#253350">云岛跃迁</text>
+  <text x="600" y="180" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="19" letter-spacing="3" fill="#55617a">八座云岛 · 一场轻盈的跳跃旅程</text>
+  <text x="600" y="207" text-anchor="middle" font-family="Georgia, serif" font-size="12" letter-spacing="7" fill="#8a93a8">CLOUD ISLES LEAP</text>
+
+  <g filter="url(#cardShadow)">
+    <rect x="210" y="232" width="780" height="936" rx="40" fill="#fffaf2"/>
+  </g>
+
+  <g clip-path="url(#windowClip)">
+    <rect x="210" y="232" width="780" height="68" fill="#fffdf8"/>
+    <line x1="210" y1="300" x2="990" y2="300" stroke="#26324a" stroke-opacity="0.08"/>
+
+    <g>
+      <circle cx="256" cy="266" r="15" fill="#f3d5b8"/>
+      <circle cx="242" cy="274" r="9" fill="#e9c3a4" opacity="0.8"/>
+      <circle cx="270" cy="276" r="7" fill="#e2a77f" opacity="0.7"/>
+      <text x="286" y="272" font-family="Songti SC, Georgia, serif" font-size="23" font-weight="600" letter-spacing="3" fill="#26324a">云岛跃迁</text>
+      <text x="287" y="289" font-family="PingFang SC, sans-serif" font-size="8.5" letter-spacing="3.4" fill="#8a93a8">CLOUD ISLES · 06</text>
+    </g>
+    <g>
+      <rect x="886" y="248" width="36" height="36" rx="12" fill="#ffffff" stroke="#26324a" stroke-opacity="0.12"/>
+      <path d="M905 258a9 9 0 1 1-3 6.6" fill="none" stroke="#55617a" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M905 255v5h-5" fill="none" stroke="#55617a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="934" y="248" width="36" height="36" rx="12" fill="#ffffff" stroke="#26324a" stroke-opacity="0.12"/>
+      <path d="M949 258v16M958 258v16" stroke="#55617a" stroke-width="1.9" stroke-linecap="round"/>
+    </g>
+
+    <rect x="210" y="300" width="780" height="658" fill="url(#sky)"/>
+    <circle cx="862" cy="392" r="150" fill="url(#sunGlow)"/>
+    <circle cx="862" cy="392" r="46" fill="#fff9e6" opacity="0.95"/>
+
+    <g fill="#ffffff" opacity="0.72">
+      <ellipse cx="330" cy="404" rx="150" ry="34"/>
+      <ellipse cx="402" cy="420" rx="86" ry="26"/>
+      <ellipse cx="640" cy="360" rx="120" ry="28" opacity="0.75"/>
+      <ellipse cx="760" cy="442" rx="150" ry="30" opacity="0.55"/>
+      <ellipse cx="318" cy="520" rx="120" ry="26" opacity="0.45"/>
+    </g>
+
+    <g opacity="0.5" fill="#cbdcE9">
+      <path d="M268 596c12-16 38-22 64-16 8-14 34-16 48-4 20-4 34 6 34 20z"/>
+      <path d="M760 648c16-18 44-22 70-14 10-12 36-12 46 2 20-2 30 8 30 20z" opacity="0.8"/>
+    </g>
+
+    <path d="M210 880c60-26 128-26 190 0 74-30 150-24 218 8 68-28 148-30 202-2 60-22 116-20 170 8v64H210z" fill="#ffffff" opacity="0.5"/>
+    <path d="M210 906c70-22 134-20 196 4 66-24 142-18 208 10 62-22 138-24 196-2 62-18 118-14 180 10v30H210z" fill="#ffffff" opacity="0.4"/>
+
+    <g>
+      <path d="M210 800h330v158H210z" fill="url(#stone)"/>
+      <path d="M210 800c0 0 42-10 82-10 44 0 66 10 110 10 42 0 70-12 104-10 22 2 34 10 34 10v14H210z" fill="#fdf7ee" opacity="0.7"/>
+      <rect x="210" y="786" width="330" height="16" rx="8" fill="#fbf3e6"/>
+      <g fill="#26324a" opacity="0.1">
+        <circle cx="268" cy="852" r="2.4"/>
+        <circle cx="330" cy="884" r="2"/>
+        <circle cx="412" cy="838" r="2.2"/>
+        <circle cx="474" cy="906" r="2.6"/>
+        <circle cx="386" cy="930" r="1.8"/>
+      </g>
+    </g>
+
+    <g>
+      <path d="M690 830h300v128H690z" fill="url(#stone)"/>
+      <rect x="690" y="816" width="300" height="16" rx="8" fill="#fbf3e6"/>
+    </g>
+
+    <g>
+      <rect x="556" y="724" width="128" height="26" rx="13" fill="url(#raft)"/>
+      <rect x="562" y="727" width="116" height="8" rx="4" fill="#ffffff" opacity="0.5"/>
+      <circle cx="590" cy="754" r="8" fill="#ffffff" opacity="0.4"/>
+      <circle cx="626" cy="757" r="6" fill="#ffffff" opacity="0.35"/>
+    </g>
+
+    <g>
+      <rect x="746" y="640" width="168" height="20" rx="10" fill="url(#raft)"/>
+      <rect x="752" y="642" width="156" height="6" rx="3" fill="#ffffff" opacity="0.55"/>
+      <circle cx="776" cy="668" r="7" fill="#ffffff" opacity="0.4"/>
+      <circle cx="826" cy="672" r="5" fill="#ffffff" opacity="0.35"/>
+    </g>
+
+    <g>
+      <rect x="592" y="588" width="150" height="24" rx="10" fill="url(#raft)"/>
+      <rect x="596" y="590" width="142" height="7" rx="3.5" fill="#ffffff" opacity="0.55"/>
+      <circle cx="618" cy="620" r="8" fill="#ffffff" opacity="0.4"/>
+      <circle cx="664" cy="624" r="6" fill="#ffffff" opacity="0.35"/>
+      <circle cx="700" cy="620" r="7" fill="#ffffff" opacity="0.3"/>
+      <path d="M667 596l6 9-6 9-6-9z" fill="#47b7a5" opacity="0.8"/>
+    </g>
+
+    <g>
+      <path d="M430 800l11-32 11 32z" fill="url(#spike)"/>
+      <path d="M458 800l11-32 11 32z" fill="url(#spike)"/>
+      <path d="M486 800l10-28 10 28z" fill="url(#spike)"/>
+      <path d="M433 796l4-12" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.6"/>
+      <path d="M461 796l4-12" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.6"/>
+    </g>
+
+    <g>
+      <circle cx="704" cy="508" r="66" fill="url(#wispGlow)"/>
+      <circle cx="704" cy="508" r="30" fill="none" stroke="#ffe6a3" stroke-opacity="0.45" stroke-width="1.4"/>
+      <g transform="translate(704 508) rotate(12)">
+        <path d="M0-24l7 15.4L24 0 7 8.6 0 24-7 8.6-24 0-7-15.4z" fill="#fff4c2"/>
+        <path d="M0-13l3.8 8.4L13 0 3.8 4.6 0 13-3.8 4.6-13 0-3.8-8.4z" fill="#ffffff"/>
+      </g>
+      <circle cx="734" cy="490" r="3" fill="#fff6cc" opacity="0.9"/>
+      <circle cx="680" cy="528" r="2.2" fill="#fff6cc" opacity="0.75"/>
+      <circle cx="722" cy="536" r="1.8" fill="#fff6cc" opacity="0.6"/>
+    </g>
+
+    <g fill="#ffffff" opacity="0.75">
+      <circle cx="474" cy="366" r="1.8"/>
+      <circle cx="956" cy="470" r="2"/>
+      <circle cx="760" cy="336" r="1.5"/>
+      <circle cx="240" cy="470" r="1.6"/>
+      <circle cx="600" cy="430" r="1.4"/>
+    </g>
+
+    <g>
+      <ellipse cx="268" cy="800" rx="18" ry="5" fill="#26324a" opacity="0.16"/>
+      <path d="M268 798V748" stroke="#606872" stroke-width="5" stroke-linecap="round"/>
+      <path d="M269 748c12 3 20 8 24 14-10 4-18 4-24 1z" fill="#e4b45f"/>
+      <circle cx="268" cy="748" r="20" fill="url(#wispGlow)" opacity="0.8"/>
+      <circle cx="268" cy="748" r="8" fill="#fff4ce"/>
+      <circle cx="268" cy="748" r="12" fill="none" stroke="#8a7c6c" stroke-opacity="0.5" stroke-width="1.6"/>
+    </g>
+
+    <g>
+      <ellipse cx="352" cy="801" rx="24" ry="6" fill="#26324a" opacity="0.18"/>
+      <path d="M344 786l-3 13M360 786l3 13" stroke="#2c3550" stroke-width="7" stroke-linecap="round"/>
+      <ellipse cx="340" cy="799" rx="6" ry="4" fill="#20283d"/>
+      <ellipse cx="364" cy="799" rx="6" ry="4" fill="#20283d"/>
+      <path d="M336 752c-5 12-6 24-4 34 10 5 30 5 40 0 2-10 1-22-4-34-10-5-22-5-32 0z" fill="url(#cloak)"/>
+      <path d="M336 774c10 4 22 4 32 0" stroke="#b4cde0" stroke-opacity="0.35" fill="none" stroke-width="1.6"/>
+      <circle cx="352" cy="776" r="2.4" fill="#e9c88a"/>
+      <circle cx="352" cy="742" r="11.5" fill="#f3e3d4"/>
+      <path d="M340 743c-1-10 5-17 13-16 8 1 12 7 11 15-5-5-15-6-24 1z" fill="#394663"/>
+      <path d="M357 731c7 2 9 8 7 14-2-5-5-9-9-10z" fill="#e7eff8"/>
+      <circle cx="357" cy="743" r="1.9" fill="#2b3552"/>
+      <circle cx="362" cy="743" r="1.7" fill="#2b3552"/>
+      <path d="M339 744c-8 2-15 6-21 12" stroke="#5dc9b8" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <path d="M340 750c-7 1-13 4-18 8" stroke="#82dece" stroke-width="4.4" stroke-linecap="round" fill="none" opacity="0.85"/>
+      <path d="M362 758c4 2 6 6 6 10" stroke="#394663" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <circle cx="368" cy="770" r="3" fill="#f0dccb"/>
+    </g>
+
+    <g>
+      <rect x="222" y="316" width="262" height="32" rx="16" fill="#fffcf6" opacity="0.86"/>
+      <text x="238" y="337" font-family="PingFang SC, sans-serif" font-size="14.5" font-weight="600" letter-spacing="1" fill="#26324a">第 1 岛 · 微光起步</text>
+      <rect x="520" y="316" width="122" height="32" rx="16" fill="#fffcf6" opacity="0.86"/>
+      <path d="M538 325l3.4 7.2 7.6 1-5.6 5.2 1.4 7.4-6.8-4-6.8 4 1.4-7.4-5.6-5.2 7.6-1z" fill="#e2b264"/>
+      <text x="556" y="337" font-family="PingFang SC, sans-serif" font-size="13" fill="#26324a">2/3</text>
+      <rect x="878" y="316" width="94" height="32" rx="16" fill="#fffcf6" opacity="0.86"/>
+      <text x="925" y="337" text-anchor="middle" font-family="Georgia, serif" font-size="13" letter-spacing="1.5" fill="#26324a">00:24</text>
+    </g>
+
+    <rect x="210" y="300" width="780" height="658" fill="url(#vignette)"/>
+  </g>
+
+  <rect x="210" y="232" width="780" height="936" rx="40" fill="none" stroke="#26324a" stroke-opacity="0.08"/>
+  <line x1="210" y1="958" x2="990" y2="958" stroke="#26324a" stroke-opacity="0.08"/>
+  <rect x="210" y="958" width="780" height="210" fill="#fbf5ea"/>
+
+  <g>
+    <line x1="236" y1="976" x2="964" y2="976" stroke="#26324a" stroke-opacity="0.1" stroke-dasharray="6 8"/>
+    <rect x="248" y="1024" width="76" height="76" rx="24" fill="#ffffff" stroke="#26324a" stroke-opacity="0.12"/>
+    <path d="M292 1048l-14 14 14 14" fill="none" stroke="#26324a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="336" y="1024" width="76" height="76" rx="24" fill="#ffffff" stroke="#26324a" stroke-opacity="0.12"/>
+    <path d="M368 1048l14 14-14 14" fill="none" stroke="#26324a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <text x="558" y="1054" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="13" letter-spacing="1.5" fill="#55617a">空格跳跃 · R 回检查点</text>
+    <text x="558" y="1080" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="11" letter-spacing="1" fill="#8a93a8">← → 移动 · 拖动标题移动窗口</text>
+    <text x="558" y="1110" text-anchor="middle" font-family="Georgia, serif" font-size="9.5" letter-spacing="3" fill="#b0a898">EIGHT HANDCRAFTED ISLES</text>
+
+    <circle cx="900" cy="1062" r="58" fill="#3fae9e"/>
+    <circle cx="900" cy="1062" r="58" fill="url(#sunGlow)" opacity="0.25"/>
+    <path d="M900 1038l-13 16h26z" fill="#ffffff"/>
+    <text x="900" y="1084" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="15" font-weight="600" letter-spacing="2" fill="#ffffff">跳</text>
+  </g>
+</svg>

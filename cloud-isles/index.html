@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>云岛跃迁 · Cloud Isles Leap</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="app" id="app">
+    <header class="topbar" id="topbar">
+      <div class="brand" data-elya-hit="drag" data-elya-host-gestures="move scale-wheel">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <div class="brand-text">
+          <strong data-text="appTitle">云岛跃迁</strong>
+          <span class="brand-edition" data-text="edition">CLOUD ISLES · 06</span>
+        </div>
+      </div>
+      <div class="topbar-drag" data-elya-hit="drag" data-elya-host-gestures="move scale-wheel" aria-hidden="true"></div>
+      <div class="top-actions" data-elya-hit="interactive">
+        <button class="icon-button" id="restart-run" data-icon="restart" data-label="restart" type="button"></button>
+        <button class="icon-button" id="pause-run" data-icon="pause" data-label="pause" type="button"></button>
+      </div>
+    </header>
+
+    <section class="stage" id="stage">
+      <canvas id="game" width="600" height="528" data-elya-hit="interactive" data-elya-host-gestures="scale-wheel" aria-label="Cloud isles platform game"></canvas>
+      <div class="hud" id="hud">
+        <span class="hud-chip hud-level" id="hud-level"></span>
+        <span class="hud-chip hud-wisps" id="hud-wisps"><span class="wisp-mark" aria-hidden="true"></span><span id="hud-wisp-count">0/3</span></span>
+        <span class="hud-chip hud-time" id="hud-time">00:00</span>
+      </div>
+      <div class="checkpoint-chip" id="checkpoint-chip" hidden>
+        <span class="lamp-mark" aria-hidden="true"></span><span data-text="checkpointLit">检查点已点亮</span>
+      </div>
+      <div class="banner" id="banner" hidden>
+        <strong id="banner-title"></strong>
+        <span id="banner-text"></span>
+      </div>
+
+      <div class="screens" id="screens">
+        <section class="screen screen-title" id="screen-title" hidden data-elya-hit="interactive">
+          <div class="title-art" aria-hidden="true">
+            <span class="title-sun"></span>
+            <span class="title-cloud c1"></span>
+            <span class="title-cloud c2"></span>
+            <span class="title-cloud c3"></span>
+            <span class="title-isle i1"></span>
+            <span class="title-isle i2"></span>
+          </div>
+          <div class="title-copy">
+            <span class="eyebrow" data-text="eyebrow">ELYA · 云海纪行</span>
+            <h1 data-text="appTitle">云岛跃迁</h1>
+            <p class="title-sub" data-text="appSubtitle">在云海之上，轻轻一跃。</p>
+            <div class="title-stats">
+              <span id="title-stars"></span>
+              <span id="title-cleared"></span>
+            </div>
+          </div>
+          <div class="title-actions">
+            <button class="primary" id="play-button" data-text="start" type="button"></button>
+            <button class="secondary" id="levels-button" data-text="chooseIsland" type="button"></button>
+            <button class="ghost" id="title-help" data-text="help" type="button"></button>
+          </div>
+          <p class="title-hint" data-text="titleHint"></p>
+        </section>
+
+        <section class="screen screen-levels" id="screen-levels" hidden data-elya-hit="interactive">
+          <div class="screen-head">
+            <button class="icon-button" id="levels-back" data-icon="back" data-label="back" type="button"></button>
+            <div>
+              <span class="eyebrow" data-text="levelsTitle">八座云岛</span>
+              <p class="screen-sub" data-text="levelsText"></p>
+            </div>
+          </div>
+          <div class="level-grid" id="level-grid"></div>
+        </section>
+
+        <section class="screen screen-pause" id="screen-pause" hidden data-elya-hit="interactive">
+          <div class="panel">
+            <span class="eyebrow" data-text="pausedTip">按 Esc 或 P 继续</span>
+            <h2 data-text="pausedTitle">稍作停留</h2>
+            <p class="panel-sub" data-text="pausedText">云海会等你回来。</p>
+            <div class="panel-actions">
+              <button class="primary" id="resume-button" data-text="resume" type="button"></button>
+              <button class="secondary" id="pause-restart" data-text="restart" type="button"></button>
+              <button class="secondary" id="pause-levels" data-text="levelSelect" type="button"></button>
+              <button class="ghost" id="pause-help" data-text="help" type="button"></button>
+            </div>
+            <ul class="control-list">
+              <li><span class="keycap">← →</span><span data-text="controlsMove">移动</span></li>
+              <li><span class="keycap">Space</span><span data-text="controlsJump">跳跃</span></li>
+              <li><span class="keycap">R</span><span data-text="retryCheckpoint">回到检查点</span></li>
+              <li><span class="keycap">Esc</span><span data-text="pause">暂停</span></li>
+            </ul>
+            <p class="panel-note" data-text="helpSettings">音效、动效与屏幕按钮在 Elya 的资源设置中调整。</p>
+          </div>
+        </section>
+
+        <section class="screen screen-result" id="screen-result" hidden data-elya-hit="interactive">
+          <div class="panel result-panel">
+            <span class="eyebrow" id="result-kicker"></span>
+            <h2 id="result-title"></h2>
+            <p class="panel-sub" id="result-text"></p>
+            <div class="star-row" id="result-stars" aria-hidden="true"></div>
+            <div class="result-stats">
+              <div><span data-text="timeLabel">用时</span><strong id="result-time">00:00</strong></div>
+              <div><span data-text="bestTimeLabel">最佳</span><strong id="result-best">00:00</strong></div>
+              <div><span data-text="wispsShort">微光</span><strong id="result-wisps">0/3</strong></div>
+              <div><span data-text="deathsLabel">失足</span><strong id="result-deaths">0</strong></div>
+            </div>
+            <p class="result-par" id="result-par"></p>
+            <div class="panel-actions">
+              <button class="primary" id="result-next" data-text="next" type="button"></button>
+              <button class="secondary" id="result-replay" data-text="replay" type="button"></button>
+              <button class="secondary" id="result-levels" data-text="levelSelect" type="button"></button>
+            </div>
+            <button class="save-line" id="result-save" type="button"></button>
+          </div>
+        </section>
+
+        <section class="screen screen-help" id="screen-help" hidden data-elya-hit="interactive">
+          <div class="panel help-panel">
+            <div class="screen-head compact">
+              <button class="icon-button" id="help-close" data-icon="back" data-label="close" type="button"></button>
+              <h2 data-text="helpTitle">玩法与操作</h2>
+            </div>
+            <ul class="help-list">
+              <li data-text="helpMove"></li>
+              <li data-text="helpButtons"></li>
+              <li data-text="helpGrace"></li>
+              <li data-text="helpMovers"></li>
+              <li data-text="helpSpring"></li>
+              <li data-text="helpCheckpoint"></li>
+              <li data-text="helpStars"></li>
+              <li data-text="helpPause"></li>
+              <li data-text="helpRestart"></li>
+              <li data-text="helpDrag"></li>
+              <li data-text="helpSettings"></li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="screen screen-error" id="screen-error" hidden data-elya-hit="interactive">
+          <div class="panel">
+            <span class="eyebrow" data-text="archiveLabel">存档</span>
+            <h2 id="error-title" data-text="readError"></h2>
+            <p class="panel-sub" id="error-text"></p>
+            <div class="panel-actions">
+              <button class="primary" id="error-retry" data-text="retryRead" type="button"></button>
+              <button class="secondary" id="error-reset" data-text="resetSave" type="button"></button>
+            </div>
+            <div class="reset-confirm" id="reset-confirm" hidden>
+              <strong data-text="resetTitle"></strong>
+              <p data-text="resetText"></p>
+              <div class="panel-actions">
+                <button class="danger" id="reset-confirm-button" data-text="resetConfirm" type="button"></button>
+                <button class="ghost" id="reset-cancel" data-text="cancel" type="button"></button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen screen-loading" id="screen-loading" data-elya-hit="interactive">
+          <div class="loading-mark" aria-hidden="true"><i></i><i></i><i></i></div>
+          <p data-text="loading">正在铺开云路…</p>
+        </section>
+      </div>
+
+      <div class="toast" id="toast" role="status" hidden></div>
+    </section>
+
+    <footer class="controls" id="controls" data-elya-hit="interactive">
+      <div class="pad">
+        <button class="pad-button" id="left-button" data-icon="left" data-label="left" type="button"></button>
+        <button class="pad-button" id="right-button" data-icon="right" data-label="right" type="button"></button>
+      </div>
+      <div class="control-note">
+        <span data-text="footerHint">空格跳跃 · R 回检查点</span>
+        <span class="save-state" id="save-state" hidden></span>
+      </div>
+      <button class="jump-button" id="jump-button" type="button"><span class="jump-arrow" aria-hidden="true"></span><span data-text="touchJump">跳</span></button>
+    </footer>
+  </main>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
