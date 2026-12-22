@@ -1,0 +1,12 @@
+{
+  "name": "elya-lumen-path",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "流光谜径 - Elya Mini App light-path rotation puzzle",
+  "scripts": {
+    "build:levels": "node tools/build-levels.mjs",
+    "build:preview": "node tools/build-preview.mjs",
+    "check": "node --check app.mjs && node --check engine.mjs && node --check i18n.mjs && node --check storage.mjs && node --check levels.mjs && node tools/check.mjs"
+  }
+}

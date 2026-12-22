@@ -1,0 +1,102 @@
+{
+  "type": "web-pet",
+  "title": "流光谜径 · Lumen Path",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "width": 480,
+  "height": 780,
+  "preview": "preview.png",
+  "storageScope": "instance",
+  "permissions": [],
+  "presentation": {
+    "viewport": {
+      "preferredWidth": 480,
+      "preferredHeight": 780,
+      "minWidth": 480,
+      "minHeight": 780,
+      "maxWidth": 480,
+      "maxHeight": 780,
+      "resize": "none",
+      "aspectRatio": "preserve"
+    },
+    "visualScale": {
+      "owner": "host",
+      "default": 1,
+      "min": 0.7,
+      "max": 1.6,
+      "gestures": ["scale-wheel"]
+    }
+  },
+  "settings": [
+    {
+      "key": "reduceMotion",
+      "type": "boolean",
+      "default": false,
+      "label": {
+        "zh-CN": "减少动效",
+        "zh-TW": "減少動效",
+        "en": "Reduce motion"
+      }
+    },
+    {
+      "key": "contrast",
+      "type": "select",
+      "default": "standard",
+      "label": {
+        "zh-CN": "对比度",
+        "zh-TW": "對比度",
+        "en": "Contrast"
+      },
+      "options": [
+        {
+          "value": "standard",
+          "label": {
+            "zh-CN": "标准",
+            "zh-TW": "標準",
+            "en": "Standard"
+          }
+        },
+        {
+          "value": "high",
+          "label": {
+            "zh-CN": "高对比",
+            "zh-TW": "高對比",
+            "en": "High contrast"
+          }
+        }
+      ]
+    }
+  ],
+  "operationGuide": [
+    {
+      "zh-CN": "点击可旋转组件顺时针转 90°，右键反向旋转；撤销逐步回退。",
+      "zh-TW": "點擊可旋轉組件順時針轉 90°，右鍵反向旋轉；復原逐步回退。",
+      "en": "Click a rotatable piece to turn it clockwise; right-click turns it back; undo steps back."
+    },
+    {
+      "zh-CN": "所有光庭点亮且没有漏光才算通关，漏光处是珊瑚色虚线。",
+      "zh-TW": "所有光庭點亮且沒有漏光才算通關，漏光處是珊瑚色虛線。",
+      "en": "Light every shrine with no spills to clear a level; spills are coral dashes."
+    },
+    {
+      "zh-CN": "带斜纹的固定件不能旋转，只能绕行。",
+      "zh-TW": "帶斜紋的固定件不能旋轉，只能繞行。",
+      "en": "Hatched pieces are fixed and must be routed around."
+    },
+    {
+      "zh-CN": "提示指向设计路径上最靠近光源的错误组件；使用提示不再计入三星。",
+      "zh-TW": "提示指向設計路徑上最靠近光源的錯誤組件；使用提示不再計入三星。",
+      "en": "Hints point at the nearest wrong piece on the designed route; using one rules out three stars."
+    },
+    {
+      "zh-CN": "拖动顶部标题栏移动窗口，游戏区域只响应点击。",
+      "zh-TW": "拖動頂部標題列移動視窗，遊戲區域只回應點擊。",
+      "en": "Drag the top title bar to move the window; the play area only takes clicks."
+    },
+    {
+      "zh-CN": "棋盘、撤销历史、解锁与成绩保存在 Elya 托管存储中，重新打开会回到上次的棋盘。",
+      "zh-TW": "棋盤、復原歷史、解鎖與成績保存在 Elya 託管儲存中，重新開啟會回到上次的棋盤。",
+      "en": "Board, undo history, unlocks and records live in Elya-managed storage, so reopening resumes the same board."
+    }
+  ]
+}
