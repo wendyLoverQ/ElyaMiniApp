@@ -101,7 +101,6 @@ function chapterNote(chapter) {
 function renderView() {
   if (session.view === 'game' && session.level) renderGame();
   else renderSelect();
-  refreshHitSurface();
 }
 
 function completedCount() {
@@ -638,7 +637,6 @@ function renderResult(stars) {
       </div>
     </div>`;
   settlePointer();
-  refreshHitSurface();
   sheet.querySelector('[data-action="next"], [data-action="replay"]').focus();
 }
 
@@ -654,7 +652,6 @@ function renderHelp() {
         <button class="primary" type="button" data-action="close-sheet">${esc(t('app.close'))}</button>
       </div>
     </div>`;
-  refreshHitSurface();
   sheet.querySelector('[data-action="close-sheet"]').focus();
 }
 
@@ -667,7 +664,6 @@ function renderSheet() {
 function closeSheet() {
   sheet.hidden = true;
   sheet.innerHTML = '';
-  refreshHitSurface();
 }
 
 /* ------------------------------------------------------------------ 存档 */
@@ -775,7 +771,6 @@ function hideVeil() {
   veil.hidden = true;
   veil.innerHTML = '';
   stage.setAttribute('aria-busy', 'false');
-  refreshHitSurface();
 }
 
 /* ------------------------------------------------------------------ 启动 */
@@ -897,11 +892,6 @@ function settlePointer() {
 
 function pointerSuppressed() {
   return pointerState.moved || pointerState.canceled;
-}
-
-// 视图、弹层与缩放的命中区域由宿主按 DOM 重新采集；这里只是显式要求刷新，不自建交互面。
-function refreshHitSurface() {
-  if (host && typeof host.invalidateInteractionSurface === 'function') host.invalidateInteractionSurface();
 }
 
 /* ------------------------------------------------------------------ 事件 */
