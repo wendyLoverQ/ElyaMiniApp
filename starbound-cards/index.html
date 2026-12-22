@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>星旅卡牌 · Starbound Cards</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar" data-elya-hit="drag" data-elya-host-gestures="move,scale-wheel">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <div>
+          <h1>星旅卡牌</h1>
+          <p>STARBOUND CARDS</p>
+        </div>
+      </div>
+      <div class="wallet" id="wallet" aria-label="资源"></div>
+    </header>
+    <div class="save-banner" id="save-banner" data-elya-hit="interactive" hidden></div>
+    <main class="screen" id="screen" data-elya-hit="interactive"></main>
+    <nav class="tabbar" id="tabs" data-elya-hit="interactive" aria-label="主导航"></nav>
+    <div id="overlay"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </div>
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>

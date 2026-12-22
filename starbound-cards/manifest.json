@@ -1,0 +1,85 @@
+{
+  "type": "web-pet",
+  "title": "星旅卡牌",
+  "entry": "index.html",
+  "width": 460,
+  "height": 740,
+  "storageScope": "resource",
+  "permissions": [],
+  "preview": "preview.png",
+  "presentation": {
+    "viewport": {
+      "preferredWidth": 460,
+      "preferredHeight": 740,
+      "minWidth": 380,
+      "minHeight": 620,
+      "maxWidth": 560,
+      "maxHeight": 900,
+      "resize": "both",
+      "aspectRatio": "free"
+    },
+    "visualScale": {
+      "owner": "none",
+      "default": 1,
+      "min": 1,
+      "max": 1,
+      "gestures": []
+    }
+  },
+  "operationGuide": [
+    {
+      "zh-CN": "在星图选择已解锁关卡出击；首次通关与重复挑战都会产出星砂、星辉与星髓。",
+      "en": "Pick an unlocked stage on the star map. First clears and repeat runs both grant sand, luster and essence."
+    },
+    {
+      "zh-CN": "前排受伤更低、更容易被单体攻击选中；后排伤害更高。元素克制为曜→汐→苔→岚→曜。",
+      "en": "Front row takes less damage and is targeted more often; back row deals more damage. Elements cycle Glow > Tide > Verdant > Gale > Glow."
+    },
+    {
+      "zh-CN": "行动条满后角色自动行动；能量达到 100 时可点击底部星辉技手动施放。",
+      "en": "Units act when their gauge fills. At 100 energy, tap the ultimate button at the bottom to cast manually."
+    },
+    {
+      "zh-CN": "在编队中更换成员与前后排；星辉用于升级，达到上限后消耗星辉与星髓突破。",
+      "en": "Change members and rows in Team. Spend luster to level up, then luster and essence to ascend at the cap."
+    },
+    {
+      "zh-CN": "招募只消耗星砂，概率公开，60 抽内必得 SSR；重复角色自动转化为星髓。",
+      "en": "Recruiting costs only sand with public rates and a 60-pull SSR pity; duplicates convert into essence."
+    },
+    {
+      "zh-CN": "进度在编队、养成、招募与战斗结算后自动保存；写入失败会在顶部提示并可重试。",
+      "en": "Progress saves after team changes, growth, recruiting and battle results. Write failures appear at the top with a retry action."
+    }
+  ],
+  "settings": [
+    {
+      "key": "battleSpeed",
+      "label": { "zh-CN": "战斗速度", "en": "Battle speed" },
+      "type": "select",
+      "default": "1",
+      "options": [
+        { "value": "1", "label": { "zh-CN": "1×", "en": "1×" } },
+        { "value": "2", "label": { "zh-CN": "2×", "en": "2×" } }
+      ]
+    },
+    {
+      "key": "autoUltimate",
+      "label": { "zh-CN": "自动施放星辉技", "en": "Auto-cast ultimates" },
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "key": "showDamageNumbers",
+      "label": { "zh-CN": "显示伤害数字", "en": "Show damage numbers" },
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "reduceMotion",
+      "label": { "zh-CN": "减少动效", "en": "Reduce motion" },
+      "type": "boolean",
+      "default": false
+    }
+  ]
+}
