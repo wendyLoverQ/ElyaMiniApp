@@ -168,6 +168,21 @@ for (const key of ['battleSpeed', 'autoUltimate', 'showDamageNumbers', 'reduceMo
 }
 check('界面通过 window.elyaPet.storage 存档', !/storage\s*:\s*\{/.test(appCode) && fs.readFileSync(path.join(root, 'save.mjs'), 'utf8').includes('window.elyaPet?.storage'));
 
+// 8. 点击、拖动与命中区域
+const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
+const gestureMatch = /data-elya-host-gestures="([^"]*)"/.exec(html);
+check('拖动区手势为完整允许列表且保留 move', Boolean(gestureMatch) && gestureMatch[1].split(',').map((item) => item.trim()).includes('move') && !gestureMatch[1].includes('scale-wheel'), gestureMatch?.[1] ?? 'missing');
+check('弹层背景使用独立关闭动作', appCode.includes('data-action="backdrop"') && !/modal-backdrop" data-action="close"/.test(appCode));
+check('全局点击入口唯一', (appCode.match(/addEventListener\('click'/g) ?? []).length === 1);
+check('未自定义指针拖动或私有坐标', !/pointerdown|pointermove|pointerup|pointercancel|lostpointercapture|setPointerCapture|screenX|screenY/.test(appCode));
+check('DOM 模式只失效命中面', appCode.includes('invalidateInteractionSurface') && !appCode.includes('setInteractionSurface'));
+check('视口与滚动变化后重新收集命中面', appCode.includes("addEventListener('resize', scheduleSurface)") && appCode.includes("addEventListener('scroll'") && appCode.includes('function scheduleSurface'));
+check('弹层切换有双击保护', appCode.includes('ui.modalAt') && appCode.includes('ui.screenAt') && appCode.includes('now - ui.modalAt < 350'));
+check('弹层打开时禁用宿主拖动区', appCode.includes("topbar.setAttribute('data-elya-hit'") && appCode.includes("removeAttribute('data-elya-host-gestures')"));
+check('招募与养成有防连点', appCode.includes('ui.recruitAt') && appCode.includes('now - ui.recruitAt < 600') && appCode.includes('ui.growthAt'));
+check('隐藏或失焦暂停战斗', appCode.includes('visibilitychange') && appCode.includes("addEventListener('blur'") && appCode.includes('pauseBattle'));
+check('触控操作无延迟且不外溢滚动', css.includes('touch-action: manipulation') && css.includes('overscroll-behavior: contain'));
+
 // 结果
 const failed = checks.filter((item) => !item.ok);
 for (const item of checks) {

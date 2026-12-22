@@ -36,9 +36,11 @@ html, body {
   -webkit-font-smoothing: antialiased;
   user-select: none;
   overflow: hidden;
+  overscroll-behavior: none;
 }
 
-button { font-family: inherit; color: inherit; }
+button { font-family: inherit; color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+[data-action] { touch-action: manipulation; }
 
 #app {
   position: relative;
@@ -65,6 +67,7 @@ button { font-family: inherit; color: inherit; }
   border-bottom: 1px solid var(--line-soft);
   cursor: grab;
 }
+.topbar.is-locked { cursor: default; }
 
 .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .brand-mark {
@@ -136,6 +139,7 @@ button { font-family: inherit; color: inherit; }
   padding: 12px 14px 18px;
   scrollbar-width: thin;
   scrollbar-color: rgba(244, 197, 106, 0.3) transparent;
+  overscroll-behavior: contain;
 }
 .screen::-webkit-scrollbar { width: 4px; }
 .screen::-webkit-scrollbar-thumb { background: rgba(244, 197, 106, 0.28); border-radius: 4px; }
@@ -514,6 +518,7 @@ h1, h2, h3 { margin: 0; font-weight: 650; }
   width: 100%;
   max-height: 88%;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 16px 16px 18px;
   border-radius: 22px 22px 0 0;
   background: linear-gradient(180deg, #1c1730, #120f22);
@@ -547,6 +552,7 @@ h1, h2, h3 { margin: 0; font-weight: 650; }
   width: 100%;
   max-height: 92%;
   overflow-y: auto;
+  overscroll-behavior: contain;
   border-radius: 22px 22px 0 0;
   background: linear-gradient(180deg, #1b1630, #110e20);
   border: 1px solid var(--line);
@@ -582,7 +588,7 @@ h1, h2, h3 { margin: 0; font-weight: 650; }
 .detail-actions .btn { flex: 1 1 46%; }
 
 /* 选择角色 */
-.picker-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; max-height: 52vh; overflow-y: auto; padding-right: 2px; }
+.picker-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; max-height: 52vh; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
 .picker-card { display: flex; flex-direction: column; gap: 1px; padding: 4px 4px 6px; border-radius: 11px; border: 1px solid var(--line-soft); background: rgba(12, 10, 24, 0.8); cursor: pointer; }
 .picker-card.active { border-color: rgba(244, 197, 106, 0.55); background: rgba(244, 197, 106, 0.08); }
 .picker-art { height: 82px; border-radius: 7px; overflow: hidden; }
@@ -813,6 +819,7 @@ h1, h2, h3 { margin: 0; font-weight: 650; }
 .battle-log {
   height: 58px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 5px 7px;
   border-radius: 9px;
   background: rgba(8, 6, 16, 0.7);

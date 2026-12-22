@@ -44,6 +44,7 @@ let writeChain = Promise.resolve();
 const runtime = { blocked: null, writeError: null, ready: false };
 const ui = {
   tab: 'map', filter: 'all', modal: null, battle: null, result: null, toastTimer: null,
+  modalRef: null, modalAt: 0, screenAt: 0, recruitAt: 0, growthAt: 0, resetting: false,
 };
 
 function esc(text) {
@@ -60,6 +61,15 @@ function surface() {
   } catch (error) {
     console.error('invalidateInteractionSurface 失败', error);
   }
+}
+
+let surfaceFrame = 0;
+function scheduleSurface() {
+  if (surfaceFrame) return;
+  surfaceFrame = requestAnimationFrame(() => {
+    surfaceFrame = 0;
+    surface();
+  });
 }
 
 function toast(text) {
@@ -300,7 +310,7 @@ function stageSheetHtml(index) {
   const rewards = stageRewards(index, firstClear);
   const record = save.stages[index];
   return `<div class="modal-layer" data-elya-hit="interactive">
-    <div class="modal-backdrop" data-action="close"></div>
+    <div class="modal-backdrop" data-action="backdrop"></div>
     <div class="sheet">
       <header class="sheet-head">
         <div>
@@ -433,7 +443,7 @@ function detailHtml(id) {
   const canLevel = owned && level < cap && save.currencies.luster >= levelCost(level);
   const canAscend = owned && nextAsc && level >= cap && save.currencies.luster >= nextAsc.luster && save.currencies.essence >= nextAsc.essence;
   return `<div class="modal-layer" data-elya-hit="interactive">
-    <div class="modal-backdrop" data-action="close"></div>
+    <div class="modal-backdrop" data-action="backdrop"></div>
     <div class="detail-sheet">
       <button class="icon-btn detail-close" data-action="close" aria-label="关闭">✕</button>
       <div class="detail-art ${rarityClass(character.rarity)}">${portraitSvg(character)}</div>
@@ -476,7 +486,7 @@ function pickerHtml(slotIndex) {
   const slot = save.team[slotIndex];
   const list = Object.keys(save.roster).map((id) => CHARACTER_MAP[id]).filter(Boolean);
   return `<div class="modal-layer" data-elya-hit="interactive">
-    <div class="modal-backdrop" data-action="close"></div>
+    <div class="modal-backdrop" data-action="backdrop"></div>
     <div class="sheet picker-sheet">
       <header class="sheet-head">
         <div><p class="eyebrow">替换 ${slotIndex + 1} 号位</p><h2>选择同行者</h2></div>
@@ -565,11 +575,14 @@ function recruitOnce() {
 }
 
 function doRecruit(count) {
+  const now = Date.now();
+  if (now - ui.recruitAt < 600) return;
   const cost = count === 10 ? RECRUIT.costTen : RECRUIT.costSingle;
   if (save.currencies.sand < cost) {
     toast('星砂不足，先去星图收集吧');
     return;
   }
+  ui.recruitAt = now;
   save.currencies.sand -= cost;
   const results = [];
   for (let i = 0; i < count; i += 1) results.push(recruitOnce());
@@ -582,7 +595,7 @@ function doRecruit(count) {
 
 function recruitResultHtml(results) {
   return `<div class="modal-layer" data-elya-hit="interactive">
-    <div class="modal-backdrop" data-action="close"></div>
+    <div class="modal-backdrop" data-action="backdrop"></div>
     <div class="sheet recruit-result-sheet">
       <header class="sheet-head">
         <div><p class="eyebrow">星轨回应</p><h2>${results.some((r) => r.isNew) ? '新的同行者出现了' : '星砂化作了星髓'}</h2></div>
@@ -597,7 +610,7 @@ function recruitResultHtml(results) {
       </div>
       <div class="sheet-actions">
         <button class="btn ghost" data-action="close">收下</button>
-        <button class="btn primary" data-action="recruit10">再来十次 · ${RECRUIT.costTen}</button>
+        <button class="btn primary" data-action="recruit10" ${save.currencies.sand >= RECRUIT.costTen ? '' : 'disabled'}>再来十次 · ${RECRUIT.costTen}</button>
       </div>
     </div>
   </div>`;
@@ -635,7 +648,7 @@ function moreHtml() {
 
 function guideHtml() {
   return `<div class="modal-layer" data-elya-hit="interactive">
-    <div class="modal-backdrop" data-action="close"></div>
+    <div class="modal-backdrop" data-action="backdrop"></div>
     <div class="sheet guide-sheet">
       <header class="sheet-head"><div><p class="eyebrow">星旅手册</p><h2>操作与规则</h2></div><button class="icon-btn" data-action="close" aria-label="关闭">✕</button></header>
       <div class="guide-body">
@@ -652,7 +665,7 @@ function guideHtml() {
 
 function confirmResetHtml() {
   return `<div class="modal-layer" data-elya-hit="interactive">
-    <div class="modal-backdrop" data-action="close"></div>
+    <div class="modal-backdrop" data-action="backdrop"></div>
     <div class="sheet confirm-sheet">
       <p class="eyebrow">不可撤销</p>
       <h2>重置星旅存档？</h2>
@@ -852,6 +865,8 @@ function paintBattle() {
     if (statusRow && statusRow.dataset.sig !== statusText) {
       statusRow.dataset.sig = statusText;
       statusRow.innerHTML = statusText;
+      // 状态标签会改变战斗卡片高度，命中区域需要跟随新布局。
+      scheduleSurface();
     }
     card.classList.toggle('dead', !unit.alive);
   }
@@ -980,6 +995,7 @@ function finishBattle() {
   if (!b) return;
   const state = b.state;
   if (b.raf) cancelAnimationFrame(b.raf);
+  if (b.calloutTimer) clearTimeout(b.calloutTimer);
   const win = Boolean(state.result?.win);
   const index = state.stageIndex;
   const alive = state.allies.filter((unit) => unit.alive).length;
@@ -1064,8 +1080,23 @@ function resultHtml() {
 function renderOverlay() {
   if (!overlayEl) return;
   const modal = ui.modal;
+  // 记录弹层切换时间，用于拦截双击穿透到新弹层或新页面的第二次点击。
+  if (modal !== ui.modalRef) {
+    if (!modal && ui.modalRef) ui.screenAt = Date.now();
+    if (modal) ui.modalAt = Date.now();
+    ui.modalRef = modal;
+  }
+  // 弹层覆盖顶部时关闭宿主拖动区，避免窗口拖动与弹层操作互相抢占。
+  const topbar = document.querySelector('.topbar');
+  if (topbar) {
+    topbar.setAttribute('data-elya-hit', modal ? 'interactive' : 'drag');
+    topbar.classList.toggle('is-locked', Boolean(modal));
+    if (modal) topbar.removeAttribute('data-elya-host-gestures');
+    else topbar.setAttribute('data-elya-host-gestures', 'move');
+  }
   if (!modal) {
     overlayEl.innerHTML = '';
+    surface();
     return;
   }
   if (modal.type === 'stage') overlayEl.innerHTML = stageSheetHtml(modal.index);
@@ -1084,13 +1115,23 @@ function renderOverlay() {
 function closeModal() {
   const modal = ui.modal;
   if (!modal) return;
-  if (modal.type === 'battle') {
-    if (ui.battle?.raf) cancelAnimationFrame(ui.battle.raf);
+  if (modal.type === 'battle' && ui.battle) {
+    clearTimeout(ui.battle.calloutTimer);
+    if (ui.battle.raf) cancelAnimationFrame(ui.battle.raf);
     ui.battle = null;
   }
   ui.modal = null;
   renderOverlay();
   renderScreen();
+}
+
+function pauseBattle() {
+  if (!ui.battle || ui.battle.paused || ui.battle.state.result) return;
+  ui.battle.paused = true;
+  ui.battle.last = 0;
+  const panel = document.getElementById('battle-pause');
+  if (panel) panel.hidden = false;
+  scheduleSurface();
 }
 
 // ---------------------------------------------------------------------------
@@ -1167,8 +1208,11 @@ function toggleRow(slotIndex) {
 }
 
 function levelUp(id, times) {
+  const now = Date.now();
+  if (now - ui.growthAt < 250) return;
   const entry = save.roster[id];
   if (!entry) return;
+  ui.growthAt = now;
   const cap = ASCENSIONS[entry.ascension].levelCap;
   let gained = 0;
   for (let i = 0; i < times; i += 1) {
@@ -1190,8 +1234,11 @@ function levelUp(id, times) {
 }
 
 function ascend(id) {
+  const now = Date.now();
+  if (now - ui.growthAt < 250) return;
   const entry = save.roster[id];
   if (!entry) return;
+  ui.growthAt = now;
   const current = ASCENSIONS[entry.ascension];
   const next = ASCENSIONS[entry.ascension + 1];
   if (!next) {
@@ -1221,10 +1268,13 @@ function resetSave() {
 }
 
 async function confirmReset() {
+  if (ui.resetting) return;
+  ui.resetting = true;
   try {
     await clearSave();
   } catch (error) {
     toast(`清除存档失败：${error?.message ?? error}`);
+    ui.resetting = false;
     return;
   }
   save = createDefaultSave();
@@ -1233,6 +1283,7 @@ async function confirmReset() {
   await persist();
   ui.modal = null;
   ui.result = null;
+  ui.resetting = false;
   renderAll();
   toast('已重置为初始存档');
 }
@@ -1241,6 +1292,13 @@ app.addEventListener('click', (event) => {
   const target = event.target.closest('[data-action]');
   if (!target) return;
   const action = target.dataset.action;
+  const now = Date.now();
+  if (['stage', 'detail', 'slot-pick', 'row-toggle', 'tab'].includes(action) && now - ui.screenAt < 300) return;
+  if (action === 'backdrop') {
+    if (now - ui.modalAt < 350) return;
+    closeModal();
+    return;
+  }
   if (action === 'close') {
     closeModal();
     return;
@@ -1300,18 +1358,18 @@ app.addEventListener('click', (event) => {
     return;
   }
   if (action === 'story-next') {
+    if (Date.now() - ui.modalAt < 300) return;
     advanceStory();
     return;
   }
   if (action === 'story-skip') {
+    if (Date.now() - ui.modalAt < 300) return;
     finishStory();
     return;
   }
   if (action === 'battle-pause') {
-    if (!ui.battle) return;
-    ui.battle.paused = true;
-    const panel = document.getElementById('battle-pause');
-    if (panel) panel.hidden = false;
+    if (!ui.battle || Date.now() - ui.modalAt < 350) return;
+    pauseBattle();
     return;
   }
   if (action === 'battle-resume') {
@@ -1320,6 +1378,7 @@ app.addEventListener('click', (event) => {
     ui.battle.last = 0;
     const panel = document.getElementById('battle-pause');
     if (panel) panel.hidden = true;
+    scheduleSurface();
     return;
   }
   if (action === 'battle-retreat') {
@@ -1327,18 +1386,18 @@ app.addEventListener('click', (event) => {
     return;
   }
   if (action === 'battle-speed') {
-    if (!ui.battle) return;
+    if (!ui.battle || Date.now() - ui.modalAt < 350) return;
     ui.battle.speed = ui.battle.speed === 1 ? 2 : 1;
     return;
   }
   if (action === 'battle-auto') {
-    if (!ui.battle) return;
+    if (!ui.battle || Date.now() - ui.modalAt < 350) return;
     ui.battle.auto = !ui.battle.auto;
     toast(ui.battle.auto ? '已开启自动星辉' : '已关闭自动星辉');
     return;
   }
   if (action === 'battle-ult') {
-    if (!ui.battle) return;
+    if (!ui.battle || Date.now() - ui.modalAt < 350) return;
     if (ui.battle.paused) {
       toast('战斗已暂停');
       return;
@@ -1403,6 +1462,26 @@ app.addEventListener('click', (event) => {
 // ---------------------------------------------------------------------------
 // 启动
 // ---------------------------------------------------------------------------
+
+// 失焦或页面隐藏时暂停战斗，避免不可见期间继续结算；rAF 在恢复可见后继续。
+// 编写：TRAE / DeepSeek / DeepSeek-V4.1-Flash。
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pauseBattle();
+});
+window.addEventListener('blur', () => pauseBattle());
+window.addEventListener('pagehide', () => {
+  if (ui.battle?.raf) cancelAnimationFrame(ui.battle.raf);
+  if (ui.battle) clearTimeout(ui.battle.calloutTimer);
+});
+
+// 视口尺寸或滚动位置变化后重新收集 DOM 命中区域，保证按钮位置与真实布局一致。
+window.addEventListener('resize', scheduleSurface);
+app.addEventListener('scroll', (event) => {
+  const target = event.target;
+  if (target instanceof Element && target.matches('.screen, .sheet, .detail-sheet, .picker-grid')) {
+    scheduleSurface();
+  }
+}, true);
 
 boot().catch((error) => {
   blockScreen('启动失败', `错误：${error?.message ?? error}`, true);
