@@ -299,8 +299,10 @@ export class Ui {
   // 弹层接管输入与焦点；底层控件和标题栏同步退出交互区域。
   // 编写：TRAE / GPT-6 / 模型 ID 无法确认
   syncModalState() {
+    // 拖动条已移出 pointer-events:none 叠层，弹层打开时单独置为 inert，避免宿主继续拖窗。
+    // 编写：TRAE / DeepSeek / DeepSeek-V4.1-Flash
     for (const node of [
-      document.getElementById('stage'), document.getElementById('hud'), this.controls,
+      document.getElementById('stage'), document.getElementById('hud'), document.getElementById('hudBar'), this.controls,
       this.bootScreen, this.menuScreen, this.pauseScreen, this.resultsScreen,
     ]) {
       node.inert = Boolean(this.sheetKind) || node.hidden;

@@ -11,17 +11,20 @@
 <main id="app" data-mode="boot" data-motion="full">
   <canvas id="stage" data-elya-hit="interactive" data-elya-host-gestures="" aria-label="月夜轨道场景"></canvas>
 
+  <!-- 拖动条必须位于 pointer-events:none 叠层之外，否则旧版宿主采集命中面时会连同拖动区一起丢弃。
+       编写：TRAE / DeepSeek / DeepSeek-V4.1-Flash -->
+  <header class="hud-bar" id="hudBar">
+    <div class="dragbar" id="dragbar" data-elya-hit="drag" data-elya-host-gestures="move scale-wheel" title="拖动移动窗口">
+      <span class="grip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="hud-brand">月轨跑酷</span>
+      <span class="hud-latin">MOONRAIL RUNNER</span>
+    </div>
+    <button class="icon-btn" id="pauseBtn" data-elya-hit="interactive" data-elya-host-gestures="" type="button" aria-label="暂停" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1.4"></rect><rect x="13.4" y="5" width="3.6" height="14" rx="1.4"></rect></svg>
+    </button>
+  </header>
+
   <div id="hud" class="hud" aria-live="off">
-    <header class="hud-bar">
-      <div class="dragbar" id="dragbar" data-elya-hit="drag" data-elya-host-gestures="move scale-wheel" title="拖动移动窗口">
-        <span class="grip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
-        <span class="hud-brand">月轨跑酷</span>
-        <span class="hud-latin">MOONRAIL RUNNER</span>
-      </div>
-      <button class="icon-btn" id="pauseBtn" data-elya-hit="interactive" data-elya-host-gestures="" type="button" aria-label="暂停" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1.4"></rect><rect x="13.4" y="5" width="3.6" height="14" rx="1.4"></rect></svg>
-      </button>
-    </header>
 
     <div class="hud-meters" id="hudMeters" hidden>
       <div class="meter-distance">

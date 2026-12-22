@@ -53,41 +53,33 @@ const input = new Input(stage, {
   unlock: () => sfx.unlock(),
 });
 
-// 画布完全不透明；从实际画布矩形中扣除标题拖动区，避免 interactive 覆盖 move。
-// 编写：TRAE / GPT-6 / 模型 ID 无法确认
+// 命中面以真实视口为基准，并从中扣除标题拖动区，避免 interactive 覆盖 move。
+// 宿主只要拿到非空面，指针就能落到 iframe；空面会让整窗点击穿透。
+// 编写：TRAE / DeepSeek / DeepSeek-V4.1-Flash
 function syncSurface() {
-  if (!host || disposed) return;
-  const width = window.innerWidth;
-  const height = window.innerHeight;
-  if (width <= 0 || height <= 0) return;
-  const rect = stage.getBoundingClientRect();
-  const left = Math.max(0, rect.left);
-  const top = Math.max(0, rect.top);
-  const right = Math.min(width, rect.right);
-  const bottom = Math.min(height, rect.bottom);
+  if (!host || disposed || typeof host.setInteractionSurface !== 'function') return;
+  const width = Math.round(window.innerWidth);
+  const height = Math.round(window.innerHeight);
+  if (!(width > 0 && height > 0)) return;
   const regions = [];
   const add = (x, y, w, h, action = 'interactive', hostGestures = []) => {
     if (w > 0 && h > 0) regions.push({ shape: 'rect', x, y, width: w, height: h, action, hostGestures });
   };
   const dragbar = document.getElementById('dragbar');
-  if (right > left && bottom > top && !ui.sheetKind && !dragbar.closest('[hidden], [inert]')) {
-    const drag = dragbar.getBoundingClientRect();
-    const x1 = Math.max(left, drag.left);
-    const y1 = Math.max(top, drag.top);
-    const x2 = Math.min(right, drag.right);
-    const y2 = Math.min(bottom, drag.bottom);
-    if (x2 > x1 && y2 > y1) {
-      add(left, top, right - left, y1 - top);
-      add(left, y2, right - left, bottom - y2);
-      add(left, y1, x1 - left, y2 - y1);
-      add(x2, y1, right - x2, y2 - y1);
-      add(x1, y1, x2 - x1, y2 - y1, 'drag', ['move', 'scale-wheel']);
-    } else {
-      add(left, top, right - left, bottom - top);
-    }
-  } else {
-    add(left, top, right - left, bottom - top);
+  const draggable = dragbar !== null && !ui.sheetKind && !dragbar.closest('[hidden], [inert]');
+  const drag = draggable ? dragbar.getBoundingClientRect() : null;
+  const x1 = drag === null ? 0 : Math.max(0, Math.min(width, drag.left));
+  const y1 = drag === null ? 0 : Math.max(0, Math.min(height, drag.top));
+  const x2 = drag === null ? 0 : Math.max(0, Math.min(width, drag.right));
+  const y2 = drag === null ? 0 : Math.max(0, Math.min(height, drag.bottom));
+  if (x2 > x1 && y2 > y1) {
+    add(0, 0, width, y1);
+    add(0, y2, width, height - y2);
+    add(0, y1, x1, y2 - y1);
+    add(x2, y1, width - x2, y2 - y1);
+    add(x1, y1, x2 - x1, y2 - y1, 'drag', ['move', 'scale-wheel']);
   }
+  if (regions.length === 0) add(0, 0, width, height);
   host.setInteractionSurface({ width, height, regions });
 }
 
