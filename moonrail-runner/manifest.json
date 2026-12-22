@@ -1,0 +1,114 @@
+{
+  "type": "web-pet",
+  "title": "月轨跑酷 · Moonrail Runner",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "width": 480,
+  "height": 760,
+  "preview": "preview.png",
+  "storageScope": "resource",
+  "permissions": [],
+  "presentation": {
+    "viewport": {
+      "preferredWidth": 480,
+      "preferredHeight": 760,
+      "minWidth": 480,
+      "minHeight": 760,
+      "maxWidth": 480,
+      "maxHeight": 760,
+      "resize": "none",
+      "aspectRatio": "preserve"
+    },
+    "visualScale": {
+      "owner": "host",
+      "default": 1,
+      "min": 0.75,
+      "max": 1.25,
+      "gestures": ["scale-wheel"]
+    }
+  },
+  "settings": [
+    {
+      "key": "sfx",
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "zh-CN": "音效",
+        "zh-TW": "音效",
+        "en": "Sound effects",
+        "ja": "効果音",
+        "ko": "효과음"
+      }
+    },
+    {
+      "key": "difficulty",
+      "type": "select",
+      "default": "standard",
+      "label": {
+        "zh-CN": "轨道难度",
+        "zh-TW": "軌道難度",
+        "en": "Track difficulty",
+        "ja": "コース難易度",
+        "ko": "트랙 난이도"
+      },
+      "options": [
+        {
+          "value": "relaxed",
+          "label": { "zh-CN": "悠游", "zh-TW": "悠遊", "en": "Drift", "ja": "ドリフト", "ko": "드리프트" }
+        },
+        {
+          "value": "standard",
+          "label": { "zh-CN": "标准", "zh-TW": "標準", "en": "Standard", "ja": "スタンダード", "ko": "스탠다드" }
+        },
+        {
+          "value": "swift",
+          "label": { "zh-CN": "疾行", "zh-TW": "疾行", "en": "Swift", "ja": "スウィフト", "ko": "스위프트" }
+        }
+      ]
+    },
+    {
+      "key": "reducedMotion",
+      "type": "boolean",
+      "default": false,
+      "label": {
+        "zh-CN": "减少动效",
+        "zh-TW": "減少動效",
+        "en": "Reduce motion",
+        "ja": "モーションを減らす",
+        "ko": "모션 줄이기"
+      }
+    }
+  ],
+  "operationGuide": [
+    {
+      "zh-CN": "← → 或 A D 切换三条月轨，↑ / W / 空格跳跃，↓ / S 滑行；也可使用屏幕下方的四个按钮或直接在轨道上滑动。",
+      "zh-TW": "← → 或 A D 切換三條月軌，↑ / W / 空格跳躍，↓ / S 滑行；也可使用螢幕下方的四個按鈕或直接在軌道上滑動。",
+      "en": "Use ← → or A D for the three rails, ↑ / W / Space to jump, ↓ / S to slide. The four on-screen pads and swipes on the track work too."
+    },
+    {
+      "zh-CN": "越过低栏要跳跃，钻过悬梁要滑行，货运箱只能换道避开；连续避开障碍会累积连击加成。",
+      "zh-TW": "越過低欄要跳躍，鑽過懸梁要滑行，貨運箱只能換道避開；連續避開障礙會累積連擊加成。",
+      "en": "Jump the low fences, slide under the gantries, and change rails for cargo crates. Clearing obstacles builds a combo multiplier."
+    },
+    {
+      "zh-CN": "拾取月光碎片累积里程奖励；护盾可抵挡一次撞击，磁铁会把附近碎片吸过来。",
+      "zh-TW": "拾取月光碎片累積里程獎勵；護盾可抵擋一次撞擊，磁鐵會把附近碎片吸過來。",
+      "en": "Moon shards add to your reward. A shield absorbs one crash; a magnet pulls nearby shards toward you."
+    },
+    {
+      "zh-CN": "完成任务委托领取碎片与经验，提升轨道等级、解锁装扮，或在成长页强化护盾、磁铁与碎片价值。",
+      "zh-TW": "完成任務委託領取碎片與經驗，提升軌道等級、解鎖裝扮，或在成長頁強化護盾、磁鐵與碎片價值。",
+      "en": "Finish commissions for shards and XP, raise your rail level, unlock outfits, and upgrade shields, magnets and shard value."
+    },
+    {
+      "zh-CN": "Esc 或 P 暂停；窗口失焦或切到后台会自动暂停，回来后需要点击继续。",
+      "zh-TW": "Esc 或 P 暫停；視窗失焦或切到背景會自動暫停，回來後需要點擊繼續。",
+      "en": "Esc or P pauses. Losing focus or switching away pauses automatically; select Continue when you return."
+    },
+    {
+      "zh-CN": "拖动顶部标题条可以移动窗口，其余区域用于游戏操作；音效、难度与动效在 Elya 的 Mini APP 设置中调整。",
+      "zh-TW": "拖動頂部標題列可以移動視窗，其餘區域用於遊戲操作；音效、難度與動效在 Elya 的 Mini APP 設定中調整。",
+      "en": "Drag the top title bar to move the window; the rest is game input. Sound, difficulty and motion live in Elya's Mini App settings."
+    }
+  ]
+}

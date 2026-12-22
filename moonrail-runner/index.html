@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>月轨跑酷 · Moonrail Runner</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<main id="app" data-mode="boot" data-motion="full">
+  <canvas id="stage" data-elya-hit="interactive" aria-label="月夜轨道场景"></canvas>
+
+  <div id="hud" class="hud" aria-live="off">
+    <header class="hud-bar">
+      <div class="dragbar" id="dragbar" data-elya-hit="drag" data-elya-host-gestures="move" title="拖动移动窗口">
+        <span class="grip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="hud-brand">月轨跑酷</span>
+        <span class="hud-latin">MOONRAIL RUNNER</span>
+      </div>
+      <button class="icon-btn" id="pauseBtn" type="button" aria-label="暂停" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1.4"></rect><rect x="13.4" y="5" width="3.6" height="14" rx="1.4"></rect></svg>
+      </button>
+    </header>
+
+    <div class="hud-meters" id="hudMeters" hidden>
+      <div class="meter-distance">
+        <strong id="hudDistance">0</strong><span class="unit">米</span>
+      </div>
+      <div class="meter-side">
+        <div class="meter-line"><i class="glyph glyph-shard" aria-hidden="true"></i><b id="hudShards">0</b><span class="meter-tag">碎片</span></div>
+        <div class="meter-line"><i class="glyph glyph-score" aria-hidden="true"></i><b id="hudScore">0</b><span class="meter-tag">得分</span></div>
+      </div>
+    </div>
+
+    <div class="power-chips" id="powerChips" hidden>
+      <div class="chip chip-shield" id="chipShield" hidden><i aria-hidden="true"></i><span>护盾</span><b id="chipShieldTime">0.0</b></div>
+      <div class="chip chip-magnet" id="chipMagnet" hidden><i aria-hidden="true"></i><span>磁铁</span><b id="chipMagnetTime">0.0</b></div>
+    </div>
+
+    <div class="combo-badge" id="comboBadge" hidden><span>连击</span><b id="comboValue">0</b><em id="comboMult">×1.0</em></div>
+    <div class="speed-flag" id="speedFlag" hidden><span id="speedValue">0</span><small>km/h</small></div>
+  </div>
+
+  <div class="controls" id="controls" hidden>
+    <div class="pad pad-lane">
+      <button class="game-btn lane-btn" id="laneLeft" type="button" aria-label="向左换道">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4.5 7 12l7.5 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </button>
+      <button class="game-btn lane-btn" id="laneRight" type="button" aria-label="向右换道">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4.5 17 12l-7.5 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </button>
+    </div>
+    <div class="pad pad-action">
+      <button class="game-btn slide-btn" id="slideBtn" type="button" aria-label="滑行">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15.5h11.5a3 3 0 0 0 3-2.4l.7-4.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path><path d="M4 19h9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".55"></path><path d="M8.5 8.5 12 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></svg>
+        <span>滑行</span>
+      </button>
+      <button class="game-btn jump-btn" id="jumpBtn" type="button" aria-label="跳跃">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path><path d="m6.5 11 5.5-5.5L17.5 11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        <span>跳跃</span>
+      </button>
+    </div>
+  </div>
+
+  <section class="screen screen-boot" id="bootScreen">
+    <div class="boot-mark" aria-hidden="true"><span></span></div>
+    <p class="boot-text" id="bootText">正在接入月轨…</p>
+    <button class="btn btn-ghost" id="bootRetry" type="button" hidden>重试读取存档</button>
+  </section>
+
+  <section class="screen screen-menu" id="menuScreen" hidden>
+    <div class="menu-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="brand-moon"></span>
+          <span class="brand-rail"></span>
+        </div>
+        <h1>月轨跑酷</h1>
+        <p class="brand-latin">MOONRAIL RUNNER</p>
+        <p class="brand-line">沿着月光轨道，跑到灯火尽头。</p>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-cell">
+          <span>最远里程</span>
+          <strong id="menuBestDistance">0<em>米</em></strong>
+        </div>
+        <div class="stat-cell">
+          <span>最高得分</span>
+          <strong id="menuBestScore">0</strong>
+        </div>
+      </div>
+
+      <div class="level-card">
+        <div class="level-head">
+          <span class="level-badge">Lv <b id="menuLevel">1</b></span>
+          <span class="level-name" id="menuLevelName">初入轨道</span>
+          <span class="coin-purse"><i aria-hidden="true"></i><b id="menuCoins">0</b></span>
+        </div>
+        <div class="level-bar"><i id="menuLevelBar"></i></div>
+        <div class="level-foot">
+          <span id="menuXpText">0 / 140 XP</span>
+          <span id="menuRunsText">共 0 次奔跑</span>
+        </div>
+      </div>
+
+      <div class="mission-brief" id="missionBrief">
+        <span class="brief-dot" aria-hidden="true"></span>
+        <span id="missionBriefText">委托加载中</span>
+        <button class="link-btn" id="briefOpen" type="button">查看</button>
+      </div>
+
+      <button class="btn btn-start" id="startBtn" type="button">
+        <span class="start-label">开始奔跑</span>
+        <span class="start-hint">空格 / Enter</span>
+      </button>
+
+      <nav class="nav-row">
+        <button class="btn btn-nav" id="navMissions" type="button"><span>委托</span><small id="navMissionBadge" hidden>可领取</small></button>
+        <button class="btn btn-nav" id="navGrowth" type="button"><span>成长</span><small>升级与装扮</small></button>
+        <button class="btn btn-nav" id="navRecords" type="button"><span>记录</span><small>里程与统计</small></button>
+      </nav>
+
+      <p class="menu-legend"><b>← →</b> 换道 · <b>↑</b> 跳跃 · <b>↓</b> 滑行 · <b>Esc</b> 暂停</p>
+      <div class="menu-status" id="menuStatus" hidden>
+        <span id="menuStatusText"></span>
+        <button class="link-btn" id="menuStatusRetry" type="button">重试</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen screen-pause" id="pauseScreen" hidden>
+    <div class="panel pause-panel">
+      <p class="panel-eyebrow">PAUSED</p>
+      <h2>已暂停</h2>
+      <p class="pause-reason" id="pauseReason">按 Esc 或点击继续回到轨道</p>
+      <div class="pause-stats">
+        <div><span>当前里程</span><b id="pauseDistance">0 米</b></div>
+        <div><span>月光碎片</span><b id="pauseShards">0</b></div>
+        <div><span>当前得分</span><b id="pauseScore">0</b></div>
+      </div>
+      <button class="btn btn-primary" id="resumeBtn" type="button">继续奔跑</button>
+      <button class="btn btn-ghost" id="restartBtn" type="button">重新开始</button>
+      <button class="btn btn-quiet" id="quitBtn" type="button">结束本局并结算</button>
+    </div>
+  </section>
+
+  <section class="screen screen-results" id="resultsScreen" hidden>
+    <div class="panel result-panel">
+      <p class="panel-eyebrow" id="resultEyebrow">RUN COMPLETE</p>
+      <div class="result-distance"><strong id="resultDistance">0</strong><span>米</span></div>
+      <p class="result-sub" id="resultSub">本次轨道结算</p>
+      <div class="result-badges" id="resultBadges"></div>
+      <div class="result-grid">
+        <div><span>得分</span><b id="resultScore">0</b></div>
+        <div><span>碎片</span><b id="resultShards">0</b></div>
+        <div><span>最高连击</span><b id="resultCombo">0</b></div>
+        <div><span>无伤时长</span><b id="resultNoHit">0s</b></div>
+      </div>
+      <div class="result-progress" id="resultProgress"></div>
+      <button class="btn btn-primary" id="retryBtn" type="button">再来一次</button>
+      <div class="result-row">
+        <button class="btn btn-ghost" id="resultMissionsBtn" type="button">查看委托</button>
+        <button class="btn btn-quiet" id="resultHomeBtn" type="button">返回首页</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+  <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+    <header class="sheet-head">
+      <div>
+        <p class="panel-eyebrow" id="sheetEyebrow">MOONRAIL</p>
+        <h2 id="sheetTitle">委托</h2>
+      </div>
+      <button class="icon-btn" id="sheetClose" type="button" aria-label="关闭">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></svg>
+      </button>
+    </header>
+    <div class="sheet-body" id="sheetBody"></div>
+  </section>
+
+  <div class="countdown" id="countdown" hidden aria-live="polite"><span id="countdownText">3</span></div>
+  <div class="toast" id="toast" role="status" hidden></div>
+</main>
+<script type="module" src="./src/main.js"></script>
+<noscript>月轨跑酷需要启用 JavaScript。</noscript>
+</body>
+</html>
