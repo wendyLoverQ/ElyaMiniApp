@@ -136,13 +136,6 @@ export class GameUI {
     this.el.soundBtn.setAttribute('aria-label', this.el.soundBtn.title)
   }
 
-  applySettings(settings) {
-    if (!settings) return
-    this.settings = { ...this.settings, ...settings }
-    this.renderSoundButton()
-    this.actions.onSettings?.(this.settings)
-  }
-
   relocalize(i18n) {
     this.i18n = i18n
     const { t } = i18n

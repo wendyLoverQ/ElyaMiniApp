@@ -60,7 +60,6 @@ const ui = new GameUI({
     onRetryLoad: () => { void startLoad() },
     onResetSave: () => { void resetSave() },
     onRetrySave: () => { void persist(true) },
-    onSettings,
   },
 })
 
