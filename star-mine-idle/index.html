@@ -8,7 +8,7 @@
 </head>
 <body>
   <div id="app" class="app">
-    <header class="titlebar" id="titlebar" data-elya-hit="drag" data-elya-host-gestures="move">
+    <header class="titlebar" id="titlebar" data-elya-hit="drag" data-elya-host-gestures="move scale-wheel">
       <div class="brand">
         <span class="brand__mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -22,15 +22,15 @@
       </div>
       <div class="titlebar__meta">
         <span class="zone-badge" id="zoneBadge">矿区 1/5</span>
-        <span class="save-dot" id="saveDot" data-state="saved" aria-live="polite"></span>
+        <span class="save-dot" id="saveDot" data-state="saved" data-elya-hit="interactive" role="button" tabindex="0" aria-live="polite"></span>
         <button class="icon-btn" id="soundBtn" type="button"></button>
         <button class="icon-btn icon-btn--text" id="helpBtn" type="button" aria-label="玩法说明">?</button>
       </div>
     </header>
 
     <section class="scene" aria-label="小行星矿站">
-      <canvas id="scene" data-elya-hit="interactive"></canvas>
-      <div class="scene__hint" id="hintBar" hidden></div>
+      <canvas id="scene" data-elya-hit="interactive" data-elya-host-gestures="scale-wheel"></canvas>
+      <div class="scene__hint" id="hintBar" data-elya-hit="interactive" hidden></div>
       <div class="scene__toast" id="sceneToast" hidden></div>
     </section>
 
@@ -49,8 +49,8 @@
     </footer>
 
     <div class="toasts" id="toasts" aria-live="polite"></div>
-    <div class="modal-root" id="modalRoot" hidden></div>
-    <div class="boot" id="bootScreen">
+    <div class="modal-root" id="modalRoot" data-elya-hit="interactive" hidden></div>
+    <div class="boot" id="bootScreen" data-elya-hit="interactive">
       <div class="boot__card">
         <span class="boot__spinner" aria-hidden="true"></span>
         <p id="bootText">正在接入矿站…</p>

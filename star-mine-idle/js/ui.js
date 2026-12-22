@@ -78,15 +78,18 @@ export class GameUI {
     this.el.helpBtn.title = t('header.help')
     this.el.collect.textContent = t('footer.collectAll')
 
-    this.el.resources.innerHTML = RESOURCE_KEYS.map((key) => `
-      <div class="res" data-tone="${RESOURCE_TONE[key]}" data-key="${key}" ${['ore', 'alloy', 'core'].includes(key) ? 'data-clickable="true"' : ''}>
+    this.el.resources.innerHTML = RESOURCE_KEYS.map((key) => {
+      const clickable = ['ore', 'alloy', 'core'].includes(key)
+      return `
+      <div class="res" data-tone="${RESOURCE_TONE[key]}" data-key="${key}" ${clickable ? 'data-clickable="true" data-elya-hit="interactive"' : ''}>
         ${svgIcon(key, 15)}
         <span class="res__body">
           <span class="res__value" data-res-value="${key}">0</span>
           <span class="res__label" data-res-label="${key}">${t(`res.${key}`)}</span>
         </span>
       </div>
-    `).join('')
+    `
+    }).join('')
     for (const node of this.el.resources.querySelectorAll('.res[data-clickable="true"]')) {
       node.classList.add('res--button')
       node.addEventListener('click', () => this.setTab('devices'))
@@ -106,6 +109,11 @@ export class GameUI {
     this.el.soundBtn.addEventListener('click', () => this.actions.onToggleSound())
     this.el.helpBtn.addEventListener('click', () => this.showHelp())
     this.el.saveDot.addEventListener('click', () => this.actions.onRetrySave?.())
+    this.el.saveDot.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return
+      event.preventDefault()
+      this.actions.onRetrySave?.()
+    })
     this.el.modal.addEventListener('click', (event) => {
       if (event.target === this.el.modal && this.modalDismissible) this.closeModal()
     })
@@ -167,7 +175,7 @@ export class GameUI {
     }
     this.tab = tab
     this.renderTabs()
-    this.renderPanel()
+    this.renderPanel(false)
   }
 
   renderTabs() {
@@ -179,7 +187,9 @@ export class GameUI {
   setSaveState(kind, message) {
     this.saveState = kind
     this.el.saveDot.dataset.state = kind
-    this.el.saveDot.title = message ?? this.i18n.t(kind === 'error' ? 'header.saveError' : kind === 'saving' ? 'header.saving' : 'header.saved')
+    const text = message ?? this.i18n.t(kind === 'error' ? 'header.saveError' : kind === 'saving' ? 'header.saving' : 'header.saved')
+    this.el.saveDot.title = text
+    this.el.saveDot.setAttribute('aria-label', text)
   }
 
   showBootError(message) {
@@ -269,18 +279,19 @@ export class GameUI {
 
   // -------------------------------------------------------- 面板
 
-  renderPanel() {
+  renderPanel(preserveScroll = true) {
     if (!this.state) return
+    const scrollTop = this.el.panel.scrollTop
     this.updaters = []
-    this.el.panel.scrollTop = 0
     if (this.tab === 'devices') this.renderDevices()
     else if (this.tab === 'orders') this.renderOrders()
     else if (this.tab === 'research') this.renderResearch()
     else this.renderMilestones()
+    this.el.panel.scrollTop = preserveScroll ? scrollTop : 0
   }
 
-  refreshPanel() {
-    this.renderPanel()
+  refreshPanel(preserveScroll = true) {
+    this.renderPanel(preserveScroll)
   }
 
   // -------------------------------------------------------- 设备

@@ -36,6 +36,7 @@ let lastPersistAt = 0
 let saving = false
 let saveQueued = false
 let retryTimer = 0
+let tapPointer = null
 
 const ui = new GameUI({
   i18n,
@@ -163,11 +164,13 @@ function startGame({ fresh, settlement }) {
     const observer = new ResizeObserver(() => scene?.resize())
     observer.observe(ui.el.canvas)
     window.addEventListener('resize', () => scene?.resize())
-    ui.el.canvas.addEventListener('pointerdown', (event) => {
-      if (event.button !== 0) return
-      const point = scene.screenToScene(event.clientX, event.clientY)
-      scene.handleTap(point.x, point.y)
-    })
+    ui.el.canvas.addEventListener('pointerdown', onCanvasPointerDown)
+    window.addEventListener('pointermove', onCanvasPointerMove, true)
+    window.addEventListener('pointerup', onCanvasPointerUp, true)
+    window.addEventListener('pointercancel', clearTapPointer, true)
+    window.addEventListener('pointerleave', onCanvasPointerLeave, true)
+    window.addEventListener('blur', clearTapPointer)
+    ui.el.canvas.addEventListener('lostpointercapture', clearTapPointer)
     ui.el.hint.addEventListener('click', () => {
       if (!state) return
       state.tutorialStep = Math.min(HINTS.length, (state.tutorialStep ?? 0) + 1)
@@ -205,6 +208,38 @@ function clockRollbackText() {
   return i18n.lang === 'zh'
     ? '检测到系统时间回退，已重新校准计时，未发放离线性收益'
     : 'System clock moved backwards; timing was recalibrated and no offline earnings were granted'
+}
+
+// 指针意图判定：只有按下后未移动、并在画布内抬起的指针才算一次点击。
+// 拖动、取消、失焦或页面隐藏都会丢弃本次按下，避免拖动窗口/列表或切走时误领取。
+function onCanvasPointerDown(event) {
+  if (event.button !== 0 || event.isPrimary === false) return
+  if (tapPointer !== null && event.timeStamp - tapPointer.at <= 4000) return
+  tapPointer = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false, at: event.timeStamp }
+}
+
+function onCanvasPointerMove(event) {
+  if (tapPointer === null || event.pointerId !== tapPointer.id) return
+  if (Math.hypot(event.clientX - tapPointer.x, event.clientY - tapPointer.y) > 6) tapPointer.moved = true
+}
+
+function onCanvasPointerLeave(event) {
+  if (tapPointer !== null && event.pointerId === tapPointer.id) clearTapPointer()
+}
+
+function onCanvasPointerUp(event) {
+  if (tapPointer === null || event.pointerId !== tapPointer.id) return
+  const session = tapPointer
+  tapPointer = null
+  if (session.moved || !scene || event.button !== 0) return
+  const rect = ui.el.canvas.getBoundingClientRect()
+  if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) return
+  const point = scene.screenToScene(event.clientX, event.clientY)
+  scene.handleTap(point.x, point.y)
+}
+
+function clearTapPointer() {
+  tapPointer = null
 }
 
 // ---------------------------------------------------------------- 主循环
@@ -293,7 +328,7 @@ async function resetSave() {
   ui.closeModal()
   ui.update(state)
   ui.renderTabs()
-  ui.refreshPanel()
+  ui.refreshPanel(false)
   ui.toast(i18n.t('toast.reset'), 'good')
   startGame({ fresh: true })
 }
@@ -303,6 +338,7 @@ async function resetSave() {
 function handleLifecycle(event) {
   if (!state) return
   if (event.type === 'hidden' || event.type === 'paused') {
+    clearTapPointer()
     if (paused) return
     advanceTo(Date.now())
     paused = true
@@ -324,6 +360,7 @@ function handleLifecycle(event) {
 function handleVisibility() {
   if (!state) return
   if (document.hidden) {
+    clearTapPointer()
     advanceTo(Date.now())
     void persist(true)
   } else {
