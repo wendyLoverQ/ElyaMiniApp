@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>花境三消 · Bloom Match</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="app" id="app" data-screen="play">
+    <div class="paper" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="vine vine-tl" id="vine-tl" aria-hidden="true"></div>
+    <div class="vine vine-br" id="vine-br" aria-hidden="true"></div>
+
+    <section class="screen screen-play" id="screen-play">
+      <header class="masthead">
+        <div class="identity" data-elya-hit="drag" data-elya-host-gestures="move,scale-wheel">
+          <span class="crest" id="crest" aria-hidden="true"></span>
+          <div class="identity-text">
+            <h1 data-text="brand">花境三消</h1>
+            <p data-text="edition">BLOOM MATCH · 02</p>
+          </div>
+        </div>
+        <div class="head-actions">
+          <button class="icon-btn" id="head-map" data-icon="map" data-label="map"></button>
+          <button class="icon-btn" id="head-menu" data-icon="gear" data-label="menu"></button>
+        </div>
+      </header>
+
+      <section class="mission" id="mission" data-elya-hit="interactive">
+        <div class="mission-head">
+          <div class="mission-title">
+            <span class="level-chip" id="level-chip">第 1 关</span>
+            <strong id="level-name">露台初绽</strong>
+          </div>
+          <div class="moves" id="moves-box">
+            <span class="moves-label" data-text="moves">步数</span>
+            <strong id="moves-value">20</strong>
+          </div>
+        </div>
+        <div class="mission-foot">
+          <div class="goals" id="goals"></div>
+          <div class="score-line">
+            <span data-text="score">分数</span>
+            <strong id="score-value">0</strong>
+          </div>
+        </div>
+      </section>
+
+      <div class="board-frame">
+        <div class="board-rail" id="board-rail" aria-hidden="true"></div>
+        <div class="board" id="board" role="grid" data-elya-hit="interactive">
+          <div class="cell-grid" id="cell-grid"></div>
+          <div class="tile-layer" id="tile-layer"></div>
+          <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+          <div class="combo-banner" id="combo-banner" hidden><strong></strong><span></span></div>
+        </div>
+      </div>
+
+      <footer class="tray" data-elya-hit="interactive">
+        <button class="tool" id="hint-button">
+          <span class="tool-icon" data-icon="hint"></span>
+          <span class="tool-label" data-text="hint">提示</span>
+        </button>
+        <button class="tool" id="restart-button">
+          <span class="tool-icon" data-icon="restart"></span>
+          <span class="tool-label" data-text="restart">重玩</span>
+        </button>
+        <button class="tool" id="tray-map">
+          <span class="tool-icon" data-icon="map"></span>
+          <span class="tool-label" data-text="map">关卡</span>
+        </button>
+        <button class="save-chip" id="save-chip"></button>
+      </footer>
+      <p class="foot-note" id="play-note" data-text="footHint"></p>
+    </section>
+
+    <section class="screen screen-map" id="screen-map" hidden>
+      <header class="map-head">
+        <button class="icon-btn" id="map-back" data-icon="back" data-label="back"></button>
+        <div class="map-title">
+          <h2 data-text="mapTitle">花境地图</h2>
+          <p data-text="mapSubtitle">沿着花路，一段一段点亮</p>
+        </div>
+        <div class="map-progress">
+          <strong id="map-progress"></strong>
+          <span id="map-stars"></span>
+        </div>
+      </header>
+      <div class="map-scroll" data-elya-hit="interactive">
+        <div class="map-grid" id="map-grid"></div>
+      </div>
+      <p class="map-complete" id="map-complete" hidden></p>
+      <p class="foot-note" id="map-note" data-text="starRule"></p>
+    </section>
+
+    <div class="boot" id="boot" data-elya-hit="interactive">
+      <div class="boot-card">
+        <span class="boot-flower" id="boot-flower" aria-hidden="true"></span>
+        <span class="eyebrow" data-text="edition">BLOOM MATCH · 02</span>
+        <h2 id="boot-title"></h2>
+        <p id="boot-text"></p>
+        <button class="primary" id="boot-action" hidden></button>
+      </div>
+    </div>
+
+    <div class="scrim" id="sheet-scrim" hidden data-elya-hit="interactive">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-eyebrow">
+        <header class="sheet-head">
+          <span class="eyebrow" id="sheet-eyebrow"></span>
+          <button class="icon-btn" id="sheet-close" data-icon="close" data-label="close"></button>
+        </header>
+        <div class="sheet-body" id="sheet-body"></div>
+      </div>
+    </div>
+
+    <div class="scrim result-scrim" id="result-scrim" hidden data-elya-hit="interactive">
+      <div class="result" role="dialog" aria-modal="true" aria-labelledby="result-title">
+        <div class="result-top">
+          <span class="eyebrow" id="result-eyebrow"></span>
+          <h2 id="result-title"></h2>
+          <p id="result-text"></p>
+        </div>
+        <div class="result-stars" id="result-stars"></div>
+        <div class="result-stats">
+          <div><span data-text="scoreLabel">本关得分</span><strong id="result-score">0</strong></div>
+          <div><span data-text="bestLabel">最佳</span><strong id="result-best">0</strong></div>
+        </div>
+        <p class="result-rule" id="result-rule"></p>
+        <div class="result-actions" id="result-actions"></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" hidden>
+      <strong id="toast-title"></strong>
+      <span id="toast-text"></span>
+    </div>
+    <div class="sr-only" id="announcer" role="status" aria-live="polite"></div>
+  </main>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

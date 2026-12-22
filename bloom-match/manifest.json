@@ -1,0 +1,84 @@
+{
+  "type": "web-pet",
+  "title": "花境三消 · Bloom Match",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "width": 480,
+  "height": 740,
+  "preview": "preview.png",
+  "storageScope": "instance",
+  "permissions": [],
+  "presentation": {
+    "viewport": {
+      "preferredWidth": 480,
+      "preferredHeight": 740,
+      "minWidth": 480,
+      "minHeight": 740,
+      "maxWidth": 480,
+      "maxHeight": 740,
+      "resize": "none",
+      "aspectRatio": "preserve"
+    },
+    "visualScale": {
+      "owner": "host",
+      "default": 1,
+      "min": 0.8,
+      "max": 1.5,
+      "gestures": ["scale-wheel"]
+    }
+  },
+  "settings": [
+    {
+      "key": "reducedMotion",
+      "type": "boolean",
+      "default": false,
+      "label": {
+        "zh-CN": "减少动效",
+        "zh-TW": "減少動效",
+        "en": "Reduce motion"
+      }
+    },
+    {
+      "key": "sound",
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "zh-CN": "音效",
+        "zh-TW": "音效",
+        "en": "Sound"
+      }
+    }
+  ],
+  "operationGuide": [
+    {
+      "zh-CN": "交换相邻的两朵花，让三朵同色连成一线。四连留下藤鞭，五连留下花灵。",
+      "zh-TW": "交換相鄰的兩朵花，讓三朵同色連成一線。四連留下藤鞭，五連留下花靈。",
+      "en": "Swap two neighbouring flowers so three of a kind line up. Four leaves a Petal Blade, five leaves a Blossom Spirit."
+    },
+    {
+      "zh-CN": "藤鞭清除整行或整列，花爆炸开周围九格，花灵与任意花朵交换会清掉同色。",
+      "zh-TW": "藤鞭清除整行或整列，花爆炸開周圍九格，花靈與任意花朵交換會清掉同色。",
+      "en": "A Petal Blade clears a row or column, a Bloom Burst clears nine cells, and a Blossom Spirit clears one colour when swapped."
+    },
+    {
+      "zh-CN": "消除苔藓格上的棋子可掀开一层；特殊棋子出现或炸开时，还会震落周围苔藓。深色苔藓有两层。",
+      "zh-TW": "消除苔蘚格上的棋子可掀開一層；特殊棋子出現或炸開時，還會震落周圍苔蘚。深色苔蘚有兩層。",
+      "en": "Clearing a piece on moss peels a layer; creating or setting off a special also loosens nearby moss. Dark moss holds two."
+    },
+    {
+      "zh-CN": "点击两朵相邻棋子或直接拖动来交换。提示会点亮一对可以连成花路的棋子。",
+      "zh-TW": "點擊兩朵相鄰棋子或直接拖動來交換。提示會點亮一對可以連成花路的棋子。",
+      "en": "Tap two neighbours or drag one onto another. Hint lights up a pair that can still form a line."
+    },
+    {
+      "zh-CN": "关卡图显示星级与解锁进度，通关后自动点亮下一段花路；重玩会保留最佳星级。",
+      "zh-TW": "關卡圖顯示星級與解鎖進度，通關後自動點亮下一段花路；重玩會保留最佳星級。",
+      "en": "The map shows stars and unlocks; clearing a level lights the next stretch, and replays keep your best stars."
+    },
+    {
+      "zh-CN": "棋局与进度会自动保存，离开再回来会回到当前这一步。拖动左上方标题可移动窗口。",
+      "zh-TW": "棋局與進度會自動儲存，離開再回來會回到目前這一步。拖動左上方標題可移動視窗。",
+      "en": "The board and progress save automatically, so returning resumes this move. Drag the top-left title to move the window."
+    }
+  ]
+}
