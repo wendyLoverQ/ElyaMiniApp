@@ -551,6 +551,9 @@ function updateBot(bot, state, dt) {
 }
 
 function profileWander(bot) {
+  // 首页 ambient 场景包含没有 profile 的玩家球，不能直接读取 profile.wander。
+  // TRAE / DeepSeek / DeepSeek-V4.1-Flash
+  if (bot.profile === null) return random(2.4, 4.6);
   return bot.profile.wander * random(0.7, 1.3);
 }
 
