@@ -13,6 +13,10 @@ import {
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
+  if (tag === 'button') {
+    node.dataset.elyaHit = 'interactive';
+    node.dataset.elyaHostGestures = '';
+  }
   if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
@@ -69,13 +73,15 @@ export class Ui {
     this.lastToast = 0;
     this.hudClock = 0;
     this.timeouts = new Set();
+    this.returnFocus = null;
+    this.events = new AbortController();
     this.wire();
   }
 
   wire() {
     const on = (id, fn) => {
       const node = document.getElementById(id);
-      if (node) node.addEventListener('click', fn);
+      if (node) node.addEventListener('click', fn, { signal: this.events.signal });
     };
     on('startBtn', () => this.handlers.start());
     on('briefOpen', () => this.handlers.openSheet('missions'));
@@ -94,14 +100,27 @@ export class Ui {
     on('menuStatusRetry', () => this.handlers.retrySave());
     on('bootRetry', () => this.handlers.retryBoot());
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && this.sheetKind) {
+      if (!this.sheetKind) return;
+      if (event.key === 'Escape') {
         event.preventDefault();
         this.closeSheet();
+      } else if (event.key === 'Tab') {
+        const buttons = [...this.sheet.querySelectorAll('button:not(:disabled)')];
+        const first = buttons[0];
+        const last = buttons[buttons.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !this.sheet.contains(document.activeElement))) {
+          event.preventDefault();
+          last?.focus({ preventScroll: true });
+        } else if (!event.shiftKey && (document.activeElement === last || !this.sheet.contains(document.activeElement))) {
+          event.preventDefault();
+          first?.focus({ preventScroll: true });
+        }
       }
-    });
+    }, { signal: this.events.signal });
   }
 
   setMode(mode) {
+    this.handlers.resetInput();
     this.app.dataset.mode = mode;
     this.bootScreen.hidden = mode !== 'boot';
     this.menuScreen.hidden = mode !== 'menu';
@@ -117,6 +136,7 @@ export class Ui {
       this.speedFlag.hidden = true;
     }
     if (mode === 'menu' || mode === 'boot') this.closeSheet();
+    this.syncModalState();
   }
 
   setBoot(text, canRetry = false) {
@@ -248,6 +268,8 @@ export class Ui {
   }
 
   openSheet(kind, profile) {
+    this.handlers.resetInput();
+    if (!this.sheetKind) this.returnFocus = document.activeElement;
     this.sheetKind = kind;
     this.sheet.hidden = false;
     this.sheetBackdrop.hidden = false;
@@ -256,12 +278,34 @@ export class Ui {
     setText(this.sheetEyebrow, eyebrow);
     setText(this.sheetTitle, title);
     this.renderSheet(profile);
+    this.syncModalState();
+    document.getElementById('sheetClose').focus({ preventScroll: true });
   }
 
   closeSheet() {
+    this.handlers.resetInput();
     this.sheetKind = null;
     this.sheet.hidden = true;
     this.sheetBackdrop.hidden = true;
+    for (const timer of this.timeouts) clearTimeout(timer);
+    this.timeouts.clear();
+    this.syncModalState();
+    if (this.returnFocus?.isConnected && !this.returnFocus.closest('[hidden], [inert]')) {
+      this.returnFocus.focus({ preventScroll: true });
+    }
+    this.returnFocus = null;
+  }
+
+  // 弹层接管输入与焦点；底层控件和标题栏同步退出交互区域。
+  // 编写：TRAE / GPT-6 / 模型 ID 无法确认
+  syncModalState() {
+    for (const node of [
+      document.getElementById('stage'), document.getElementById('hud'), this.controls,
+      this.bootScreen, this.menuScreen, this.pauseScreen, this.resultsScreen,
+    ]) {
+      node.inert = Boolean(this.sheetKind) || node.hidden;
+    }
+    this.handlers.surfaceChanged();
   }
 
   renderSheet(profile) {
@@ -269,6 +313,7 @@ export class Ui {
     if (this.sheetKind === 'missions') this.renderMissions(profile);
     else if (this.sheetKind === 'growth') this.renderGrowth(profile);
     else if (this.sheetKind === 'records') this.renderRecords(profile);
+    this.handlers.surfaceChanged();
   }
 
   renderMissions(profile) {
@@ -400,7 +445,7 @@ export class Ui {
     total.append(el('span', null, '累计奔跑时长'));
     total.append(el('b', null, formatDuration(records.totalPlaySeconds)));
     body.append(total);
-    body.append(el('p', 'sheet-note', '记录与委托、成长一起保存在 Elya 的 Mini APP 存储中，导入更新后仍会保留。'));
+    body.append(el('p', 'sheet-note', '记录、委托与成长保存在本资源的 Elya 存储中；删除资源后，这些进度会清除。'));
 
     const reset = el('button', 'danger-btn', '清空全部进度');
     reset.type = 'button';
@@ -454,6 +499,8 @@ export class Ui {
   }
 
   destroy() {
+    this.events.abort();
+    clearTimeout(this.toastTimer);
     for (const timer of this.timeouts) clearTimeout(timer);
     this.timeouts.clear();
   }

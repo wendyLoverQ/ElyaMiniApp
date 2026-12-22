@@ -6,10 +6,12 @@ import { Sfx } from './audio.js';
 import { Run } from './run.js';
 import { Scene } from './scene.js';
 import { Ui } from './ui.js';
+import { Input } from './input.js';
 
 const host = window.elyaPet;
 const sfx = new Sfx();
-const scene = new Scene(document.getElementById('stage'));
+const stage = document.getElementById('stage');
+const scene = new Scene(stage);
 
 let profile = null;
 let store = null;
@@ -25,7 +27,6 @@ let hostWired = false;
 let initializing = false;
 let disposed = false;
 let lastShardSound = 0;
-let swipe = null;
 let settings = { sfx: true, difficulty: 'standard', reducedMotion: false };
 
 const ui = new Ui({
@@ -42,7 +43,59 @@ const ui = new Ui({
   resetProgress: () => resetProgress(),
   retrySave: () => { void commit(true); },
   retryBoot: () => { void initialize(); },
+  resetInput: () => input.reset(),
+  surfaceChanged: () => syncSurface(),
 });
+
+const input = new Input(stage, {
+  canPlay: () => !disposed && mode === 'playing' && !ui.sheetKind,
+  action,
+  unlock: () => sfx.unlock(),
+});
+
+// 画布完全不透明；从实际画布矩形中扣除标题拖动区，避免 interactive 覆盖 move。
+// 编写：TRAE / GPT-6 / 模型 ID 无法确认
+function syncSurface() {
+  if (!host || disposed) return;
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  if (width <= 0 || height <= 0) return;
+  const rect = stage.getBoundingClientRect();
+  const left = Math.max(0, rect.left);
+  const top = Math.max(0, rect.top);
+  const right = Math.min(width, rect.right);
+  const bottom = Math.min(height, rect.bottom);
+  const regions = [];
+  const add = (x, y, w, h, action = 'interactive', hostGestures = []) => {
+    if (w > 0 && h > 0) regions.push({ shape: 'rect', x, y, width: w, height: h, action, hostGestures });
+  };
+  const dragbar = document.getElementById('dragbar');
+  if (right > left && bottom > top && !ui.sheetKind && !dragbar.closest('[hidden], [inert]')) {
+    const drag = dragbar.getBoundingClientRect();
+    const x1 = Math.max(left, drag.left);
+    const y1 = Math.max(top, drag.top);
+    const x2 = Math.min(right, drag.right);
+    const y2 = Math.min(bottom, drag.bottom);
+    if (x2 > x1 && y2 > y1) {
+      add(left, top, right - left, y1 - top);
+      add(left, y2, right - left, bottom - y2);
+      add(left, y1, x1 - left, y2 - y1);
+      add(x2, y1, right - x2, y2 - y1);
+      add(x1, y1, x2 - x1, y2 - y1, 'drag', ['move', 'scale-wheel']);
+    } else {
+      add(left, top, right - left, bottom - top);
+    }
+  } else {
+    add(left, top, right - left, bottom - top);
+  }
+  host.setInteractionSurface({ width, height, regions });
+}
+
+function refreshLayout() {
+  input.reset();
+  scene.resize();
+  syncSurface();
+}
 
 function hasApi(path) {
   return Array.isArray(host?.protocol?.api) && host.protocol.api.some((entry) => entry.path === path);
@@ -96,6 +149,14 @@ async function initialize() {
     if (!hostWired) {
       hostWired = true;
       if (typeof host.onSettingsChange === 'function') host.onSettingsChange((next) => applySettings(next));
+      host.onPresentationChange((state) => {
+        input.reset();
+        if (state.phase === 'committed') scene.resize();
+        syncSurface();
+      });
+      host.onDragGesture((event) => {
+        if (event.phase === 'start') pause('manual');
+      });
       if (typeof host.onLifecycle === 'function') {
         host.onLifecycle((event) => {
           if (!event) return;
@@ -106,6 +167,9 @@ async function initialize() {
       if (typeof host.onDispose === 'function') {
         host.onDispose(() => {
           disposed = true;
+          input.destroy();
+          layoutObserver.disconnect();
+          ui.destroy();
           if (profile && store) store.flush(profile).catch((error) => console.warn('[moonrail] 退出前存档失败', error));
         });
       }
@@ -136,7 +200,7 @@ async function initialize() {
 }
 
 function startRun() {
-  if (!profile) return;
+  if (!profile || disposed || ui.sheetKind || !['menu', 'paused', 'results'].includes(mode)) return;
   sfx.unlock();
   ui.closeSheet();
   run = new Run({ difficulty: difficultyOf(settings.difficulty), upgrades: profile.upgrades, skinId: profile.skin });
@@ -163,6 +227,7 @@ function beginPlaying() {
 }
 
 function pause(reason = 'manual') {
+  input.reset();
   if (mode !== 'playing' && mode !== 'countdown' && mode !== 'crashing') return;
   if (!run) return;
   if (mode === 'crashing') return;
@@ -416,6 +481,7 @@ function tickCheckpoint() {
 }
 
 function frame(now) {
+  if (disposed) return;
   const dt = Math.min(0.05, Math.max(0, (now - lastFrame) / 1000));
   lastFrame = now;
 
@@ -448,7 +514,7 @@ function frame(now) {
 }
 
 function action(name) {
-  if (mode !== 'playing' || !run) return;
+  if (disposed || mode !== 'playing' || !run || ui.sheetKind) return;
   sfx.unlock();
   if (name === 'left') run.moveLane(-1);
   else if (name === 'right') run.moveLane(1);
@@ -464,10 +530,10 @@ const keyMap = {
 };
 
 document.addEventListener('keydown', (event) => {
-  if (event.repeat && event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && event.key !== 'ArrowDown') return;
-  const tag = event.target?.tagName;
-  const onButton = tag === 'BUTTON';
+  if (disposed || event.defaultPrevented || ui.sheetKind || event.repeat) return;
+  const onButton = Boolean(event.target?.closest?.('button'));
   const key = event.key;
+  if (onButton && (key === ' ' || key === 'Enter')) return;
 
   if (mode === 'menu') {
     if ((key === ' ' || key === 'Enter') && !onButton) {
@@ -518,52 +584,22 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
-document.getElementById('stage').addEventListener('pointerdown', (event) => {
-  if (mode !== 'playing') return;
-  sfx.unlock();
-  swipe = { x: event.clientX, y: event.clientY };
-});
-
-document.getElementById('stage').addEventListener('pointerup', (event) => {
-  if (!swipe || mode !== 'playing') {
-    swipe = null;
-    return;
-  }
-  const dx = event.clientX - swipe.x;
-  const dy = event.clientY - swipe.y;
-  swipe = null;
-  if (Math.abs(dx) < 24 && Math.abs(dy) < 24) return;
-  if (Math.abs(dx) > Math.abs(dy)) action(dx > 0 ? 'right' : 'left');
-  else action(dy > 0 ? 'slide' : 'jump');
-});
-
-document.getElementById('stage').addEventListener('pointercancel', () => { swipe = null; });
-
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && (mode === 'playing' || mode === 'countdown')) pause('hidden');
+  if (document.hidden) pause('hidden');
 });
+window.addEventListener('blur', () => pause('blur'));
 
-for (const [id, name] of [['laneLeft', 'left'], ['laneRight', 'right'], ['jumpBtn', 'jump'], ['slideBtn', 'slide']]) {
-  const node = document.getElementById(id);
-  if (!node) continue;
-  node.addEventListener('pointerdown', (event) => {
-    event.preventDefault();
-    node.classList.add('is-down');
-    action(name);
-  });
-  const clear = () => node.classList.remove('is-down');
-  node.addEventListener('pointerup', clear);
-  node.addEventListener('pointerleave', clear);
-  node.addEventListener('pointercancel', clear);
-}
-
-document.addEventListener('pointerdown', () => sfx.unlock(), { capture: true });
+const layoutObserver = new ResizeObserver(refreshLayout);
+layoutObserver.observe(stage);
+layoutObserver.observe(document.getElementById('dragbar'));
 
 requestAnimationFrame(frame);
 void initialize();
 
-window.addEventListener('resize', () => scene.resize());
+window.addEventListener('resize', refreshLayout);
 window.addEventListener('beforeunload', () => {
+  input.destroy();
+  layoutObserver.disconnect();
   if (profile && store && !disposed) {
     store.flush(profile).catch((error) => console.warn('[moonrail] 关闭前存档失败', error));
   }

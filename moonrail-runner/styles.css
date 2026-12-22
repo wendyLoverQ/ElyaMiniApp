@@ -61,6 +61,7 @@ body {
 }
 
 button {
+  touch-action: manipulation;
   font-family: inherit;
   color: inherit;
   border: 0;
@@ -98,6 +99,7 @@ button:focus-visible {
 }
 
 .dragbar {
+  touch-action: none;
   flex: 1;
   min-width: 0;
   height: 100%;
@@ -340,7 +342,7 @@ button:focus-visible {
 .game-btn svg { width: 22px; height: 22px; }
 .game-btn span { font-size: 10px; letter-spacing: 0.08em; color: var(--dim); }
 
-.game-btn:active, .game-btn.is-down {
+.game-btn.is-down {
   transform: translateY(2px) scale(0.97);
   background: linear-gradient(180deg, rgba(48, 78, 118, 0.95), rgba(16, 28, 48, 0.96));
 }
@@ -817,6 +819,7 @@ button:focus-visible {
 /* ---------- 底部面板 ---------- */
 
 .sheet-backdrop {
+  touch-action: none;
   position: absolute;
   inset: 0;
   z-index: 50;
