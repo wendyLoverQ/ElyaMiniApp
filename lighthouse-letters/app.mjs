@@ -79,6 +79,19 @@ let bound = false;
 let panelMode = null;
 let confirmClear = false;
 
+// 输入防护：区分“滚动/拖动”与真正的点击；选项出现后短暂锁定，避免同一次连点误选。
+const DRAG_SLOP = 8;
+let choicesReadyAt = 0;
+const pendingSlots = new Set();
+
+function armChoices(delay = 320) {
+  choicesReadyAt = performance.now() + delay;
+}
+
+function actionAllowed() {
+  return !busy && performance.now() >= choicesReadyAt;
+}
+
 /* ---------------- 基础工具 ---------------- */
 
 function endOf(selector, parent = document) {
@@ -120,6 +133,12 @@ function sleep(milliseconds) {
 
 function fadeOutDuration() {
   return settings.reduceMotion ? 130 : 380;
+}
+
+// DOM 结构变化后请求宿主按当前可见内容重新收集命中区域，避免旧按钮残留或新按钮点不到。
+function invalidateRegions() {
+  const pet = window.elyaPet;
+  if (pet && typeof pet.invalidateInteractionSurface === 'function') pet.invalidateInteractionSurface();
 }
 
 /* ---------------- 设置 ---------------- */
@@ -187,42 +206,57 @@ function unlockedCount() {
 
 let autoSaveTimer = 0;
 
+async function runAutoSave() {
+  if (!state) return;
+  if (state.endingId) return;
+  setSaveState('正在保存…');
+  const snapshot = cloneState(state);
+  const result = await writeJson(KEYS.auto, snapshot);
+  if (result.ok) {
+    autoSnapshot = snapshot;
+    setSaveState(`已自动保存 · ${formatTime(Date.now())}`);
+  } else {
+    setSaveState(`保存失败：${result.error.code}`, true);
+    toast(result.error.text, true);
+  }
+}
+
 function scheduleAutoSave(immediate = false) {
   clearTimeout(autoSaveTimer);
-  const run = async () => {
-    if (!state) return;
-    if (state.endingId) return;
-    setSaveState('正在保存…');
-    const snapshot = cloneState(state);
-    const result = await writeJson(KEYS.auto, snapshot);
-    if (result.ok) {
-      autoSnapshot = snapshot;
-      setSaveState(`已自动保存 · ${formatTime(Date.now())}`);
-    } else {
-      setSaveState(`保存失败：${result.error.code}`, true);
-      toast(result.error.text, true);
-    }
-  };
+  if (!state || state.endingId) return;
   if (immediate) {
-    void run();
+    void runAutoSave();
     return;
   }
-  autoSaveTimer = setTimeout(() => void run(), 260);
+  autoSaveTimer = setTimeout(() => void runAutoSave(), 260);
+}
+
+// 失焦或隐藏前把待写入的进度落盘，避免刚做完选择就被切走。
+function flushAutoSave() {
+  if (!state || state.endingId) return;
+  if (!autoSaveTimer) return;
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = 0;
+  void runAutoSave();
 }
 
 /* ---------------- 屏幕切换 ---------------- */
 
 function showTitle() {
   stopTyping();
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = 0;
   dom.screenReader.hidden = true;
   dom.screenTitle.hidden = false;
   closePanel();
   renderTitle();
+  invalidateRegions();
 }
 
 function showReader() {
   dom.screenTitle.hidden = true;
   dom.screenReader.hidden = false;
+  invalidateRegions();
 }
 
 async function transition(work) {
@@ -482,7 +516,6 @@ function playParagraphs(paragraphs, hint) {
     };
 
     typing = { stop: finishAll };
-    hint.addEventListener('click', finishAll, { once: true });
     typeNext();
   });
 }
@@ -497,7 +530,10 @@ function choiceButton(choice, index, status, onPick) {
   if (!status.available) body.appendChild(el('span', 'choice-lock', status.reason));
   button.appendChild(body);
   if (status.available) {
-    button.addEventListener('click', () => onPick(button));
+    button.addEventListener('click', () => {
+      if (!actionAllowed()) return;
+      onPick(button);
+    });
   } else {
     button.disabled = true;
   }
@@ -530,6 +566,8 @@ async function showChoices(node, result) {
     await sleep(settings.reduceMotion ? 10 : 55 * index);
     button.classList.add('reveal');
   }
+  armChoices();
+  invalidateRegions();
   if (!settings.reduceMotion) {
     container.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
@@ -541,17 +579,16 @@ function choiceStatusFor(choice) {
 }
 
 async function pickChoice(index, button) {
-  if (busy) return;
+  if (!actionAllowed()) return;
   button.classList.add('picked');
   await transition(async () => {
-    let result;
     try {
-      result = choose(state, index);
+      const result = choose(state, index);
+      await afterNodeEnter(result);
     } catch (error) {
+      button.classList.remove('picked');
       toast(error.message || '选项无法执行', true);
-      return;
     }
-    await afterNodeEnter(result);
   });
 }
 
@@ -622,7 +659,10 @@ function renderHub(container) {
       if (action.status === 'locked') body.appendChild(el('span', 'choice-lock', action.reason));
       button.appendChild(body);
       if (!disabled) {
-        button.addEventListener('click', () => void performAction(action, button));
+        button.addEventListener('click', () => {
+          if (!actionAllowed()) return;
+          void performAction(action, button);
+        });
       } else {
         button.disabled = true;
       }
@@ -637,10 +677,14 @@ function renderHub(container) {
   proceed.disabled = remaining > 0;
   if (remaining > 0) proceed.classList.add('locked');
   proceed.addEventListener('click', () => {
-    if (remaining > 0) return;
+    if (remaining > 0 || !actionAllowed()) return;
     void transition(async () => {
-      const result = enterNode(state, 'f1', '上楼');
-      await afterNodeEnter(result);
+      try {
+        const result = enterNode(state, 'f1', '上楼');
+        await afterNodeEnter(result);
+      } catch (error) {
+        toast(error.message || '无法进入终章', true);
+      }
     });
   });
   container.appendChild(proceed);
@@ -651,16 +695,23 @@ function renderHub(container) {
       button.classList.add('reveal');
     }
     proceed.classList.add('reveal');
+    armChoices(360);
+    invalidateRegions();
     if (!settings.reduceMotion) head.scrollIntoView({ block: 'start', behavior: 'smooth' });
   })();
 }
 
 async function performAction(action, button) {
-  if (busy || action.status !== 'available') return;
+  if (!actionAllowed() || action.status !== 'available') return;
   button.classList.add('picked');
   await transition(async () => {
-    const result = enterNode(state, action.to, action.label);
-    await afterNodeEnter(result);
+    try {
+      const result = enterNode(state, action.to, action.label);
+      await afterNodeEnter(result);
+    } catch (error) {
+      button.classList.remove('picked');
+      toast(error.message || '这一步无法执行', true);
+    }
   });
 }
 
@@ -697,15 +748,26 @@ function renderEnding(node) {
   const actions = el('div', 'ending-actions');
   const again = el('button', 'title-button primary', '重新开始');
   again.type = 'button';
-  again.addEventListener('click', () => void startNewRun());
+  again.addEventListener('click', () => {
+    if (!actionAllowed()) return;
+    void startNewRun();
+  });
   const codex = el('button', 'title-button', '结局图鉴');
   codex.type = 'button';
-  codex.addEventListener('click', () => openPanel('codex'));
+  codex.addEventListener('click', () => {
+    if (!actionAllowed()) return;
+    openPanel('codex');
+  });
   const home = el('button', 'title-button', '回到标题');
   home.type = 'button';
-  home.addEventListener('click', () => showTitle());
+  home.addEventListener('click', () => {
+    if (!actionAllowed()) return;
+    showTitle();
+  });
   actions.append(again, codex, home);
   dom.choices.appendChild(actions);
+  armChoices(400);
+  invalidateRegions();
 
   setSaveState('本局已抵达结局');
   chapterHeader(node);
@@ -714,25 +776,30 @@ function renderEnding(node) {
 /* ---------------- 面板 ---------------- */
 
 function openPanel(mode) {
+  if (busy) return;
+  stopTyping();
   panelMode = mode;
   confirmClear = false;
   dom.veil.hidden = false;
   dom.panel.hidden = false;
   renderPanel();
+  invalidateRegions();
 }
 
 function closePanel() {
   dom.panel.hidden = true;
   dom.veil.hidden = true;
   panelMode = null;
+  invalidateRegions();
 }
 
 function renderPanel() {
   dom.panelBody.innerHTML = '';
-  if (panelMode === 'log') return renderLogPanel();
-  if (panelMode === 'save') return renderSavePanel();
-  if (panelMode === 'codex') return renderCodexPanel();
-  if (panelMode === 'settings') return renderSettingsPanel();
+  if (panelMode === 'log') renderLogPanel();
+  else if (panelMode === 'save') renderSavePanel();
+  else if (panelMode === 'codex') renderCodexPanel();
+  else if (panelMode === 'settings') renderSettingsPanel();
+  invalidateRegions();
 }
 
 function renderLogPanel() {
@@ -758,6 +825,7 @@ function renderLogPanel() {
     content.innerHTML = '';
     if (!state || state.history.length === 0) {
       content.appendChild(el('p', 'empty', '这一局还没有留下痕迹。'));
+      invalidateRegions();
       return;
     }
     for (const entry of [...state.history].reverse()) {
@@ -782,9 +850,11 @@ function renderLogPanel() {
         back.addEventListener('click', paintStory);
         view.appendChild(back);
         content.appendChild(view);
+        invalidateRegions();
       });
       content.appendChild(button);
     }
+    invalidateRegions();
   };
 
   const paintLetters = () => {
@@ -793,6 +863,7 @@ function renderLogPanel() {
     content.innerHTML = '';
     if (!state || state.letters.length === 0) {
       content.appendChild(el('p', 'empty', '还没有收到信。'));
+      invalidateRegions();
       return;
     }
     for (const id of state.letters) {
@@ -802,6 +873,7 @@ function renderLogPanel() {
       for (const line of letter.body) box.appendChild(el('p', '', line));
       content.appendChild(box);
     }
+    invalidateRegions();
   };
 
   storyTab.addEventListener('click', paintStory);
@@ -825,6 +897,7 @@ function renderSavePanel() {
   loadAuto.type = 'button';
   loadAuto.disabled = !autoSnapshot;
   loadAuto.addEventListener('click', () => {
+    if (!autoSnapshot || busy) return;
     closePanel();
     void resumeSnapshot(autoSnapshot);
   });
@@ -859,46 +932,71 @@ function renderSavePanel() {
 
     let slotSnapshot = null;
 
-    saveButton.addEventListener('click', async () => {
+    // 同一格的保存、读取、删除互斥：请求未完成前禁用整组按钮，避免连点产生重复写入或半写状态。
+    const runSlot = async (task) => {
+      if (pendingSlots.has(index)) return;
+      pendingSlots.add(index);
+      saveButton.disabled = true;
+      loadButton.disabled = true;
+      deleteButton.disabled = true;
+      try {
+        await task();
+      } finally {
+        pendingSlots.delete(index);
+        paintSlot();
+      }
+    };
+
+    saveButton.addEventListener('click', () => {
       if (!state) {
         toast('还没有可以保存的进度。', true);
         return;
       }
-      const snapshot = cloneState(state);
-      const result = await writeJson(KEYS.slot(index), snapshot);
-      if (!result.ok) {
-        toast(result.error.text, true);
-        return;
-      }
-      slotSnapshot = snapshot;
-      paintSlot();
-      toast(`已保存到存档位 ${index}。`);
+      if (busy) return;
+      void runSlot(async () => {
+        const snapshot = cloneState(state);
+        const result = await writeJson(KEYS.slot(index), snapshot);
+        if (!result.ok) {
+          toast(result.error.text, true);
+          return;
+        }
+        slotSnapshot = snapshot;
+        toast(`已保存到存档位 ${index}。`);
+      });
     });
 
-    loadButton.addEventListener('click', async () => {
+    loadButton.addEventListener('click', () => {
       if (!slotSnapshot) return;
-      closePanel();
-      await resumeSnapshot(slotSnapshot);
+      if (busy) return;
+      void runSlot(async () => {
+        closePanel();
+        await resumeSnapshot(slotSnapshot);
+      });
     });
 
-    deleteButton.addEventListener('click', async () => {
-      const result = await writeJson(KEYS.slot(index), null);
-      if (!result.ok) {
-        toast(result.error.text, true);
-        return;
-      }
-      slotSnapshot = null;
-      paintSlot();
-      toast(`存档位 ${index} 已清空。`);
+    deleteButton.addEventListener('click', () => {
+      if (!slotSnapshot) return;
+      if (busy) return;
+      void runSlot(async () => {
+        const result = await writeJson(KEYS.slot(index), null);
+        if (!result.ok) {
+          toast(result.error.text, true);
+          return;
+        }
+        slotSnapshot = null;
+        toast(`存档位 ${index} 已清空。`);
+      });
     });
 
     const paintSlot = () => {
+      const locked = pendingSlots.has(index);
       timeLabel.textContent = slotSnapshot ? formatTime(slotSnapshot.updatedAt) : '空';
       desc.textContent = slotSnapshot
         ? `${CHAPTER_MAP[currentChapterOf(slotSnapshot)]?.title || ''} · ${NODES[slotSnapshot.nodeId]?.title || ''}${slotSnapshot.endingId ? '（结局）' : ''}`
         : '还没有保存过。';
-      loadButton.disabled = !slotSnapshot;
-      deleteButton.disabled = !slotSnapshot;
+      saveButton.disabled = locked || !state;
+      loadButton.disabled = locked || !slotSnapshot;
+      deleteButton.disabled = locked || !slotSnapshot;
     };
 
     void (async () => {
@@ -1074,6 +1172,7 @@ function bindUi() {
   dom.btnCodex.addEventListener('click', () => openPanel('codex'));
   dom.btnSettings.addEventListener('click', () => openPanel('settings'));
   dom.btnTitle.addEventListener('click', () => {
+    if (busy) return;
     if (!state || state.endingId) {
       showTitle();
       return;
@@ -1082,26 +1181,113 @@ function bindUi() {
     toast('进度已留在自动存档里。');
   });
   dom.panelClose.addEventListener('click', closePanel);
-  dom.veil.addEventListener('click', closePanel);
-  dom.page.addEventListener('click', () => {
-    if (typing) typing.stop();
+  dom.veil.addEventListener('click', (event) => {
+    // 只有真正点在遮罩本身时才关闭，避免在面板里拖选、松手落到遮罩造成误关。
+    if (event.target === dom.veil) closePanel();
   });
+
+  bindPointerGuard();
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
       if (!dom.panel.hidden) closePanel();
       return;
     }
-    if (event.key === ' ' || event.key === 'Enter') {
+    if (event.key === ' ') {
+      // 空格只用于跳过打字；阻止宿主默认行为，避免同时激活已聚焦按钮。
       if (typing) {
         event.preventDefault();
         typing.stop();
       }
+      return;
+    }
+    if (event.key === 'Enter' && typing) {
+      event.preventDefault();
+      typing.stop();
     }
   });
 
+  bindLifecycle();
+}
+
+// 阅读区的指针守卫：
+// 1) 记录按下点，抬起后位移超过阈值视为滚动/选择文字，不触发选项；
+// 2) 点击正文只跳过打字，不会顺带触发尚未出现的选项；
+// 3) pointercancel / lostpointercapture 立即复位，避免残留状态吞掉后续点击。
+// 通用的“按下-抬起”守卫：移动超过阈值（滚动、拖选）就吞掉这次点击。
+// 阅读区用它区分“滚动正文”和“点击正文”，面板滚动区用它避免滚动日志时误开条目。
+function attachTapGuard(surface, onTap) {
+  let pressedAt = null;
+  let movedPress = false;
+
+  surface.addEventListener('pointerdown', (event) => {
+    if (event.button !== undefined && event.button !== 0) return;
+    pressedAt = { x: event.clientX, y: event.clientY };
+    movedPress = false;
+  });
+  surface.addEventListener('pointerup', (event) => {
+    if (!pressedAt) return;
+    movedPress = Math.hypot(event.clientX - pressedAt.x, event.clientY - pressedAt.y) > DRAG_SLOP;
+    pressedAt = null;
+  });
+  const clearPress = () => {
+    pressedAt = null;
+    movedPress = false;
+  };
+  surface.addEventListener('pointercancel', clearPress);
+  surface.addEventListener('lostpointercapture', clearPress);
+  window.addEventListener('blur', clearPress);
+
+  surface.addEventListener(
+    'click',
+    (event) => {
+      if (movedPress) {
+        movedPress = false;
+        event.stopPropagation();
+        event.preventDefault();
+        return;
+      }
+      if (onTap) onTap(event);
+    },
+    true,
+  );
+}
+
+function bindPointerGuard() {
+  attachTapGuard(dom.page, (event) => {
+    if (!typing) return;
+    // 这一次点击只用于“显示全文”，不再落到任何选项或按钮上。
+    typing.stop();
+    event.stopPropagation();
+  });
+  attachTapGuard(dom.panelBody, null);
+}
+
+// 隐藏、暂停、页面不可见时停止逐字动画并落盘；这些操作只影响表现与存档，不推进剧情。
+function bindLifecycle() {
+  const cleanup = () => {
+    stopTyping();
+    clearTimeout(toastTimer);
+    dom.toast.hidden = true;
+    flushAutoSave();
+  };
   const pet = window.elyaPet;
+  if (pet && typeof pet.onLifecycle === 'function') {
+    pet.onLifecycle((lifecycle) => {
+      if (!lifecycle) return;
+      if (lifecycle.type === 'hidden' || lifecycle.type === 'paused') cleanup();
+    });
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) cleanup();
+  });
+  window.addEventListener('blur', () => {
+    if (typing) typing.stop();
+  });
   if (pet && typeof pet.onDispose === 'function') {
     pet.onDispose(() => {
+      stopTyping();
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = 0;
       if (!state || state.endingId) return;
       void writeJson(KEYS.auto, cloneState(state));
     });
