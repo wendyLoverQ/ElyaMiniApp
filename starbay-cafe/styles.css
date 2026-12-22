@@ -199,7 +199,7 @@ svg { display: block; }
   position: absolute; bottom: calc(100% - 12px); left: 50%; transform: translateX(-50%);
   width: 138px; padding: 6px 8px 7px; border-radius: 11px 11px 11px 4px;
   background: #fffaf0; box-shadow: var(--shadow-soft); border: 1px solid var(--line);
-  text-align: left; pointer-events: none; animation: bubble-in .35s ease-out both;
+  text-align: left; animation: bubble-in .35s ease-out both;
 }
 .guest-bubble::after {
   content: ''; position: absolute; left: 14px; bottom: -5px; width: 10px; height: 10px;
@@ -364,7 +364,7 @@ svg { display: block; }
 
 /* ---------------- Toast ---------------- */
 .toast {
-  position: absolute; left: 50%; bottom: 42px; transform: translateX(-50%); z-index: 60;
+  position: absolute; left: 50%; bottom: 42px; transform: translateX(-50%); z-index: 65;
   max-width: 560px; padding: 8px 16px; border-radius: 999px;
   background: rgba(58, 39, 30, .94); color: #f9edd7; font-size: 10px; letter-spacing: .02em;
   box-shadow: 0 10px 24px rgba(40, 24, 18, .3); animation: toast-in .2s ease-out both;
@@ -373,12 +373,15 @@ svg { display: block; }
 .toast[hidden] { display: none; }
 
 /* ---------------- 弹层 ---------------- */
+/* 模态输入遮罩：可见变暗、挡住宿主穿透；dialog 自身只保留卡片。 */
+.shade { position: absolute; inset: 0; z-index: 60; background: rgba(43, 29, 22, .48); backdrop-filter: blur(2px); }
+.shade[hidden] { display: none; }
 .sheet {
   width: 660px; max-width: calc(100vw - 40px); max-height: 620px; padding: 0;
   border: 0; border-radius: 20px; background: var(--paper); color: var(--ink);
   box-shadow: 0 30px 70px rgba(40, 24, 18, .4); overflow: hidden;
 }
-.sheet::backdrop { background: rgba(43, 29, 22, .48); backdrop-filter: blur(2px); }
+.sheet::backdrop { background: transparent; }
 .sheet-head { display: flex; align-items: center; gap: 12px; padding: 13px 16px 11px; border-bottom: 1px solid var(--line); }
 .sheet-head > div { flex: 1 1 auto; }
 .sheet-head .eyebrow { margin: 0 0 3px; font-size: 7.5px; letter-spacing: .3em; color: var(--ink-faint); }

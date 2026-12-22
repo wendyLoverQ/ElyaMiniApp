@@ -97,8 +97,38 @@ assert.equal(catalogs['zh-CN'].soundError.length > 0, true);
 assert.equal((sceneSvg.match(/class="seat seat-/g) || []).length, SEATS.length);
 for (const item of DECOR) assert.ok(sceneSvg.includes(`decor decor-${item.id}`), item.id);
 assert.ok(html.includes('data-elya-hit="drag"'));
-assert.ok(html.includes('data-elya-host-gestures="move,scale-wheel"'));
+assert.ok(html.includes('data-elya-host-gestures="move scale-wheel"'));
 assert.ok(html.includes('data-elya-hit="interactive"'));
+const dragTags = [...html.matchAll(/<[^>]*data-elya-hit="drag"[^>]*>/g)].map(match => match[0]);
+assert.equal(dragTags.length, 1, 'only the brand may drag the host window');
+assert.ok(dragTags[0].includes('data-elya-host-gestures="move scale-wheel"'));
+const gestureTags = [...html.matchAll(/<[^>]*data-elya-host-gestures="([^"]*)"[^>]*>/g)]
+  .map(match => ({ tag: match[0], raw: match[1], gestures: match[1].trim() === '' ? [] : match[1].trim().split(/\s+/) }));
+for (const entry of gestureTags) {
+  assert.ok(!entry.raw.includes(','), `host gestures must be whitespace-separated: ${entry.raw}`);
+  assert.ok(entry.gestures.every(gesture => ['move', 'scale-wheel', 'scale-hold'].includes(gesture)), entry.tag);
+  if (entry.gestures.includes('move')) assert.ok(entry.tag.includes('class="brand"'), 'move only on the brand');
+}
+const sceneTag = html.match(/<section class="scene"[^>]*>/)?.[0] ?? '';
+assert.ok(sceneTag.includes('data-elya-hit="interactive"'));
+assert.ok(sceneTag.includes('data-elya-host-gestures="scale-wheel"'));
+assert.ok(!sceneTag.includes('move'), 'scene must not move the host window');
+assert.match(html, /id="shade"[^>]*data-elya-hit="interactive"/);
+assert.match(html, /id="read-error"[^>]*data-elya-hit="interactive"/);
+assert.match(html, /id="loading"[^>]*data-elya-hit="interactive"/);
+assert.ok(css.includes('.shade {') && css.includes('.shade[hidden]'));
+const bubbleRule = css.match(/\.guest-bubble\s*\{[^}]*\}/)?.[0] ?? '';
+assert.ok(bubbleRule && !bubbleRule.includes('pointer-events'), 'order bubble stays clickable');
+assert.match(appSource, /now - lastPurchaseAt < 700/);
+assert.match(appSource, /dx \* dx \+ dy \* dy > 49/);
+assert.ok(appSource.includes("addEventListener('pointercancel'"));
+assert.ok(appSource.includes("addEventListener('lostpointercapture'"));
+assert.ok(appSource.includes("addEventListener('blur'"));
+assert.ok(appSource.includes('invalidateInteractionSurface'));
+assert.ok(appSource.includes("dialog.addEventListener('toggle', updateShade)"));
+assert.ok(appSource.includes('}, true);'), 'goal popover outside click is captured');
+assert.ok(!/function purchase\(kind, id\) \{\s*if \(!state \|\| state\.paused\)/.test(appSource));
+assert.ok(!/function claimDailyGoal\(\) \{\s*if \(!state \|\| state\.paused\)/.test(appSource));
 for (const file of ['app.mjs', 'sim.mjs', 'data.mjs', 'scene.mjs', 'i18n.mjs']) {
   const source = await readFile(new URL(file, root), 'utf8');
   assert.ok(!/\blocalStorage\b|\bsessionStorage\b|\bindexedDB\b|window\.parent|window\.top\b|\bfetch\s*\(|XMLHttpRequest|document\.cookie|electron/i.test(source), file);

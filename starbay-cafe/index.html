@@ -10,14 +10,14 @@
 <body>
   <main class="cafe" id="cafe">
     <header class="topbar">
-      <div class="brand" id="brand" data-elya-hit="drag" data-elya-host-gestures="move,scale-wheel">
+      <div class="brand" id="brand" data-elya-hit="drag" data-elya-host-gestures="move scale-wheel">
         <span class="brand-mark" id="brand-mark" aria-hidden="true"></span>
         <div class="brand-copy">
           <h1 data-text="brand">星湾咖啡馆</h1>
           <p><span class="latin" data-text="latin"></span><span class="sep">·</span><span id="day-label" data-text="dayLabel"></span></p>
         </div>
       </div>
-      <div class="top-actions">
+      <div class="top-actions" data-elya-hit="interactive">
         <button class="goal-chip" id="goal-chip" type="button">
           <span class="goal-ring" aria-hidden="true"></span>
           <span id="goal-chip-text"></span>
@@ -36,7 +36,7 @@
       </div>
     </header>
 
-    <section class="scene" id="scene" data-elya-hit="interactive">
+    <section class="scene" id="scene" data-elya-hit="interactive" data-elya-host-gestures="scale-wheel">
       <div class="scene-art-host" id="scene-svg"></div>
       <div class="station-layer" id="station-layer"></div>
       <div class="guest-layer" id="guest-layer"></div>
@@ -76,7 +76,7 @@
       </div>
     </section>
 
-    <footer class="statusbar">
+    <footer class="statusbar" data-elya-hit="interactive">
       <button class="save-status" id="save-status" type="button"></button>
       <p class="hint-line" id="hint-line"></p>
       <span class="today-stats" id="today-stats"></span>
@@ -96,6 +96,7 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
     <div class="announcer" id="announcer" role="status" aria-live="polite"></div>
+    <div class="shade" id="shade" data-elya-hit="interactive" hidden></div>
 
     <dialog class="sheet shop-sheet" id="shop-dialog" data-elya-hit="interactive">
       <header class="sheet-head">
@@ -190,7 +191,7 @@
       </div>
     </dialog>
 
-    <div class="cover" id="read-error" hidden>
+    <div class="cover" id="read-error" data-elya-hit="interactive" hidden>
       <div class="cover-card">
         <p class="eyebrow">STARBAY CAFÉ</p>
         <h2 data-text="readTitle"></h2>
@@ -203,7 +204,7 @@
       </div>
     </div>
 
-    <div class="cover" id="loading">
+    <div class="cover" id="loading" data-elya-hit="interactive">
       <div class="loading-card">
         <span class="loading-steam" aria-hidden="true"><i></i><i></i><i></i></span>
         <p id="loading-text" data-text="loading"></p>

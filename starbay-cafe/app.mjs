@@ -61,6 +61,9 @@ let audioWarned = false;
 let lastFrame = performance.now();
 let lastUi = 0;
 let lastDailyCheck = 0;
+let lastPurchaseAt = 0;
+let pointerPress = null;
+let suppressClick = false;
 let toastTimer = null;
 const toastQueue = [];
 const guestEls = new Map();
@@ -607,6 +610,20 @@ function updatePause() {
   }
 }
 
+function invalidateHitSurface() {
+  host?.invalidateInteractionSurface?.();
+}
+
+// 弹层打开时启用全屏输入遮罩，避免宿主把背景点击传给桌面或下层游戏。
+function updateShade() {
+  const anyOpen = [...document.querySelectorAll('dialog')].some(dialog => dialog.open);
+  const shade = $('shade');
+  if (shade.hidden !== !anyOpen) {
+    shade.hidden = !anyOpen;
+    invalidateHitSurface();
+  }
+}
+
 function updateGoalPop() {
   const pop = $('goal-pop');
   if (pop.hidden) return;
@@ -695,8 +712,11 @@ function onRecipeClick(recipeId) {
   }
   const job = stationJob(state, recipe.station);
   if (job) {
-    if (job.recipeId === recipe.id && job.remainingMs === 0) serve(job.customerId);
-    else toast(t('recipeStationBusy'));
+    if (job.recipeId === recipe.id) {
+      if (job.remainingMs === 0) serve(job.customerId);
+      return;
+    }
+    toast(t('recipeStationBusy'));
     return;
   }
   const waiting = state.customers.filter(customer => customer.recipeId === recipe.id);
@@ -834,11 +854,13 @@ function openShop() {
   if (phase !== 'playing') return;
   renderShop();
   $('shop-dialog').showModal();
+  updateShade();
 }
 
 function openHelp() {
   if (phase !== 'playing') return;
   $('help-dialog').showModal();
+  updateShade();
 }
 
 function updateWelcomeText() {
@@ -849,6 +871,7 @@ function updateWelcomeText() {
 function openWelcome() {
   updateWelcomeText();
   $('welcome-dialog').showModal();
+  updateShade();
 }
 
 /* ---------------- 店铺手册 ---------------- */
@@ -1029,7 +1052,10 @@ function renderSeatsTab() {
 }
 
 function purchase(kind, id) {
-  if (!state || state.paused) { toast(t('hintPaused')); return; }
+  if (!state) return;
+  const now = Date.now();
+  // 双击或连点同一按钮时避免连续购买两级；只接受一次成功扣费。编写：TRAE / DeepSeek / DeepSeek-V4.1-Flash
+  if (now - lastPurchaseAt < 700) return;
   let result;
   let message;
   if (kind === 'equip') {
@@ -1052,6 +1078,7 @@ function purchase(kind, id) {
     return;
   }
   if (result.error) return;
+  lastPurchaseAt = now;
   toast(message);
   sound('buy');
   applyScene();
@@ -1068,10 +1095,11 @@ function toggleGoalPop(force) {
   const next = typeof force === 'boolean' ? force : pop.hidden;
   pop.hidden = !next;
   if (next) updateGoalPop();
+  invalidateHitSurface();
 }
 
 function claimDailyGoal() {
-  if (!state || state.paused) return;
+  if (!state) return;
   const result = claimGoal(state, Date.now());
   if (result.error === 'claimed') { updateGoalPop(); return; }
   if (result.error === 'unfinished') { updateGoalPop(); return; }
@@ -1088,6 +1116,7 @@ function claimDailyGoal() {
 function hideCovers() {
   $('loading').hidden = true;
   $('read-error').hidden = true;
+  invalidateHitSurface();
 }
 
 function showLoadingError(key, error) {
@@ -1096,6 +1125,7 @@ function showLoadingError(key, error) {
   $('loading-text').textContent = t(key);
   if (error?.code) $('loading-text').textContent += ` (${error.code})`;
   $('loading').hidden = false;
+  invalidateHitSurface();
 }
 
 function showReadError(error) {
@@ -1105,6 +1135,7 @@ function showReadError(error) {
   $('loading').hidden = true;
   $('read-error').hidden = false;
   $('read-code').textContent = t('readDetail', { code: error?.code || error?.message || 'READ_FAILED' });
+  invalidateHitSurface();
 }
 
 async function loadGame() {
@@ -1144,6 +1175,8 @@ function startPlaying({ welcome = false, report = null } = {}) {
   buildRecipeCards();
   renderView();
   renderShop();
+  updateShade();
+  invalidateHitSurface();
   lastFrame = performance.now();
   if (report) {
     if (report.gift) toast(t('toastGift', { n: report.gift }));
@@ -1262,15 +1295,54 @@ function wireUi() {
     }
   });
   $('read-retry').addEventListener('click', () => { void loadGame(); });
-  $('read-fresh').addEventListener('click', () => $('fresh-dialog').showModal());
+  $('read-fresh').addEventListener('click', () => { $('fresh-dialog').showModal(); updateShade(); });
   $('fresh-cancel').addEventListener('click', () => $('fresh-dialog').close());
   $('fresh-confirm').addEventListener('click', freshStart);
+  for (const dialog of document.querySelectorAll('dialog')) {
+    dialog.addEventListener('toggle', updateShade);
+  }
+  // 按下后移动超过 7px 视为拖动，抑制随后的 click，避免拖窗、拖卡片或滚动菜单时误接单/误制作/误扣费。
+  document.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    pointerPress = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    suppressClick = false;
+  }, true);
+  document.addEventListener('pointermove', event => {
+    if (!pointerPress || event.pointerId !== pointerPress.id) return;
+    const dx = event.clientX - pointerPress.x;
+    const dy = event.clientY - pointerPress.y;
+    if (dx * dx + dy * dy > 49) suppressClick = true;
+  }, true);
+  document.addEventListener('pointerup', event => {
+    if (pointerPress?.id === event.pointerId) pointerPress = null;
+    if (suppressClick) setTimeout(() => { suppressClick = false; }, 350);
+  }, true);
+  document.addEventListener('pointercancel', () => { pointerPress = null; suppressClick = false; }, true);
+  document.addEventListener('lostpointercapture', event => {
+    if (pointerPress?.id === event.pointerId) pointerPress = null;
+  }, true);
+  window.addEventListener('blur', () => { pointerPress = null; suppressClick = false; });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { pointerPress = null; suppressClick = false; }
+  });
+  // 目标浮层打开时，第一次点外部只关闭浮层，不把同一击传给订单、客人或工位。
   document.addEventListener('click', event => {
+    if (suppressClick) {
+      suppressClick = false;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
     const pop = $('goal-pop');
     if (pop.hidden) return;
-    if (event.target.closest('#goal-pop') || event.target.closest('#goal-chip')) return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target || target.closest('#goal-pop') || target.closest('#goal-chip')) return;
     toggleGoalPop(false);
-  });
+    if (target.closest('.scene') || target.closest('.dock')) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }, true);
   document.addEventListener('visibilitychange', () => {
     if (!state) return;
     if (document.hidden) { void persist(true); }
