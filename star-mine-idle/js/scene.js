@@ -299,7 +299,6 @@ export class MineScene {
     this.drawSurface(ctx, t)
     this.drawUnderground(ctx, t)
     this.drawLift(ctx, t)
-    this.drawPad(ctx, t)
     this.drawRefinery(ctx, t)
     this.drawAssembler(ctx, t)
     this.drawWarehouse(ctx, t)
