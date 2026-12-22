@@ -92,6 +92,22 @@ export class Engine {
     return { kind: 'miss', lane, note, part: 'tail' };
   }
 
+  // 暂停时解除物理按住：尾判按按住到期处理，暂停本身不扣分，
+  // 同时释放轨道，避免恢复后被上一根长按占住、按不出下一个音符。
+  releaseHeld() {
+    const results = [];
+    for (let lane = 0; lane < 4; lane += 1) {
+      const note = this.active[lane];
+      if (!note) continue;
+      this.active[lane] = null;
+      note.holding = false;
+      note.tail = 'perfect';
+      this.apply('perfect');
+      results.push({ kind: 'perfect', lane, note, part: 'tail' });
+    }
+    return results;
+  }
+
   update(time) {
     const results = [];
     for (let lane = 0; lane < 4; lane += 1) {

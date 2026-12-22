@@ -423,6 +423,8 @@ button {
 
 .lane {
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -852,6 +854,7 @@ button {
   font-size: 11.5px;
   color: #ffd9c8;
   z-index: 20;
+  pointer-events: none;
 }
 
 .toast[hidden] {

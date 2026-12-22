@@ -100,6 +100,26 @@ const mainSource = await readFile(new URL('src/main.mjs', root), 'utf8');
 assert.ok(/host\.storage\.get\(/.test(mainSource) && /host\.storage\.set\(/.test(mainSource), 'storage usage');
 assert.ok(/window\.elyaPet/.test(mainSource), 'public runtime api');
 
+// 输入与宿主交互：拖动区只允许 move；轨道是独立交互区且不参与窗口拖动
+const gestureRegions = [...html.matchAll(/<[^>]*data-elya-hit="drag"[^>]*>/g)].map((match) => match[0]);
+assert.equal(gestureRegions.length, 1, 'exactly one drag region');
+assert.match(gestureRegions[0], /data-elya-host-gestures="move"/, 'drag region keeps move');
+assert.match(gestureRegions[0], /class="brand"/, 'drag region is the header brand');
+assert.ok(!/data-elya-host-gestures/.test(mainSource), 'lanes never declare host gestures');
+assert.ok(/node\.dataset\.elyaHit = 'interactive'/.test(mainSource), 'lanes are interactive');
+assert.ok(!/lane[^\n]*addEventListener\('click'|lanes?\.addEventListener\('click'/.test(mainSource), 'lanes must not bind click');
+assert.ok(/setPointerCapture\(/.test(mainSource), 'lane captures its pointer');
+assert.ok(/lostpointercapture/.test(mainSource), 'lost capture releases the lane');
+assert.ok(/pointercancel/.test(mainSource), 'pointer cancel releases the lane');
+assert.ok(/event\.button !== 0/.test(mainSource), 'non-primary mouse buttons are ignored');
+assert.ok(/document\.addEventListener\('visibilitychange'/.test(mainSource), 'hidden document pauses');
+assert.ok(/addEventListener\('blur'/.test(mainSource), 'window blur pauses');
+assert.ok(/engine\.releaseHeld\(\)/.test(mainSource), 'pause releases held lanes');
+assert.ok(/relayout[\s\S]{0,160}surface\(\)/.test(mainSource), 'resize refreshes hit regions');
+const styles = await readFile(new URL('styles.css', root), 'utf8');
+assert.match(styles, /\.lane \{[^}]*touch-action: none/, 'lanes disable touch gestures');
+assert.match(styles, /\.toast \{[^}]*pointer-events: none/, 'toast never blocks taps');
+
 // 曲目：三首，各有旋律、和声、鼓点
 assert.equal(SONGS.length, 3);
 const summary = [];
@@ -168,6 +188,13 @@ assert.equal(holdEngine.release(hold.lane, hold.t + 0.05).kind, 'miss');
 const holdEngine2 = new Engine(chart);
 holdEngine2.press(hold.lane, hold.t);
 assert.equal(holdEngine2.release(hold.lane, hold.end - 0.01).kind, 'perfect');
+const pausedEngine = new Engine(chart);
+pausedEngine.press(hold.lane, hold.t);
+const released = pausedEngine.releaseHeld();
+assert.equal(released.length, 1, 'pause releases the active hold');
+assert.equal(released[0].kind, 'perfect', 'pause never costs the hold');
+assert.equal(pausedEngine.active[hold.lane], null, 'lane is free after pause');
+assert.equal(pausedEngine.press(hold.lane, hold.t + 0.05).kind, 'empty', 'no phantom hold after pause');
 
 // 存档：默认快照可往返，损坏数据被拒绝
 const snapshot = freshSnapshot();
@@ -191,6 +218,7 @@ console.log(JSON.stringify({
   locales: Object.keys(catalogs),
   textKeys: baseKeys.length,
   songs: summary,
-  judgement: { perfect: WINDOW.perfect, good: WINDOW.good, repeatPress: 'ignored', earlyHoldRelease: 'miss' },
+  judgement: { perfect: WINDOW.perfect, good: WINDOW.good, repeatPress: 'ignored', earlyHoldRelease: 'miss', pauseReleasesHold: 'perfect' },
+  input: { dragRegions: gestureRegions.length, hostGestures: 'move', pointerCapture: true, lostCapture: 'releases lane', nonPrimaryMouse: 'ignored', syntheticClickOnLanes: false, resizeInvalidatesRegions: true, toastBlocksTaps: false },
   storage: { roundTrip: true, rejectsCorrupt: true },
 }, null, 2));

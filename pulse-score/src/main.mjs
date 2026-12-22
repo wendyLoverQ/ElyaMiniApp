@@ -84,6 +84,8 @@ function icon(name) {
 }
 
 function surface() {
+  // 握手完成前宿主还没有交互面，此时上报没有意义。
+  if (!state.ready) return;
   if (host?.invalidateInteractionSurface) host.invalidateInteractionSurface();
 }
 
@@ -153,6 +155,8 @@ function renderHome() {
     list.append(item);
   }
   $('home-stats').textContent = `${t('totalPlays', { count: state.snapshot.plays })} · ${t('songCount', { count: SONGS.length })}`;
+  // 选曲卡片是重建的 DOM，必须让宿主重新采集命中区域，否则按钮位置会停留在旧节点上。
+  surface();
 }
 
 // ---------- 视图 ----------
@@ -297,7 +301,11 @@ function setSaveState(next, error) {
   const node = $('save-state');
   node.dataset.state = next;
   const labels = { saved: 'saved', saving: 'saving', failed: 'saveFailed', blocked: 'saveBlocked', off: 'saveOff' };
-  node.textContent = t(labels[next] || 'saved');
+  const label = t(labels[next] || 'saved');
+  if (node.textContent !== label) {
+    node.textContent = label;
+    surface();
+  }
   node.title = error ? String(error.code || error.message || '') : '';
 }
 
@@ -353,6 +361,7 @@ function buildLanes() {
     node.dataset.lane = String(lane);
     node.dataset.elyaHit = 'interactive';
     node.addEventListener('pointerdown', (event) => onPointerDown(event, lane));
+    node.addEventListener('lostpointercapture', onLostCapture);
     lanes.append(node);
   }
 }
@@ -360,10 +369,28 @@ function buildLanes() {
 function onPointerDown(event, lane) {
   const session = state.session;
   if (!session || session.mode !== 'running') return;
+  if (event.pointerType === 'mouse' && event.button !== 0) return;
   event.preventDefault();
   if (session.pointers.has(event.pointerId)) return;
+  try {
+    event.currentTarget.setPointerCapture(event.pointerId);
+  } catch (error) {
+    // 指针已失效时浏览器拒绝捕获；仍按轨道归属记录，抬起时由 pointerup 收尾。
+    if (!(error instanceof DOMException)) throw error;
+  }
   session.pointers.set(event.pointerId, lane);
   pressLane(lane, `p${event.pointerId}`);
+}
+
+// 捕获丢失与 pointerup 一样收尾：手指被系统取消、窗口切换或元素被遮挡时
+// 不能留下一直按住的轨道。
+function onLostCapture(event) {
+  const session = state.session;
+  if (!session) return;
+  const lane = session.pointers.get(event.pointerId);
+  if (lane === undefined) return;
+  session.pointers.delete(event.pointerId);
+  releaseLane(lane, `p${event.pointerId}`);
 }
 
 function onPointerRelease(event) {
@@ -628,8 +655,10 @@ function pauseSong() {
   session.frozen = state.audio.pause();
   session.mode = 'paused';
   clearInputs(session);
+  for (const result of session.engine.releaseHeld()) renderer.judge(result.kind, result.lane);
   cancelAnimationFrame(session.raf);
   showPausePanel();
+  updateHud();
   renderer.draw(session.frozen, {
     reduceMotion: state.hostSettings.reduceMotion,
     speed: state.snapshot.settings.speed,
@@ -666,9 +695,8 @@ function togglePause() {
     if (state.view === 'play') quitSong();
     return;
   }
-  if (session.mode === 'running') pauseSong();
+  if (session.mode === 'running' || session.mode === 'countdown') pauseSong();
   else if (session.mode === 'paused') void resumeSong();
-  else if (session.mode === 'countdown') quitSong();
 }
 
 function stopSession() {
@@ -985,10 +1013,13 @@ function bindEvents() {
   });
 
   const stage = $('stage');
-  if (typeof ResizeObserver === 'function') {
-    new ResizeObserver(() => { if (state.view === 'play') renderer.resize(); }).observe(stage);
-  }
-  window.addEventListener('resize', () => { if (state.view === 'play') renderer.resize(); });
+  // 宿主缩放或改变窗口尺寸后，游戏区与选曲区的位置都会变化，命中区域必须重算。
+  const relayout = () => {
+    if (state.view === 'play') renderer.resize();
+    surface();
+  };
+  if (typeof ResizeObserver === 'function') new ResizeObserver(relayout).observe(stage);
+  window.addEventListener('resize', relayout);
 }
 
 async function boot() {
