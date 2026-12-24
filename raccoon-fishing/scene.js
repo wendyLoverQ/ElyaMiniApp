@@ -7,7 +7,8 @@ const ease=x=>{x=sat(x);return x*x*(3-2*x)}
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-3.6,3.6,2.4,-2.4,.1,40)
 camera.position.set(0,5.16,10);camera.lookAt(0,1.55,0)
 let hitPixels,renderer,pose,shore,gear,refresh,signature='',lastHit=-Infinity
-function tackle(){
+let textures=[]
+async function tackle(){
  const rod=Array.from({length:14},(_,i)=>solid(scene,new T.CylinderGeometry(.043-i*.0021,.046-i*.0021,1,10),i<4?0x73391e:0xcf8539))
  const joints=rod.map((_,i)=>ball(scene,0,0,0,.051-i*.002,.051-i*.002,.051-i*.002,i%2?0xb15b2a:0xffcb70))
  const line=new T.Line(new T.BufferGeometry().setFromPoints(Array.from({length:25},()=>V())),new T.LineBasicMaterial({color:0xffefbd}))
@@ -20,12 +21,19 @@ function tackle(){
  solid(bob,new T.SphereGeometry(.119,20,12,0,pi*2,0,pi*.52),0xe44119).scale.y=1.24
  solid(bob,new T.CylinderGeometry(.017,.017,.12,8),0x963724,0,.17,0)
  const catchSprite=add(scene,new T.Sprite(new T.SpriteMaterial({transparent:true,depthWrite:false})))
- const textures=items.map((_,i)=>{
-  const el=new Image(292,192),tex=new T.Texture(el)
-  el.onload=()=>{tex.needsUpdate=true};el.onerror=()=>fail(Error('图鉴插画加载失败'))
-  el.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art(i))
-  tex.colorSpace=T.SRGBColorSpace;return tex
- })
+ textures=await Promise.all(items.map(async (_,i)=>{
+  const image=new Image()
+  image.src=illustrations[i]
+  await image.decode()
+  const tile=document.createElement('canvas')
+  tile.width=576;tile.height=384
+  tile.getContext('2d').drawImage(image,0,0,tile.width,tile.height)
+  const texture=new T.CanvasTexture(tile)
+  texture.colorSpace=T.SRGBColorSpace
+  texture.generateMipmaps=false
+  texture.minFilter=T.LinearFilter
+  return texture
+ }))
  const spray=Array.from({length:16},()=>ball(scene,0,0,0,.035,.065,.035,0xc1f6ff))
  return (t,now)=>{
   const job=state.cast,a=job?(now-job.start)*.001:99,left=job?Math.max(0,(job.end-now)*.001):99
@@ -61,10 +69,10 @@ function tackle(){
   catchSprite.visible=flick>.128
   if(catchSprite.visible){
    catchSprite.material.map=textures[index]
-   catchSprite.position.copy(hook).add(V(.044*sin(10*t),-.37,.05))
+   catchSprite.position.copy(hook).add(V(.044*sin(10*t),-.46,.05))
    catchSprite.material.rotation=.24*sin(9*t)
-   const scale=(.81+load*.45)*ease(flick*3)
-   catchSprite.scale.set(scale,scale*.66,1)
+   const scale=(1.16+load*.32)*ease(flick*3)
+   catchSprite.scale.set(scale,scale*2/3,1)
   }
   const splash=job?(left<1.03?sat((1.03-left)/.72):sat((a-1.39)/.68)):0
   spray.forEach((drop,i)=>{
@@ -118,7 +126,7 @@ async function start(){
  renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'})
  renderer.setSize(960,640,false)
  renderer.setClearColor(0,0)
- pose=await fisher(scene);shore=bank(scene);gear=tackle()
+ pose=await fisher(scene);shore=bank(scene);gear=await tackle()
  const record=await api.storage.get('river')
  state=record===undefined?{log:{},cast:null,last:null}:record
  if(!state||!state.log||!Object.hasOwn(state,'cast'))throw Error('存档格式错误')
@@ -127,6 +135,7 @@ async function start(){
  api.onDispose(()=>{
   disposed=true;epoch++;clearTimeout(timer);clearInterval(refresh);cancelAnimationFrame(frame)
   scene.traverse(m=>{m.geometry?.dispose();m.material?.map?.dispose();m.material?.dispose();m.skeleton?.dispose()})
+  textures.forEach(tex=>tex.dispose())
   renderer.dispose()
  })
  ready=true

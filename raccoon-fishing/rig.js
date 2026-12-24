@@ -39,12 +39,30 @@ function tail(parent,mesh){
   b.rotation.y=(i===0?-.39:0)+.056*Math.sin(t*1.7-i*.46)
  })
 }
+function painted(vertexColors,color=0xffffff){
+ const mat=new T.MeshLambertMaterial({vertexColors,color,side:T.DoubleSide})
+ mat.onBeforeCompile=shader=>{
+  shader.vertexShader='varying vec3 localPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n localPoint=position;')
+  shader.fragmentShader='varying vec3 localPoint;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+   float incidence=dot(normal,normalize(vec3(-.6,.79,.54)));
+   float key=.25*smoothstep(-.42,.64,incidence)+.75*smoothstep(-.15,.14,incidence);
+   float glint=pow(1.-clamp(normal.z,0.,1.),3.)*smoothstep(.0,.8,normal.y-.42*normal.x);
+   vec3 tint=mix(vec3(.55,.61,.73),vec3(1.06,1.0,.91),key);
+   float thread=sin(169.*localPoint.x+22.*sin(3.*localPoint.y)+12.*localPoint.z);
+   float grain=thread*sin(147.*localPoint.y+37.*localPoint.z);
+   vec3 basePaint=diffuseColor.rgb*tint*(1.+.035*grain);
+   outgoingLight=mix(basePaint,outgoingLight,.28)+vec3(.24,.166,.085)*glint;
+   #include <opaque_fragment>`)
+ }
+ return mat
+}
 function arm(scene,torso,s,paw){
  const shoulder=add(torso,new T.Bone(),s*.53,1.02,.095)
  const upper=add(scene,new T.Bone()),lower=add(upper,new T.Bone()),wrist=joint(scene,paw)
  const segment=(parent,r,color)=>solid(parent,new T.CapsuleGeometry(r,1-2*r,6,16),color,0,.5,0)
- const a=segment(upper,.192,0xaa6b46),b=segment(lower,.163,0x835036)
- ball(lower,0,0,0,.164,.166,.165,0x985936)
+ const a=segment(upper,.192,0xa68c77),b=segment(lower,.163,0x776053)
+ const tuft=ball(lower,0,0,0,.164,.166,.165,0x907766)
+ for(const part of [a,b,tuft])part.material=painted(false,part.material.color)
  function aim(bone,mesh,dir){
   mesh.scale.y=dir.length();mesh.position.y=mesh.scale.y/2
   bone.quaternion.setFromUnitVectors(up,dir.normalize())
@@ -64,9 +82,7 @@ function arm(scene,torso,s,paw){
 export async function fisher(scene){
  const {scene:model}=await new GLTFLoader().loadAsync('./fisher.glb')
  const parts=Object.fromEntries(model.children.map(m=>[m.name,m]))
- const ramp=new T.DataTexture(new Uint8Array([104,145,191,218,243,255]),6,1,T.RedFormat)
- ramp.needsUpdate=true
- const paint=new T.MeshToonMaterial({vertexColors:true,gradientMap:ramp,side:T.DoubleSide})
+ const paint=painted(true)
  for(const m of model.children)m.material=paint
  const seat=add(scene,new T.Group(),-1,.72,.12)
  seat.rotation.y=.37

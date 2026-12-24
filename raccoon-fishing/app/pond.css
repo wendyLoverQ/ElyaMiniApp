@@ -1,10 +1,12 @@
-*{box-sizing:border-box}body{margin:0;overflow:hidden;user-select:none;font:14px/1.45 "Microsoft YaHei",sans-serif;color:#473422;outline:none}canvas{width:100vw;height:100vh;display:block}body>*{position:absolute}button{font:inherit;cursor:pointer;border:none;background:none;color:inherit;padding:0}svg{display:block;width:100%;height:100%;overflow:visible}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;user-select:none;font:14px/1.45 "Microsoft YaHei",sans-serif;color:#473422;outline:none}canvas{width:100vw;height:100vh;display:block}body>*{position:absolute}button{font:inherit;cursor:pointer;border:none;background:none;color:inherit;padding:0}img{display:block;width:100%;height:100%;object-fit:contain}
 #hint,#clock,#error{bottom:12px;left:50%;transform:translateX(-50%);background:#293f3bee;padding:5px 13px;color:#fff5ce;border:1px solid #f9df9a;border-radius:20px;white-space:nowrap;font-size:13px;box-shadow:0 3px 7px #39271140}
 #clock{left:82%;bottom:36%;font:bold 15px Georgia;color:#fff3c9}#error{background:#822f24;white-space:normal;width:max-content;max-width:94%;z-index:6}
 aside,section{background:radial-gradient(ellipse at top,#fff9df,#f6e4ba);border:2px solid #72492e;box-shadow:inset 0 0 0 3px #fff1c8,inset 0 0 0 4px #c5a66b,0 5px 10px #38271540;border-radius:15px}
 aside{top:12px;right:10px;width:193px;padding:12px 14px;text-align:center;animation:arrive .36s ease-out}
 @keyframes arrive{from{transform:translateY(12px);opacity:0}}
-aside svg,article svg{height:76px;filter:drop-shadow(0 4px 2px #64421e28)}
+aside img,article img{height:94px;filter:drop-shadow(0 4px 2px #64421e28)}
 h3,b{font: bold 17px "SimSun",serif;margin:5px 0}p{margin:6px 0 0;font:13px/1.5 "Microsoft YaHei",sans-serif;text-align:left}
 small,footer{font-size:11px;color:#765739}section{inset:7px;padding:12px 16px}header,main,footer{display:flex;align-items:center;gap:10px}header{border-bottom:1px solid #bc9b60;height:32px}header b{letter-spacing:4px}header button{margin-left:auto;font-size:24px;width:32px}
 main{height:224px;gap:15px}nav{display:grid;grid-template-columns:repeat(4,49px);gap:4px}nav button{border:1px solid #c9b186;background:#ffffff45;border-radius:7px;height:39px;padding:2px;color:#9a8061}nav button:hover,nav button.active{background:#fff9d9;outline:2px solid #ab6738}article{flex:1;text-align:center}article h3{font-size:16px}article p{font-size:12px}footer{height:21px;border-top:1px solid #bc9b60;justify-content:space-between}
+
+article img{height:82px}nav img{filter:drop-shadow(0 2px 1px #3e2d2830)}aside img{background:radial-gradient(ellipse,#fffdf0 10%,transparent 70%)}

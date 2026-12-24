@@ -13,7 +13,7 @@ function surface(){
  api.setInteractionSurface({width:innerWidth,height:innerHeight,regions:book.hidden?[...panels,...regions]:panels})
 }
 function pick(event){
- const odds=items.map((it,i)=>[36,20,8,3][it[2]]*(state.log[i]?1:2.25)*(it[9]&&[weather,event,night?'night':''].includes(it[9])?4:1)*(event==='bell'&&i>=16?3:1));
+ const odds=items.map((it,i)=>[36,20,8,3][it[2]]*(state.log[i]?1:2.25)*(it[5]&&[weather,event,night?'night':''].includes(it[5])?4:1)*(event==='bell'&&i>=16?3:1));
  let v=Math.random()*odds.reduce((s,w)=>s+w,0);
  return odds.findIndex(w=>(v-=w)<0)
 }
