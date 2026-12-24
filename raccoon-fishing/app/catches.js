@@ -1,4 +1,4 @@
-const items = [
+export const items = [
 ['麦穗鱼','一粒米就能请来整条河的亲戚。',0,8,46],
 ['荷塘鲫','鱼鳞上粘着一片花瓣。春天也算一起钓上来了。',0,120,780],
 ['晚霞锦鲤','它游过的地方，太阳会晚下山一会儿。',1,500,3900],
@@ -20,5 +20,27 @@ const items = [
 ['渡鸦的发簪','王女用它挑开了城门的锁。史书说，那夜无人逃出。',2],
 ['末班渡船的铜铃','铃里藏着一张船票，背面是两行歪歪扭扭的小字。「两人。已过河。」',3]
 ];
-const colors=['#587969','#247d98','#9160ad','#be7026'];
-const ranks=['寻常','少见','珍稀','传说'];
+export const colors=['#517c73','#267e9a','#8361ac','#b77a25'];
+const english=[
+ ['Rice minnow','One grain of rice invites the whole river to dinner.'],
+ ['Lotus crucian','A petal clings to its scales. A little spring came home with it.'],
+ ['Sunset koi','Where it swims, the sun sets just a little later.'],
+ ['Rain-thread trout','That pink stripe is a rainbow the rain forgot to put away.'],
+ ['Moss catfish','Its whiskers know the riverbed better than any signpost.'],
+ ['A fish on holiday','It strongly objects to this unexpected return to work.'],
+ ['Glass moonfish','Last night’s moon is still visible through its belly.'],
+ ['Reedflower betta','It duelled its reflection all afternoon. Both insist they won.'],
+ ['Lantern angler','Its lamp shines for fish afraid of the dark.'],
+ ['Frost-crowned sturgeon','A new scale each year. The one by its tail has yet to see winter.'],
+ ['Star-river whale','When it rolls over, a child across the river makes a wish.'],
+ ['Golden ferry dragon','It still guides lost paper boats to the far bank.'],
+ ['A tear-soaked romance','The last page dissolved. Perhaps in river water; perhaps in tears.'],
+ ['The left travelling boot','The sole is worn through. Inside is an unused ticket home.'],
+ ['Tomorrow’s resignation','Dated tomorrow. The handwriting looks strangely familiar.'],
+ ['A jar of moonlight','“Open on a cloudy day,” says the lid. Summer insects sing inside.'],
+ ['The nameless knight’s sword','A faint waterline marks the hilt. That year the flood reached the gate.'],
+ ['The unsent ring','Two names inside. One has faded; the other is Raven.'],
+ ['Raven’s hairpin','A princess used it to open the gate. History says nobody escaped.'],
+ ['The last ferry bell','A ticket lies inside. On its back: “Two passengers. Safely across.”']
+];
+export function catchInfo(index,chinese){return chinese?items[index].slice(0,2):english[index];}

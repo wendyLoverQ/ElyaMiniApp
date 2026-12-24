@@ -1,3 +1,4 @@
+import {items} from './catches.js';
 function renderCatch(i){
  const ink='#392d39',ivory='#fff5ca',ice='#c2ffff',gold='url(#brass)',ocean='url(#jade)',ruby='url(#ruby)',steel='url(#silver)',body='url(#body)',fin='url(#fin)'
  const path=(d,fill='none',stroke=ink,w=1.65)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'"/>'
@@ -89,5 +90,5 @@ function relicArt(i,{path:p,line:l,dot:d,glow,repeat,ink,ivory,ice,gold,ocean,ru
  case 19:return d(72,16,13,ink)+d(72,16,10,gold)+d(72,16,5,'#66352a')+d(72,77,13,leather)+p('M28 72Q42 64 42 45Q42 21 72 21Q101 21 102 46Q102 63 118 72Z',gold)+p('M44 43Q71 48 100 43L104 58Q74 64 40 58Z',ocean)+repeat(6,j=>p('M'+(45+j*9)+' 51l4 -4 4 5 -4 4Z',gold,'#72422c',.7))+p('M28 68Q74 74 117 68L123 78Q76 85 22 78Z',gold)+l('M48 38Q56 27 69 28M32 74L78 77',ivory,2)+p('M87 19Q108 1 125 21L102 22L121 43L104 38Z',ruby)+p('M45 62l9 -3 6 3 8 -1 -5 6 -15 -1Z','#549788','none')+glow(87,34,.7)
  }
 }
-const illustrations=items.map((_,i)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(renderCatch(i)))
-function art(i){return '<img alt="" src="'+illustrations[i]+'">'}
+export const illustrations=items.map((_,i)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(renderCatch(i)))
+export function art(i){return '<img alt="" src="'+illustrations[i]+'">'}

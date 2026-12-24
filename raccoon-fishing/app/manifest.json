@@ -1,61 +1,28 @@
 {
-  "title": "浣熊钓鱼模拟器",
+  "title": "河畔拾遗 · 浣熊钓鱼",
   "type": "web-pet",
   "entry": "index.html",
   "preview": "preview.png",
-  "width": 480,
-  "height": 320,
+  "width": 640,
+  "height": 420,
   "storageScope": "instance",
-  "permissions": [
-    "networkAccess"
-  ],
-  "network": {
-    "origins": [
-      "https://geocoding-api.open-meteo.com",
-      "https://api.open-meteo.com"
-    ]
-  },
+  "permissions": ["keyboardSpace", "networkAccess"],
+  "network": {"origins": ["https://geocoding-api.open-meteo.com", "https://api.open-meteo.com"]},
   "operationGuide": [
-    {
-      "zh-CN": "点击浣熊聚焦，按一次空格抛竿，倒计时结束自动收竿。右键翻开或收起图鉴，拖尾巴移动。",
-      "en": "Click the raccoon to focus, then press Space once. Reeling is automatic. Right-click for the journal. Drag the tail to move."
-    },
-    {
-      "zh-CN": "实时天气需允许网络访问并填写城市名。城市名与城市坐标会发送给 Open-Meteo。",
-      "en": "Live weather requires network permission. The chosen city and its coordinates are sent to Open-Meteo."
-    }
+    {"zh-CN": "浣熊自动下竿。咬钩提示出现时按空格拉杆；亮起的时间段可获得漂亮收获。错过会自动开始下一竿。", "en": "Casts are automatic. Press Space at the bite cue. Pull in the bright window for a perfect catch. Missed bites start another cast."},
+    {"zh-CN": "允许资源的「空格键」权限即可不聚焦拉杆。macOS 还需为 Elya 开启系统「输入监视」权限。", "en": "Allow Space in this resource's permissions to reel without focus. macOS also requires Input Monitoring for Elya."},
+    {"zh-CN": "空格只被监听，不被拦截，前台软件也会收到。打字时可点「歇一会儿」。系统授权后若仍未就绪，可点击「重新连接键盘」。", "en": "Your foreground app still receives Space. Pause here while typing. After granting system access, use Reconnect keyboard if needed."},
+    {"zh-CN": "点击「翻开手记」或右键查看二十种图鉴、渡船故事与营地。阅历可打磨钓竿，纪念章会丰富营地。翻阅时暂停垂钓。", "en": "Open the journal or right-click for twenty discoveries, a ferry story and camp rewards. Spend experience on rods. Reading pauses fishing."},
+    {"zh-CN": "拖尾巴移动；点击音效按钮开启轻柔提示音。实时天气为可选项，不联网也能集齐全部图鉴。", "en": "Drag the tail to move. Click the sound button for gentle cues. Live weather is optional; every entry can be collected offline."},
+    {"zh-CN": "实时天气需要网络授权及城市名。城市与坐标会发送给 Open-Meteo。", "en": "Live weather needs network permission and a city. The chosen city and coordinates are sent to Open-Meteo."}
   ],
   "settings": [
-    {
-      "key": "city",
-      "type": "text",
-      "label": {
-        "zh-CN": "天气城市 · Open-Meteo",
-        "en": "Weather city · Open-Meteo"
-      },
-      "default": ""
-    }
+    {"key": "city", "type": "text", "label": {"zh-CN": "实时天气城市 · Open-Meteo", "en": "Live-weather city · Open-Meteo"}, "default": ""},
+    {"key": "sound", "type": "boolean", "label": {"zh-CN": "允许轻柔钓鱼音效（点击音效按钮启用）", "en": "Allow gentle sounds (click the sound button to start)"}, "default": true},
+    {"key": "reducedMotion", "type": "boolean", "label": {"zh-CN": "减少环境动态效果", "en": "Reduce ambient motion"}, "default": false}
   ],
   "presentation": {
-    "viewport": {
-      "preferredWidth": 480,
-      "preferredHeight": 320,
-      "minWidth": 480,
-      "minHeight": 320,
-      "maxWidth": 480,
-      "maxHeight": 320,
-      "resize": "none",
-      "aspectRatio": "preserve"
-    },
-    "visualScale": {
-      "owner": "host",
-      "default": 1,
-      "min": 0.5,
-      "max": 2.5,
-      "gestures": [
-        "scale-wheel",
-        "scale-hold"
-      ]
-    }
+    "viewport": {"preferredWidth": 640, "preferredHeight": 420, "minWidth": 640, "minHeight": 420, "maxWidth": 640, "maxHeight": 420, "resize": "none", "aspectRatio": "preserve"},
+    "visualScale": {"owner": "host", "default": 1, "min": 0.5, "max": 2.5, "gestures": ["scale-wheel", "scale-hold"]}
   }
 }

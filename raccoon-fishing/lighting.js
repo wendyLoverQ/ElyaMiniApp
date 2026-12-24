@@ -1,79 +1,92 @@
 import * as T from 'three'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 
+// Claude Code / Claude / claude-ferry-astra-max[1m] — Keep transparent, planar river reflections and soft leaf shadows synchronized with the real viewport.
 export function lightRig(renderer,scene,camera){
- const pmrem=new T.PMREMGenerator(renderer)
- const studio=new RoomEnvironment()
+ const pmrem=new T.PMREMGenerator(renderer),studio=new RoomEnvironment()
  const env=pmrem.fromScene(studio,.052)
  studio.dispose();pmrem.dispose()
- scene.environment=env.texture
- scene.environmentIntensity=.33
- renderer.shadowMap.enabled=true
- renderer.shadowMap.type=T.PCFSoftShadowMap
- renderer.shadowMap.autoUpdate=false
- const sun=scene.getObjectByName('Sun')
+ scene.environment=env.texture;scene.environmentIntensity=.31
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false
+ const sun=scene.getObjectByName('Sun'),water=scene.getObjectByName('River'),biteCue=scene.getObjectByName('BiteSignal')
+ if(!sun||!water)throw Error('RIVER_LIGHTING_INCOMPLETE')
  sun.castShadow=true
- Object.assign(sun.shadow.camera,{left:-4.4,right:4.4,top:4.4,bottom:-4.4,near:.2,far:21})
- sun.shadow.camera.updateProjectionMatrix()
- sun.shadow.mapSize.set(1024,1024)
+ Object.assign(sun.shadow.camera,{left:-4.4,right:4.4,top:4.4,bottom:-4.4,near:.2,far:24})
+ sun.shadow.camera.updateProjectionMatrix();sun.shadow.mapSize.set(1024,1024)
  sun.shadow.bias=-.00026;sun.shadow.normalBias=.012;sun.shadow.radius=2.2
  const filter=new T.InstancedMesh(new T.SphereGeometry(1,8,5),new T.MeshBasicMaterial({colorWrite:false,depthWrite:false}),54)
  const twig=new T.Object3D()
  for(let j=0;j<filter.count;j++){
   const a=j*2.395,r=1.38+(j%12)*.23
   twig.position.set(Math.cos(a)*r,4.91+.28*Math.sin(a),Math.sin(a)*r+.84)
-  twig.scale.set(.21+.086*Math.cos(11*j),.015,.135)
-  twig.rotation.y=a;twig.updateMatrix();filter.setMatrixAt(j,twig.matrix)
+  twig.scale.set(.21+.086*Math.cos(11*j),.015,.135);twig.rotation.y=a
+  twig.updateMatrix();filter.setMatrixAt(j,twig.matrix)
  }
- filter.castShadow=true;filter.frustumCulled=false
- scene.add(filter)
- const water=scene.getObjectByName('River')
+ filter.castShadow=true;filter.frustumCulled=false;scene.add(filter)
  scene.traverse(m=>{
   if(!m.isMesh||m===water||m.material.transparent||m.isSprite)return
   m.castShadow=true;m.receiveShadow=true
  })
- const reflection=new T.WebGLRenderTarget(480,320,{type:T.HalfFloatType,depthBuffer:true})
- const mirror=camera.clone()
- mirror.position.y=-camera.position.y
- mirror.lookAt(0,-1.55,0)
- mirror.updateMatrixWorld()
+ const reflection=new T.WebGLRenderTarget(480,315,{type:T.HalfFloatType,depthBuffer:true})
+ const mirror=camera.clone(),direction=new T.Vector3(),target=new T.Vector3()
+ const clip=new T.Plane(new T.Vector3(0,1,0),-.025)
  const uniforms=water.material.uniforms
- uniforms.reflection={value:reflection.texture}
- uniforms.projectMirror={value:new T.Matrix4().multiplyMatrices(mirror.projectionMatrix,mirror.matrixWorldInverse)}
+ uniforms.reflection={value:reflection.texture};uniforms.projectMirror={value:new T.Matrix4()}
  let last=-Infinity
+ function alignMirror(){
+  mirror.copy(camera,false)
+  mirror.position.copy(camera.position);mirror.position.y*=-1
+  mirror.up.copy(camera.up);mirror.up.y*=-1
+  camera.getWorldDirection(direction);target.copy(camera.position).add(direction);target.y*=-1
+  mirror.lookAt(target);mirror.updateMatrixWorld()
+  uniforms.projectMirror.value.multiplyMatrices(mirror.projectionMatrix,mirror.matrixWorldInverse)
+ }
  return {
-  render(stamp,moving){
-   if(stamp-last>=(moving?62:116)){
+  resize(width,height){
+   const w=Math.max(1,Math.min(480,Math.round(width*.75))),h=Math.max(1,Math.round(w*height/width))
+   reflection.setSize(w,h);alignMirror();last=-Infinity
+  },
+  render(stamp,moving,time,reducedMotion){
+   if(stamp-last>=(moving?83:150)){
     last=stamp
-    filter.rotation.y=.044*Math.sin(stamp*.00071)
-    filter.position.x=.084*Math.sin(stamp*.00138)
-    renderer.shadowMap.needsUpdate=true
-    water.visible=false
-    renderer.setRenderTarget(reflection)
-    renderer.render(scene,mirror)
-    renderer.setRenderTarget(null)
-    water.visible=true
+    filter.rotation.y=.044*Math.sin(time*.71)*(reducedMotion?.12:1)
+    filter.position.x=.084*Math.sin(time*1.38)*(reducedMotion?.12:1)
+    renderer.shadowMap.needsUpdate=true;alignMirror()
+    const previousTarget=renderer.getRenderTarget(),previousClipping=renderer.clippingPlanes,cueVisible=biteCue?.visible
+    water.visible=false;if(biteCue)biteCue.visible=false
+    try{
+     renderer.clippingPlanes=[clip];renderer.setRenderTarget(reflection);renderer.clear();renderer.render(scene,mirror)
+    }finally{
+     renderer.setRenderTarget(previousTarget);renderer.clippingPlanes=previousClipping;water.visible=true
+     if(biteCue)biteCue.visible=cueVisible
+    }
    }
    renderer.render(scene,camera)
   },
-  dispose(){env.dispose();reflection.dispose();sun.shadow.dispose()}
+  dispose(){scene.environment=null;env.dispose();reflection.dispose();sun.shadow.dispose()}
  }
 }
 
+// Claude Code / Claude / claude-ferry-astra-max[1m] — Displace only the finite water patch; ripple rings stay attached to the supplied lure coordinates.
 export const riverVertex=`
-uniform float time;
+uniform float time,wind,power,splash;
+uniform vec2 lure;
 uniform mat4 projectMirror;
 varying vec2 point;
 varying vec4 reflectionCoord;
 void main(){
  vec3 p=position;
  point=p.xy;
- p.z=.012*sin(p.x*6.+time*2.)+.009*cos(p.y*8.-time);
+ float distanceToLure=length(p.xy-lure);
+ p.z=(.008*sin(p.x*6.+time*1.7)+.007*cos(p.y*8.-time))*(.45+.55*wind);
+ p.z+=.006*sin(distanceToLure*26.-time*7.)*(power+splash)*exp(-distanceToLure*2.4);
  reflectionCoord=projectMirror*modelMatrix*vec4(p,1.);
  gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
 }`
+
+// Claude Code / Claude / claude-ferry-astra-max[1m] — Layer refracted pebbles, caustics, fish approach, weather rings and lantern reflections without filling transparent corners.
 export const riverFragment=`
-uniform float time,power,dark,rain,fish,daylight;
+uniform float time,power,dark,rain,fish,daylight,wind,haze,splash,lantern;
 uniform vec2 lure;
 uniform sampler2D reflection;
 varying vec2 point;
@@ -98,14 +111,16 @@ vec2 cell(vec2 p){
 void main(){
  vec2 p=point;
  float t=time;
- float r=length(p/vec2(3.35,2.29))+.018*sin(6.*p.x+3.*p.y)+.014*cos(11.*p.y+t);
+ float r=length(p/vec2(3.35,2.29))+.018*sin(6.*p.x+3.*p.y)+.009*cos(11.*p.y+t*.7);
  if(r>1.)discard;
- vec2 wave=vec2(sin(p.y*19.+t*2.1+sin(p.x*4.+t)),cos(p.x*8.-t*1.2+cos(p.y*12.+t)));
+ vec2 wave=vec2(sin(p.y*19.+t*1.5+sin(p.x*4.+t*.7)),cos(p.x*8.-t*.9+cos(p.y*12.+t*.7)));
+ wave*=.58+.42*wind;
  float d=length(p-lure);
  float ring=(1.-smoothstep(.01,.085,abs(fract(d*3.-t*1.35)-.51)))*(1.-smoothstep(.05,.98,d))*power;
+ ring+=(1.-smoothstep(.005,.06,abs(fract(d*2.4-t*1.1)-.5)))*splash*(1.-smoothstep(.1,1.1,d));
  vec2 q=p*2.7;
  float u=fract(t*1.8+hash(floor(q))*79.);
- ring+=rain*(1.-smoothstep(.0,.048,abs(length(fract(q)-.5)-u*.45)))*(1.-u);
+ ring+=rain*(1.-smoothstep(.0,.048,abs(length(fract(q)-.5)-u*.45)))*(1.-u)*.6;
  vec2 refracted=p+wave*.023;
  vec2 pebble=cell(refracted*vec2(5.5,6.3));
  vec3 gravel=mix(vec3(.105,.23,.226),vec3(.71,.65,.414),pebble.y)*(.49+.51*(1.-smoothstep(.025,.247,pebble.x)));
@@ -117,12 +132,19 @@ void main(){
  float body=length(fp*vec2(3.5,8.6));
  float tail=abs(fp.y-.058*sin(t*13.))-.41*(-fp.x-.15);
  float silhouette=min(smoothstep(.66,1.,body),max(smoothstep(-.025,.025,tail),smoothstep(.34,.41,-fp.x)));
- col*=1.-.58*smoothstep(0.,.1,fish)*(1.-silhouette);
- vec2 uv=reflectionCoord.xy/reflectionCoord.w*.5+.5+wave*vec2(.0038,.009)+vec2(.002,ring*.014);
+ col*=1.-.55*smoothstep(.06,.5,fish)*(1.-silhouette);
+ vec2 uv=reflectionCoord.xy/reflectionCoord.w*.5+.5+wave*vec2(.0038,.009)+vec2(.002,ring*.010);
  vec4 mirrored=texture2D(reflection,clamp(uv,.001,.999));
- col=mix(col,mirrored.rgb*vec3(.84,.955,.96),mirrored.a*.57);
+ col=mix(col,mirrored.rgb*vec3(.84,.955,.96),mirrored.a*.59);
  col=mix(col,vec3(.026,.088,.173)+col*.34,dark);
  float glint=smoothstep(1.67,1.99,wave.x+wave.y)*smoothstep(-1.3,2.,p.x);
- col+=vec3(1.,.93,.71)*(ring*.78+.47*smoothstep(.965,.983,r)+glint*(.4+.48*daylight));
+ col+=vec3(1.,.93,.71)*(ring*.61+.28*smoothstep(.965,.983,r)+glint*(.12+.37*daylight));
+ float moonPath=exp(-pow((p.x-1.12+wave.x*.13)*2.2,2.))*smoothstep(-.5,1.9,p.y);
+ col+=vec3(.23,.39,.51)*moonPath*dark*pow(.5+.5*sin(p.y*31.+t*.7),10.)*.36;
+ float lamplight=exp(-length((p-vec2(.34,.98))*vec2(3.,1.6)));
+ col+=vec3(.62,.33,.08)*lamplight*lantern*(.65+.35*sin(p.y*24.+t));
+ col=mix(col,mix(vec3(.52,.68,.64),vec3(.20,.32,.40),dark),haze*.31);
  gl_FragColor=vec4(col,(1.-smoothstep(.975,1.,r))*.987);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
 }`

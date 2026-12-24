@@ -24,9 +24,11 @@ function joint(parent,child){
  bone.name='joint_'+child.name
  add(bone,child);return bone
 }
+// Claude Code / Claude / claude-ferry-astra-max[1m] — Preserve the painted tail mesh while giving its eight-joint silhouette readable emotional motion.
 function tail(parent,mesh){
  const geo=mesh.geometry,indices=[],weights=[],bones=[]
  const skin=add(parent,new T.SkinnedMesh(geo,mesh.material),-.37,.325,-.19)
+ skin.name='FisherTail'
  for(let i=0;i<=8;i++)bones.push(add(i?bones[i-1]:skin,new T.Bone(),i?-2.31/8:0))
  for(let i=0;i<geo.attributes.position.count;i++){
   const d=sat(-geo.attributes.position.getX(i)/2.31)*8,j=Math.min(7,Math.floor(d))
@@ -35,9 +37,10 @@ function tail(parent,mesh){
  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(indices,4))
  geo.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4))
  skin.updateWorldMatrix(true,true);skin.bind(new T.Skeleton(bones));skin.frustumCulled=false
- return t=>bones.forEach((b,i)=>{
-  b.rotation.z=(i===0?.025:-.274)+.038*Math.sin(t*2.2-i*.58)
-  b.rotation.y=(i===0?-.32:.026)+.056*Math.sin(t*1.7-i*.46)
+ return (t,energy,miss,motion)=>bones.forEach((b,i)=>{
+  const excitement=.056+.067*energy
+  b.rotation.z=(i===0?.025:-.274)+.038*Math.sin(t*2.2-i*.58)*motion+(i===0?.09:-.014)*miss
+  b.rotation.y=(i===0?-.32:.026)+excitement*Math.sin(t*(1.7+energy*1.8)-i*.46)*motion
  })
 }
 function painted(vertexColors,color=0xffffff){
@@ -76,41 +79,53 @@ function arm(scene,torso,s,paw){
   wrist.rotation.set(roll+s*.09,-s*.12,angle,'ZXY')
  }
 }
+// Claude Code / Claude / claude-ferry-astra-max[1m] — Animate the existing sculpt with anticipation, strain, delight and disappointment; never decide a catch outcome here.
 export async function fisher(scene){
  const {scene:model}=await new GLTFLoader().loadAsync('./fisher.glb')
  const parts=Object.fromEntries(model.children.map(m=>[m.name,m]))
- const paint=painted(true)
+ for(const name of ['Torso','Head','Hat','Smile','Tail','EyeL','EyeR','EarL','EarR','FootL','FootR','PawL','PawR']){
+  if(!parts[name])throw Error('FISHER_MODEL_PART_MISSING: '+name)
+ }
+ const paint=painted(true),originalMaterials=new Set()
  for(const m of model.children){
+  for(const material of Array.isArray(m.material)?m.material:[m.material])if(material)originalMaterials.add(material)
   m.material=paint
   if(m.name.startsWith('Eye'))m.material=new T.MeshPhysicalMaterial({vertexColors:true,clearcoat:.63,clearcoatRoughness:.19,roughness:.31,side:T.DoubleSide})
  }
+ originalMaterials.forEach(material=>material.dispose())
  const seat=add(scene,new T.Group(),-1,.72,.12)
  seat.rotation.y=.29
  const torso=joint(seat,parts.Torso),head=joint(torso,parts.Head),hat=joint(head,parts.Hat),mouth=joint(head,parts.Smile)
+ head.name='FisherHead'
  const wag=tail(seat,parts.Tail)
  const sides=['L','R'].map((k,i)=>({
   s:i*2-1,eye:joint(head,parts['Eye'+k]),ear:joint(head,parts['Ear'+k]),
   foot:joint(seat,parts['Foot'+k]),reach:arm(scene,torso,i*2-1,parts['Paw'+k])
  }))
- return function pose(t,cast,jerk,haul,show,load,junk,angle,pivot,dir,idle){
-  const breathe=Math.sin(t*2.32),blink=Math.exp(-Math.pow(((t%4.67)-.23)/.061,2))
-  const yawn=idle?Math.max(0,Math.sin(t*.39))**39:0
-  const curious=idle?Math.sin(t*.8)*Math.pow(Math.max(0,Math.sin(t*.54)),6):0
-  torso.rotation.x=.028+.022*breathe-.21*cast+.19*jerk-(.13+.1*load)*haul-.048*show
-  torso.rotation.z=.025*Math.sin(t*1.7)+.069*haul-.068*jerk
-  torso.scale.y=1+.012*breathe
-  head.rotation.set(.103+.045*Math.sin(t*1.34)-.21*cast+.095*jerk-.15*show-.23*yawn,
-   .18+.058*Math.sin(t*.9)-.33*show+.09*cast-.27*curious,.04*Math.sin(t*1.32)+(junk?.24:-.105)*show-.07*jerk)
-  mouth.scale.y=.12+.85*yawn+.86*jerk+(junk?0:1.19)*show
-  hat.rotation.z=-.08+.035*Math.sin(t*2)+.09*jerk+.036*curious
-  wag(t)
+ return function pose(t,{cast,jerk,haul,show,miss,load,junk,angle,pivot,dir,idle,reducedMotion,celebration,frozen}){
+  const motion=reducedMotion?.22:1
+  const breathe=Math.sin(t*2.32),blink=Math.exp(-Math.pow(((t%4.67)-.23)/.071,2))
+  const yawn=idle&&!frozen&&!reducedMotion?Math.max(0,Math.sin(t*.39))**39:0
+  const curious=idle&&!frozen?Math.sin(t*.8)*Math.pow(Math.max(0,Math.sin(t*.54)),6)*motion:0
+  seat.position.y=.72+celebration
+  seat.rotation.y=.29-.025*show+.024*miss
+  torso.rotation.x=.028+.018*breathe*motion-.21*cast+.19*jerk-(.13+.1*load)*haul-.048*show+.12*miss
+  torso.rotation.z=.020*Math.sin(t*1.7)*motion+.069*haul-.068*jerk-.045*miss
+  torso.scale.y=1+.01*breathe*motion-.035*miss
+  head.rotation.set(.103+.035*Math.sin(t*1.34)*motion-.21*cast+.095*jerk-.15*show-.23*yawn+.22*miss,
+   .18+.05*Math.sin(t*.9)*motion-.33*show+.09*cast-.27*curious+.13*jerk,
+   .033*Math.sin(t*1.32)*motion+(junk?.24:-.105)*show-.07*jerk-.14*miss)
+  mouth.scale.y=.12+.85*yawn+.86*jerk+(junk?.23:1.19)*show-.08*miss
+  hat.rotation.z=-.08+.03*Math.sin(t*2)*motion+.09*jerk+.036*curious-.045*miss
+  wag(t,show+jerk*.4,miss,motion)
   for(const {s,eye,ear,foot,reach} of sides){
-   eye.scale.y=Math.max(.043,(1-blink)*(1-.9*yawn)*(1-.62*show*Number(junk))+.08*jerk)
+   eye.scale.y=Math.max(.043,(1-blink)*(1-.9*yawn)*(1-.5*show*Number(junk))*(1-.48*miss)+.10*jerk)
    eye.position.y=.005-.046*(1-eye.scale.y)
-   eye.rotation.z=s*.08*show*(junk?-1:1)
-   eye.position.x=s*.401+.007*Math.sin(t*.9)+.006*(1-show)
-   ear.rotation.z=s*(-.06+.19*jerk+.15*show+.22*Math.max(0,Math.cos(t*2.13+s))**26)
-   foot.rotation.x=.11*Math.sin(t*2+s)+.32*haul+.13*show*Math.sin(t*8+s)
+   eye.rotation.z=s*(.08*show*(junk?-1:1)-.11*miss)
+   eye.position.x=s*.401+.006*Math.sin(t*.9)*motion+.008*jerk
+   ear.rotation.z=s*(-.06+.21*jerk+.17*show-.16*miss+.14*Math.max(0,Math.cos(t*2.13+s))**26*motion)
+   foot.rotation.x=.085*Math.sin(t*2+s)*motion+.32*haul+.16*show*Math.sin(t*7+s)*motion-.12*miss
+   foot.rotation.z=s*(.018+.06*show)
    reach(pivot.clone().addScaledVector(dir,s*.307),angle)
   }
  }
