@@ -1,5 +1,6 @@
 const $=s=>document.querySelector(s), api=window.elyaPet, canvas=$('canvas');
 const book=$('#book'), card=$('#catch'), clock=$('#clock'), hint=$('#hint'), error=$('#error');
+let weatherHour
 let state, busy=false, ready=false, city='',weather='',statusText='',epoch=0,night=false,selected=0,regions=[],timer,frame,previous=0,receiptUntil=0,hintUntil=0,disposed=false;
 const mass=g=>g>=1000?(g/1000).toFixed(2)+' kg':g+' g';
 const count=()=>Object.keys(state.log).length;
@@ -94,11 +95,12 @@ async function updateWeather(){
   const data=await request('https://geocoding-api.open-meteo.com/v1/search?count=1&language=zh&name='+encodeURIComponent(city));
   if(id!==epoch)return;
   const place=data.results?.[0];if(!place)throw Error('找不到城市');
-  const {current}=await request('https://api.open-meteo.com/v1/forecast?latitude='+place.latitude+'&longitude='+place.longitude+'&current=temperature_2m,weather_code,is_day');
+  const {current}=await request('https://api.open-meteo.com/v1/forecast?latitude='+place.latitude+'&longitude='+place.longitude+'&timezone=auto&current=temperature_2m,weather_code,is_day');
   if(id!==epoch)return;
   const code=current.weather_code;
   if(!Number.isFinite(code)||!Number.isFinite(current.temperature_2m))throw Error('天气数据异常');
   weather=(code>=71&&code<=77)||code===85||code===86?'snow':code>=51?'rain':code>=45?'fog':code>=2?'cloud':'sun';
+  weatherHour=Number(current.time.slice(11,13))+Number(current.time.slice(14,16))/60
   night=current.is_day===0;
   statusText=place.name+' '+({rain:'雨',snow:'雪',fog:'雾',cloud:'多云',sun:'晴'})[weather]+' '+current.temperature_2m+'°C · Open-Meteo'
  }catch(e){if(id!==epoch)return;console.error(e);statusText='天气不可用 · '+e.message}

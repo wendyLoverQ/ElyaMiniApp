@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
-    <InformationalVersion>2026.12.25.3.36</InformationalVersion>
-    <AssemblyVersion>2026.12.25.36</AssemblyVersion>
-    <FileVersion>2026.12.25.36</FileVersion>
+    <InformationalVersion>2026.12.25.4.37</InformationalVersion>
+    <AssemblyVersion>2026.12.25.37</AssemblyVersion>
+    <FileVersion>2026.12.25.37</FileVersion>
   </PropertyGroup>
 </Project>
