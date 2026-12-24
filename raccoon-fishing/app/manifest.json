@@ -2,7 +2,7 @@
   "title": "浣熊钓鱼模拟器",
   "type": "web-pet",
   "entry": "index.html",
-  "preview": "shore.png",
+  "preview": "preview.png",
   "width": 480,
   "height": 320,
   "storageScope": "instance",

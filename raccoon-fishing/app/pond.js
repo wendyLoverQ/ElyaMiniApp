@@ -1,7 +1,5 @@
-const $=s=>document.querySelector(s), api=window.elyaPet, canvas=$('canvas'), c=canvas.getContext('2d');
+const $=s=>document.querySelector(s), api=window.elyaPet, canvas=$('canvas');
 const book=$('#book'), card=$('#catch'), clock=$('#clock'), hint=$('#hint'), error=$('#error');
-const img=new Image(),plate=document.createElement('canvas'),base=plate.getContext('2d');
-plate.width=1536;plate.height=1024;
 let state, busy=false, ready=false, city='',weather='',statusText='',epoch=0,night=false,selected=0,regions=[],timer,frame,previous=0,receiptUntil=0,hintUntil=0,disposed=false;
 const mass=g=>g>=1000?(g/1000).toFixed(2)+' kg':g+' g';
 const count=()=>Object.keys(state.log).length;
@@ -13,25 +11,6 @@ function surface(){
  const {x,y,width,height}=el.getBoundingClientRect();return {shape:'rect',action:'interactive',x,y,width,height}
  });
  api.setInteractionSurface({width:innerWidth,height:innerHeight,regions:book.hidden?[...panels,...regions]:panels})
-}
-function prepare(){
- base.drawImage(img,0,0);
- const pixels=base.getImageData(0,0,1536,1024).data;
- for(let y=0;y<320;y+=5){
-  let start=-1,last='';
-  for(let x=0;x<=480;x+=4){
-   const visible=x<480&&!(x>=292&&y<108)&&!(x>=400&&y<196)&&pixels[(Math.floor((y+2)*3.2)*1536+Math.floor((x+2)*3.2))*4+3]>100;
-   const action=visible?(x<110&&y>108&&y<210?'drag':'interactive'):'';
-   if(action!==last){
-    if(last)regions.push({shape:'rect',action:last,x:start,y,width:x-start,height:5,hostGestures:last==="drag"?["move","scale-wheel","scale-hold"]:["scale-wheel"]});
-    start=x;last=action
-   }
-  }
- }
- base.clearRect(939,0,597,345);
- base.clearRect(1281,337,100,291);
- base.save();base.beginPath();base.moveTo(1286,622);base.lineTo(1297,622);base.lineTo(1280,752);base.lineTo(1266,752);base.closePath();base.clip();base.drawImage(img,1245,622,38,132,1264,622,38,132);base.restore();
- base.save();base.beginPath();base.ellipse(1268,778,34,38,.20,0,Math.PI*2);base.clip();base.drawImage(img,1160,737,76,86,1230,735,76,86);base.restore()
 }
 function pick(event){
  const odds=items.map((it,i)=>[36,20,8,3][it[2]]*(state.log[i]?1:2.25)*(it[9]&&[weather,event,night?'night':''].includes(it[9])?4:1)*(event==='bell'&&i>=16?3:1));
@@ -65,7 +44,8 @@ async function settle(){
   const entry={n:(old?.n||0)+1,best:Math.max(old?.best||0,grams),first:old?.first||end};
   await save({log:{...state.log,[i]:entry},cast:null,last:i});
   clock.hidden=error.hidden=true;
-  card.innerHTML=detail(i,grams,old);card.hidden=!book.hidden;receiptUntil=Date.now()+7200;
+  card.innerHTML=detail(i,grams,old);card.hidden=true;receiptUntil=Date.now()+7200;
+  setTimeout(()=>{if(!disposed&&receiptUntil>Date.now()&&book.hidden&&!state.cast){card.hidden=false;surface()}},1650);
   if(!book.hidden){selected=i;journal()}
  }catch(e){fail(e)}finally{busy=false;surface()}
 }
