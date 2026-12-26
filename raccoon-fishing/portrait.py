@@ -14,6 +14,7 @@ tree.links.new(attr.outputs[0],tree.nodes.get('Principled BSDF').inputs[0])
 for ob in list(scene.objects):
  ob.data.materials.append(mat)
  if ob.name.startswith(('Eye','Ear','Smile','Hat')):ob.parent=bpy.data.objects['Head']
+ if ob.name=='Smile':ob.data.shape_keys.key_blocks['Delight'].value=.64
  if ob.name.startswith('Paw'):
   ob.location=v((-.22 if ob.name=='PawL' else .28,.86 if ob.name=='PawL' else 1.12,.79))
  if ob.name=='Tail':ob.hide_render=True

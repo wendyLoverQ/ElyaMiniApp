@@ -1,3 +1,5 @@
+import {acting} from './acting.js'
+import {undercoat} from './coat.js'
 import {limb} from './sleeve.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
@@ -37,6 +39,7 @@ function tail(parent,mesh){
  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(indices,4))
  geo.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4))
  skin.updateWorldMatrix(true,true);skin.bind(new T.Skeleton(bones));skin.frustumCulled=false
+ undercoat(skin,true)
  return (t,energy,miss,motion)=>bones.forEach((b,i)=>{
   const excitement=.056+.067*energy
   b.rotation.z=(i===0?.025:-.274)+.038*Math.sin(t*2.2-i*.58)*motion+(i===0?.09:-.014)*miss
@@ -64,24 +67,12 @@ function arm(scene,torso,s,paw){
  const shoulder=add(torso,new T.Bone(),s*.51,.996,.162)
  const wrist=joint(scene,paw)
  const skin=limb(scene,painted(true),s)
- const forearm=add(scene,new T.Bone())
- return (goal,angle)=>{
-  const origin=shoulder.getWorldPosition(V()),axis=goal.clone().sub(origin),half=axis.length()/2
-  axis.normalize()
-  const outward=V(s*.6,-1,.18)
-  outward.addScaledVector(axis,-outward.dot(axis)).normalize()
-  const elbow=origin.clone().lerp(goal,.5).addScaledVector(outward,Math.sqrt(Math.max(0,.535**2-half**2)))
-  forearm.position.copy(elbow)
-  forearm.quaternion.setFromUnitVectors(up,goal.clone().sub(elbow).normalize())
-  skin(origin,forearm.position,goal)
-  wrist.position.copy(goal)
-  const roll=forearm.quaternion.x*.18
-  wrist.rotation.set(roll+s*.09,-s*.12,angle,'ZXY')
- }
+ const origin=V()
+ return (goal,angle)=>skin(shoulder.getWorldPosition(origin),goal,wrist,angle)
 }
 // Claude Code / Claude / claude-ferry-astra-max[1m] — Animate the existing sculpt with anticipation, strain, delight and disappointment; never decide a catch outcome here.
 export async function fisher(scene){
- const {scene:model}=await new GLTFLoader().loadAsync('./fisher.glb')
+ const {scene:model,animations}=await new GLTFLoader().loadAsync('./fisher.glb')
  const parts=Object.fromEntries(model.children.map(m=>[m.name,m]))
  for(const name of ['Torso','Head','Hat','Smile','Tail','EyeL','EyeR','EarL','EarR','FootL','FootR','PawL','PawR']){
   if(!parts[name])throw Error('FISHER_MODEL_PART_MISSING: '+name)
@@ -97,30 +88,23 @@ export async function fisher(scene){
  seat.rotation.y=.29
  const torso=joint(seat,parts.Torso),head=joint(torso,parts.Head),hat=joint(head,parts.Hat),mouth=joint(head,parts.Smile)
  head.name='FisherHead'
+ const play=acting(animations,parts)
+ undercoat(parts.Head,false)
  const wag=tail(seat,parts.Tail)
  const sides=['L','R'].map((k,i)=>({
   s:i*2-1,eye:joint(head,parts['Eye'+k]),ear:joint(head,parts['Ear'+k]),
   foot:joint(seat,parts['Foot'+k]),reach:arm(scene,torso,i*2-1,parts['Paw'+k])
  }))
- return function pose(t,{cast,jerk,haul,show,miss,load,junk,angle,pivot,dir,idle,reducedMotion,celebration,frozen}){
+ function pose(t,dt,v){
+  const {jerk,haul,show,miss,load,junk,angle,pivot,dir,reducedMotion,celebration}=v
   const motion=reducedMotion?.22:1
-  const breathe=Math.sin(t*2.32),blink=Math.exp(-Math.pow(((t%4.67)-.23)/.071,2))
-  const yawn=idle&&!frozen&&!reducedMotion?Math.max(0,Math.sin(t*.39))**39:0
-  const curious=idle&&!frozen?Math.sin(t*.8)*Math.pow(Math.max(0,Math.sin(t*.54)),6)*motion:0
+  const curious=play(t,dt,v,torso,head)
   seat.position.y=.72+celebration
   seat.rotation.y=.29-.025*show+.024*miss
-  torso.rotation.x=.028+.018*breathe*motion-.21*cast+.19*jerk-(.13+.1*load)*haul-.048*show+.12*miss
-  torso.rotation.z=.020*Math.sin(t*1.7)*motion+.069*haul-.068*jerk-.045*miss
-  torso.scale.y=1+.01*breathe*motion-.035*miss
-  head.rotation.set(.103+.035*Math.sin(t*1.34)*motion-.21*cast+.095*jerk-.15*show-.23*yawn+.22*miss,
-   .18+.05*Math.sin(t*.9)*motion-.33*show+.09*cast-.27*curious+.13*jerk,
-   .033*Math.sin(t*1.32)*motion+(junk?.24:-.105)*show-.07*jerk-.14*miss)
-  mouth.scale.y=.12+.85*yawn+.86*jerk+(junk?.23:1.19)*show-.08*miss
+  torso.rotation.x-=.06*load*haul*motion
   hat.rotation.z=-.08+.03*Math.sin(t*2)*motion+.09*jerk+.036*curious-.045*miss
   wag(t,show+jerk*.4,miss,motion)
   for(const {s,eye,ear,foot,reach} of sides){
-   eye.scale.y=Math.max(.043,(1-blink)*(1-.9*yawn)*(1-.5*show*Number(junk))*(1-.48*miss)+.10*jerk)
-   eye.position.y=.005-.046*(1-eye.scale.y)
    eye.rotation.z=s*(.08*show*(junk?-1:1)-.11*miss)
    eye.position.x=s*.401+.006*Math.sin(t*.9)*motion+.008*jerk
    ear.rotation.z=s*(-.06+.21*jerk+.17*show-.16*miss+.14*Math.max(0,Math.cos(t*2.13+s))**26*motion)
@@ -129,4 +113,6 @@ export async function fisher(scene){
    reach(pivot.clone().addScaledVector(dir,s*.307),angle)
   }
  }
+ pose.dispose=play.dispose
+ return pose
 }

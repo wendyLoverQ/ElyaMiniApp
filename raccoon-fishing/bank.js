@@ -29,11 +29,20 @@ export function bank(scene){
   }
   m.geometry.computeVertexNormals();m.material.dispose()
   m.material=new T.MeshStandardMaterial({color,roughness:.94})
+  m.material.onBeforeCompile=shader=>{
+   shader.vertexShader='varying vec3 stonePosition;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n stonePosition=(modelMatrix*vec4(position,1.)).xyz;')
+   shader.fragmentShader='varying vec3 stonePosition;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+    vec2 seat=(stonePosition.xz-vec2(-1.,.10))*vec2(1.62,2.24);
+    vec2 paw=(stonePosition.xz-vec2(-.87,.86))*vec2(1.25,3.6);
+    float contact=.64*exp(-dot(seat,seat))+.30*exp(-dot(paw,paw));
+    outgoingLight*=1.-contact*vec3(.98,.9,.72);
+    #include <opaque_fragment>`)
+  }
   m.scale.set(w,h,d);m.rotation.y=rand()*pi*.1;return m
  }
  rock(-1.4,.12,-.32,1.73,.61,1.23,0x807363)
  rock(-1.48,.42,-.38,1.71,.342,1.2,0x637f31)
- ball(scene,-1.09,.741,-.10,.74,.03,.52,0x5a632c)
+
  for(let j=0;j<15;j++){
   const a=j*.22
   rock(-1.36+1.5*Math.cos(a),.09,-.15+.89*Math.sin(a),.17+rand()*.24,.18+rand()*.2,.29,[0xae906c,0xd2af80,0x8c8667][j%3])

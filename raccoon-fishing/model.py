@@ -13,6 +13,8 @@ for name,(origin,vs,fs,cs) in data.items():
  mesh.color_attributes.active_color=att
  for poly in mesh.polygons:poly.use_smooth=True
  obj=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(obj);obj.location=v(origin)
-bpy.ops.export_scene.gltf(filepath=os.path.join(os.path.dirname(os.path.abspath(__file__)),'app','fisher.glb'),export_format='GLB',export_vertex_color='ACTIVE',export_all_vertex_colors=True,export_materials='NONE',export_yup=True)
+exec(compile(open(os.path.join(root,'motion.py'),encoding='utf8').read(),'motion.py','exec'))
+prepare()
+bpy.ops.export_scene.gltf(export_animation_mode='NLA_TRACKS',export_force_sampling=True,export_morph=True,filepath=os.path.join(os.path.dirname(os.path.abspath(__file__)),'app','fisher.glb'),export_format='GLB',export_vertex_color='ACTIVE',export_all_vertex_colors=True,export_materials='NONE',export_yup=True)
 
 

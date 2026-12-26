@@ -89,6 +89,7 @@ async function tackle(){
  })
  const landing=V(1.78,2.28,1.04),waterline=V(2.28,.09,1.07),park=V(1.53,.69,1.07)
  const pivot=V(),dir=V(),hook=park.clone(),target=V(),prev=V(),end=V(),point=V()
+ let flex=.32,speed=0
  let lastLevel=-1,angle=.449,cast=0,jerk=0,haul=0,show=0,miss=0
  return (t,now,visual,dt)=>{
   const phase=visual.phase,calm=visual.reducedMotion,frozen=phase==='paused'||phase==='blocked'||phase==='loading'
@@ -116,8 +117,14 @@ async function tackle(){
   angle+=(desired-angle)*blend
   dir.set(cos(angle),sin(angle),0)
   pivot.set(-.577-.10*cast-.12*haul,1.607+.18*cast-.069*jerk+.12*haul+celebration,1.022-.075*haul-.087*cast)
-  pose(t,{cast,jerk,haul,show,miss,load,junk:index>=12,angle,pivot,dir,idle:waiting||phase==='rest',reducedMotion:calm,celebration,frozen})
-  const bend=.32+.86*cast+.48*jerk+(.25+.35*load)*haul+.09*recoil
+  pose(t,dt,{phase,a,pull,landedAge,missAge,cast,jerk,haul,show,miss,load,junk:index>=12,angle,pivot,dir,idle:waiting||phase==='rest',reducedMotion:calm,celebration,frozen})
+  const targetFlex=.32+.86*cast+.48*jerk+(.25+.35*load)*haul+.09*recoil
+  const steps=Math.ceil(dt*120),h=dt/steps
+  for(let j=0;j<steps;j++){
+   speed+=((targetFlex-flex)*325-speed*(calm?38:18))*h
+   flex+=speed*h
+  }
+  const bend=flex
   prev.copy(pivot).addScaledVector(dir,-.574)
   rod.forEach((stick,i)=>{
    const u=(i+1)/14
@@ -305,7 +312,7 @@ function dispose(){
  window.removeEventListener('resize',resize)
  document.removeEventListener('visibilitychange',visibility)
  window.elyaPet.onDispose(null)
- disposeGame();illumination?.dispose();mask?.dispose();releaseScene();renderer?.dispose()
+ disposeGame();pose?.dispose();illumination?.dispose();mask?.dispose();releaseScene();renderer?.dispose()
 }
 function visibility(){
  cancelAnimationFrame(frame)
