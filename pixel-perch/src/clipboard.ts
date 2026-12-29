@@ -2,7 +2,7 @@ import type { ElyaDesktopClipboard, ElyaDesktopFile } from '../sdk/elya-mini-app
 import type { Runtime } from './runtime'
 import type { Store } from './store'
 import { id, object, strings } from './store'
-import { report, toast } from './dom'
+import { report } from './dom'
 import { t } from './i18n'
 export interface Clip {
   id: string; hash: string; kind: 'text' | 'image' | 'files'; label: string; created: number; pinned: boolean;
@@ -66,7 +66,7 @@ export class ClipboardHistory {
       if (!this.loaded || this.paused || epoch !== this.epoch || this.rt.disposed || this.rt.paused || !this.rt.supports('clipboard.get') || this.rt.api.settings.clipboardHistory === false) return
       if (!snapshot.image && !snapshot.files.length && !snapshot.text) return
       const text = snapshot.text ?? ''
-      if (!snapshot.image && !snapshot.files.length && encoder.encode(text).length > 16384) { toast(t('clipboardLong')); return }
+      if (!snapshot.image && !snapshot.files.length && encoder.encode(text).length > 16384) { report(new Error('WEB_PET_STORAGE_LIMIT')); return }
       const identity = snapshot.image ? snapshot.revision : snapshot.files.length ? snapshot.revision : text
       let hash = `text:${Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(identity)))).map(n => n.toString(16).padStart(2, '0')).join('')}`
       if (epoch !== this.epoch || this.rt.paused || this.rt.disposed) return

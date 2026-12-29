@@ -144,7 +144,7 @@ export async function reminders(p: Panel) {
     if (!p.alive) return
     if (!append) list.replaceChildren()
     list.querySelector('.more')?.remove()
-    for (const item of page.items) list.append(row(item.title, `${new Date(item.dueAt).toLocaleString()} · ${t(item.state)}${item.errorCode ? ` · ${item.errorCode}` : ''}`, button('remove', async () => { await p.rt.call('schedule.delete', { id: item.id }); offset = 0; await load() })))
+    for (const item of page.items) list.append(row(item.title, `${new Date(item.dueAt).toLocaleString()} · ${t(item.state)}`, button('remove', async () => { await p.rt.call('schedule.delete', { id: item.id }); offset = 0; await load() })))
     if (page.hasMore) list.append(button('more', async () => { offset += 20; await load(true) }, 'more'))
     if (!page.total) list.append(empty())
   }

@@ -4,10 +4,13 @@ import { report } from './dom'
 // Codex / GPT-6 / 模型 ID 无法确认：浮岛的可拖动轮廓和原生背景共用同一组圆角坐标。
 export function followBackdrop(api: ElyaPetApi, shell: HTMLElement): () => void {
   let disposed = false, nativeFailed = false, pending = false, changed = true, previous = '', frame = 0
+  let lastSurface = ''
   const observer = new ResizeObserver(() => { changed = true })
   const mutation = new MutationObserver(() => { changed = true })
   observer.observe(shell)
-  mutation.observe(shell, { attributes: true, subtree: true, childList: true, attributeFilter: ['class', 'hidden'] })
+  mutation.observe(shell, { attributes: true, attributeFilter: ['class'] })
+  mutation.observe(shell.querySelector('.island-body')!, { attributes: true, attributeFilter: ['inert'] })
+  mutation.observe(shell.querySelector('.navigation')!, { attributes: true, childList: true, attributeFilter: ['hidden'] })
   function update() {
     if (disposed) return
     if (changed) {
@@ -22,7 +25,12 @@ export function followBackdrop(api: ElyaPetApi, shell: HTMLElement): () => void 
         const width = Math.min(r.right, clip.right) - x, height = Math.min(r.bottom, clip.bottom) - y
         if (width > 0 && height > 0) regions.push({ shape: 'rect', action: 'interactive', x, y, width, height, hostGestures: [] })
       }
-      api.setInteractionSurface({ width: innerWidth, height: innerHeight, regions })
+      const surface = { width: innerWidth, height: innerHeight, regions }
+      const surfaceKey = JSON.stringify(surface)
+      if (surfaceKey !== lastSurface) {
+        api.setInteractionSurface(surface)
+        lastSurface = surfaceKey
+      }
       const signature = JSON.stringify(polygon)
       if (!nativeFailed && !pending && signature !== previous) {
         previous = signature; pending = true

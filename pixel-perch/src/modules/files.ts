@@ -2,7 +2,7 @@ import type { ElyaDesktopFile, ElyaDesktopConversionFormat } from '../../sdk/ely
 import { Panel } from '../panel'
 import { button, confirmed, el, empty, input, note, report, row, select } from '../dom'
 import { glyph, iconButton } from '../icons'
-import { bytes, t, errorText } from '../i18n'
+import { bytes, t } from '../i18n'
 import { strings } from '../store'
 
 // TRAE / GPT-6 / 模型 ID 无法确认：原生文件由宿主换成当前资源句柄；页面仅编排暂存架和转换输入。
@@ -91,7 +91,7 @@ export async function shelf(p: Panel) {
     } else for (const id of ids) {
       if (!p.alive || token !== generation) return
       try { const file = await p.rt.call('files.stat', { id }); if (file.name.toLocaleLowerCase().includes(query.value.toLocaleLowerCase())) files.push(file) }
-      catch (error) { unavailable.push({ id, error }) }
+      catch (error) { report(error); unavailable.push({ id, error }) }
     }
     if (!p.alive || token !== generation) return
     title.textContent = folder ? folder.name : `${ids.length} ${t('shelf')}`
@@ -101,7 +101,7 @@ export async function shelf(p: Panel) {
     const cells = files.map(file => fileCell(file, token)); list.append(...cells.map(item => item.cell))
     for (const item of unavailable) {
       const remove = iconButton('remove', async () => { const next = ids.filter(id => id !== item.id); await p.store.write('shelf', next); ids = next; await load() }, 'close', 'shelf-remove')
-      list.append(el('article', 'shelf-file unavailable', el('div', 'file-open', el('span', 'shelf-icon', glyph('documents', 28)), el('span', '', errorText(item.error))), remove))
+      list.append(el('article', 'shelf-file unavailable', el('div', 'file-open', el('span', 'shelf-icon', glyph('documents', 28)), el('span', '', t('unavailable'))), remove))
     }
     if (more) list.append(button('more', async () => { offset += 20; await load(true) }, 'more'))
     if (!list.childElementCount) list.append(empty())
@@ -151,7 +151,7 @@ export async function conversion(p: Panel) {
     picker.replaceChildren(...groups[kind].map(id => {
       const info = formats.formats.find(item => item.id === id)
       const item = button(id.toUpperCase().replace('PDF-', 'PDF → '), () => { format = id; draw() }, format === id ? 'active' : '', true)
-      item.disabled = !info?.available; item.title = info?.reason ?? ''; return item
+      item.disabled = !info?.available; return item
     }))
     preset.hidden = kind !== 'video'
   }
@@ -168,7 +168,7 @@ export async function conversion(p: Panel) {
       for (const job of page.items) {
         const running = job.state === 'running' || job.state === 'cancelling'
         const action = running ? iconButton('cancel', async () => { await p.rt.call('conversion.cancel', { id: job.id }); offset = 0; await load() }, 'close') : iconButton('remove', async () => { await p.rt.call('conversion.forget', { id: job.id }); offset = 0; await load() })
-        const item = row(job.format.toUpperCase(), `${t(job.state)}${job.progress !== null ? ` · ${Math.round(job.progress * 100)}%` : ''}${job.errorCode ? ` · ${job.errorCode}` : ''}`, action)
+        const item = row(job.format.toUpperCase(), `${t(job.state)}${job.progress !== null ? ` · ${Math.round(job.progress * 100)}%` : ''}`, action)
         if (running) { const bar = el('progress'); if (job.progress !== null) { bar.max = 1; bar.value = job.progress }; item.append(bar) }
         jobs.append(item)
         for (const file of job.outputs) jobs.append(row(file.name, bytes(file.size), iconButton('open', async () => { if (!(await p.rt.call('files.open', { id: file.id })).completed) throw new Error('WEB_PET_DESKTOP_FAILED') }, 'right'), iconButton('reveal', async () => { if (!(await p.rt.call('files.reveal', { id: file.id })).completed) throw new Error('WEB_PET_DESKTOP_FAILED') }, 'files')))

@@ -23,17 +23,15 @@ manifest, paths and restricted source APIs; no runtime or visual checks were run
 
 ## Use
 
-Hover for **250 ms** or click to expand; leave for **350 ms** to collapse.
+Hover for **80 ms** or click to expand; leave for **150 ms** to collapse.
 **Esc** collapses, and **Ctrl/Command+K** opens search. Drag the closed island
 or unused space around the tab icons to move. Transparent corners and margins
 use the island's actual contour for click-through. Scroll the icon strip to
 switch panels. Display placement controls are in the control panel.
-Resource settings control motion, history, fullscreen avoidance, status popups,
-initial top docking, feed URLs and the auxiliary display ID.
+Resource settings control motion, history, status popups, feed URLs and the auxiliary display ID.
 
 The UI is rebuilt from upstream `c466f14` layout constants and reference images:
-560×260 expanded (12px shoulders, 536px body, 28px lower corners), 172×30 closed,
-200×34 with media, and 120×6 during fullscreen avoidance. The 40px icon strip
+554×256 expanded with rounded corners, 172×38 closed and 210×38 with media. The 40px icon strip
 and 504×198 content area retain the original compact hierarchy. Music, search,
 calendar, tasks, notes, widgets, conversion, shelf and controls use their own
 upstream panel compositions instead of a dashboard card grid.

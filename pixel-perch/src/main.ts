@@ -77,13 +77,13 @@ async function boot(api: ElyaPetApi) {
   // Codex / GPT-6 / 模型 ID 无法确认：只按指针进出计时，按住控件和拖动期间暂停，窗口焦点变化不直接收起。
   const scheduleCollapse = () => {
     cancelDwell()
-    if (!rt.auxiliary && expanded && !inside && !pressed.size) dwell = window.setTimeout(collapse, 350)
+    if (!rt.auxiliary && expanded && !inside && !pressed.size) dwell = window.setTimeout(collapse, 150)
   }
   shell.addEventListener('pointerenter', event => {
     inside = true
     cancelDwell()
     if (!rt.auxiliary && !expanded && !pressed.size && !event.buttons && event.pointerType !== 'touch') {
-      dwell = window.setTimeout(expand, 250)
+      dwell = window.setTimeout(expand, 80)
     }
   })
   shell.addEventListener('pointerleave', () => { inside = false; scheduleCollapse() })
@@ -298,7 +298,7 @@ async function boot(api: ElyaPetApi) {
             const result = await rt.call('shortcuts.acquire', { key, modifiers: ['alt', 'shift'] })
             if (result.acquired && signal.aborted) await api.desktop.call('shortcuts.release', { id: result.id })
             else if (result.acquired) shortcuts.set(result.id, tab)
-            else toast(`${t('shortcutConflict')} · Alt+Shift+${key}`)
+            else report(new Error('WEB_PET_SHORTCUT_CONFLICT'))
           }
         } catch (e) { await stop?.(); await releaseShortcuts(); throw e }
         finally { clearTimeout(timer); signal.removeEventListener('abort', abort) }

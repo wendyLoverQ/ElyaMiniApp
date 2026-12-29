@@ -43,7 +43,7 @@ export async function controls(p: Panel) {
     for (const kind of ['wifi', 'bluetooth', 'radio', 'hotspot'] as const) {
       const control = snapshot.controls.find(control => control.kind === kind)
       const tile = button(kind, async () => { if (!control?.writable) return; if (!(await p.rt.call('system.set', { id: control.id, enabled: !control.enabled })).accepted) throw new Error('WEB_PET_DESKTOP_FAILED'); paintHardware(await p.rt.call('system.controls', {})) }, `control-tile ${control?.enabled ? 'on' : ''}`)
-      tile.prepend(glyph(kind === 'radio' || kind === 'hotspot' ? 'wifi' : kind, 22)); tile.disabled = !control?.writable; tile.title = control?.reason ?? control?.name ?? t('unavailable')
+      tile.prepend(glyph(kind === 'radio' || kind === 'hotspot' ? 'wifi' : kind, 22)); tile.disabled = !control?.writable; tile.title = control?.name || t(kind)
       tiles.append(tile)
     }
     for (const page of ['notifications', 'privacy'] as const) { const tile = button(page, () => settings(page), 'control-tile'); tile.prepend(glyph(page === 'privacy' ? 'lock' : page, 22)); tile.title = t('settings'); tiles.append(tile) }
@@ -56,14 +56,12 @@ export async function controls(p: Panel) {
     box.append(surfaces)
     if (p.rt.api.placement && p.rt.api.permissions.includes('hostInteraction')) {
       const placement = p.rt.api.placement
-      const edges = select(['top', 'left', 'right', 'bottom'] as const, t, 'top')
-      box.append(el('div', 'toolbar', edges, button('docking', () => placement.dock({ edge: edges.value as 'top' | 'left' | 'right' | 'bottom', visibleExtent: 30 })), button('undock', () => placement.undock())))
       void p.rt.call('presentation.displays', {}).then(({ displays }) => {
         if (!p.alive || !box.isConnected) return
         const target = select(displays.map(d => d.id), id => `${id}${displays.find(d => d.id === id)?.primary ? ' ★' : ''}`, displays.find(d => d.primary)?.id ?? displays[0]?.id ?? '')
         box.append(el('div', 'toolbar', field('displayId', target), button('open', async () => {
           const display = displays.find(d => d.id === target.value); if (!display) return
-          await placement.undock(); const state = await placement.get(); await placement.moveTo({ x: display.workArea.x + (display.workArea.width - state.width) / 2, y: display.workArea.y })
+          const state = await placement.get(); await placement.moveTo({ x: display.workArea.x + (display.workArea.width - state.width) / 2, y: display.workArea.y + (display.workArea.height - state.height) / 2 })
         })))
       }).catch(report)
     }

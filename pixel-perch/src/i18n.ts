@@ -14,13 +14,3 @@ export function language() { return current }
 export function t(key: TextKey): string { return messages[key][current.startsWith('zh') ? 0 : 1] }
 export function bytes(value: number | null) { if (value === null) return t('unknown'); const n = Math.max(0, value); return n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(1)} KB` : n < 1073741824 ? `${(n / 1048576).toFixed(1)} MB` : `${(n / 1073741824).toFixed(1)} GB` }
 export function duration(ms: number) { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 3600).toString().padStart(2, '0')}:${Math.floor(s / 60 % 60).toString().padStart(2, '0')}:${(s % 60).toString().padStart(2, '0')}` }
-export function errorText(error: unknown) {
-  const code = typeof error === 'object' && error ? String('code' in error ? error.code : 'message' in error ? error.message : '') : String(error)
-  const key: TextKey = /^WEB_PET_DESKTOP_OS_DENIED(?:$|:)/.test(code) ? 'osRequirement'
-    : /^WEB_PET_PERMISSION_DENIED(?:$|:)/.test(code) ? 'denied'
-      : /DENIED/.test(code) ? 'operationDenied'
-        : /UNAVAILABLE|NOT_FOUND/.test(code) ? 'unavailable' : /CANCEL/.test(code) ? 'cancelled'
-          : /LIMIT|RATE/.test(code) ? 'limit' : /CHANGED/.test(code) ? 'changed'
-            : /INVALID/.test(code) ? 'invalid' : /STORAGE/.test(code) ? 'storage' : 'failed'
-  return `${t(key)}${code ? ` · ${code}` : ''}`
-}
