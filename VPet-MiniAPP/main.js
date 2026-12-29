@@ -811,7 +811,7 @@
 
   async function runRandomMove(forceGraph = null, token = walkToken) {
     const placement = runtime?.placement
-    if (!placement || !runtime.permissions.includes('hostPlacement') || paused) return false
+    if (!placement || !runtime.permissions.includes('hostInteraction') || paused) return false
     const current = await placement.get()
     if (token !== walkToken) return false
     const mode = behavior.modeFromState(state)
@@ -1293,17 +1293,17 @@
     })
     runtime.onPermissionsChange((permissions) => {
       for (const button of toolbar.querySelectorAll('[data-action]')) {
-        if (['walk', 'climb', 'dock'].includes(button.dataset.action)) button.disabled = !permissions.includes('hostPlacement')
-        else if (button.dataset.action === 'chat') button.disabled = !permissions.includes('hostActions')
+        if (['walk', 'climb', 'dock'].includes(button.dataset.action)) button.disabled = !permissions.includes('hostInteraction')
+        else if (button.dataset.action === 'chat') button.disabled = !permissions.includes('hostInteraction')
       }
-      if (!permissions.includes('hostPlacement')) {
+      if (!permissions.includes('hostInteraction')) {
         hostMotionActive = false
         dockedEdge = null
         sideRiseActive = false
         app.classList.remove('is-docked')
         if (ready) clearActionClasses()
       }
-      if (ready && permissions.includes('hostPlacement')) {
+      if (ready && permissions.includes('hostInteraction')) {
         runtime.placement.setBounds({ x: 0, y: 112, width: 420, height: 420 })
           .catch((error) => showNotice(`位置区域更新失败（${runtimeErrorCode(error)}）`, 5000))
       }
@@ -1383,7 +1383,7 @@
     if (runtime) {
       await runtime.whenReady()
       i18n.setLocale(runtime.locale)
-      if (runtime.permissions.includes('hostPlacement')) await runtime.placement.setBounds({ x: 0, y: 112, width: 420, height: 420 })
+      if (runtime.permissions.includes('hostInteraction')) await runtime.placement.setBounds({ x: 0, y: 112, width: 420, height: 420 })
     }
     else i18n.setLocale('zh-CN')
     await restore()

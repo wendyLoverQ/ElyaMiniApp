@@ -289,15 +289,15 @@ function onKeyDown(event){
 export async function initGame(){
   if(!api)throw Error('ELYA_RUNTIME_REQUIRED');
   await api.whenReady();setLocale(api.locale);localize();
-  const supportsSpace=api.protocol.permissions.some(permission=>permission.id==='keyboardSpace');
-  if(!supportsSpace||typeof api.onKeyboard!=='function')throw Error('KEYBOARD_SPACE_UNSUPPORTED');
+  const supportsKeyboard=api.protocol.permissions.some(permission=>permission.id==='keyboardInput');
+  if(!supportsKeyboard||typeof api.onKeyboard!=='function')throw Error('KEYBOARD_INPUT_UNSUPPORTED');
   try{const record=await api.storage.get('river');state=record===undefined?emptyRiver():validateRiver(record);}
   catch(error){halted=true;showError('loadError',error);render();return;}
   if(disposed)return;
-  granted=api.permissions.includes('keyboardSpace');bindControls();
+  granted=api.permissions.includes('keyboardInput');bindControls();
   api.onLocaleChange(locale=>{setLocale(locale);localize();updateWeather();});
   api.onSettingsChange(settingsChanged);
-  api.onPermissionsChange(permissions=>{const previous=granted;granted=permissions.includes('keyboardSpace');if(!granted)spaceHeld=false;if(previous!==granted)reconcile();updateWeather();render();});
+  api.onPermissionsChange(permissions=>{const previous=granted;granted=permissions.includes('keyboardInput');if(!granted)spaceHeld=false;if(previous!==granted)reconcile();updateWeather();render();});
   api.onLifecycle(event=>{if(event.type==='hidden')hostHidden=true;else if(event.type==='shown')hostHidden=false;else if(event.type==='paused')hostSleeping=true;else if(event.type==='resumed')hostSleeping=false;reconcile();});
   api.onKeyboard(keyboardFrame);ready=true;settingsChanged(api.settings);updateWeather();reconcile();render();
 }

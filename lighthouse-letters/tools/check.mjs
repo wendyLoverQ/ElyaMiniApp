@@ -69,7 +69,7 @@ if (scale.owner === 'none' && (scale.default !== 1 || scale.min !== 1 || scale.m
 for (const gesture of scale.gestures || []) if (!['scale-wheel', 'scale-hold'].includes(gesture)) fail(`未知缩放手势：${gesture}`);
 
 if (manifest.permissions && manifest.permissions.length > 0) {
-  const allowed = ['clipboardWrite', 'hostActions', 'hostPlacement', 'instanceEvents', 'networkAccess', 'displayInputControl'];
+  const allowed = ['clipboardAccess', 'hostInteraction', 'keyboardInput', 'networkAccess', 'systemControl'];
   for (const permission of manifest.permissions) if (!allowed.includes(permission)) fail(`未知权限：${permission}`);
 }
 if (manifest.network && !(manifest.permissions || []).includes('networkAccess')) fail('声明了 network 却没有 networkAccess 权限');

@@ -6,7 +6,7 @@
   "height": 360,
   "storageScope": "resource",
   "permissions": [
-    "hostPlacement"
+    "hostInteraction"
   ],
   "preview": "preview.png",
   "operationGuide": [

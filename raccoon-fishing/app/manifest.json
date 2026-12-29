@@ -6,11 +6,11 @@
   "width": 640,
   "height": 420,
   "storageScope": "instance",
-  "permissions": ["keyboardSpace", "networkAccess"],
+  "permissions": ["keyboardInput", "networkAccess"],
   "network": {"origins": ["https://geocoding-api.open-meteo.com", "https://api.open-meteo.com"]},
   "operationGuide": [
     {"zh-CN": "浣熊自动下竿。咬钩提示出现时按空格拉杆；亮起的时间段可获得漂亮收获。错过会自动开始下一竿。", "en": "Casts are automatic. Press Space at the bite cue. Pull in the bright window for a perfect catch. Missed bites start another cast."},
-    {"zh-CN": "允许资源的「空格键」权限即可不聚焦拉杆。macOS 还需为 Elya 开启系统「输入监视」权限。", "en": "Allow Space in this resource's permissions to reel without focus. macOS also requires Input Monitoring for Elya."},
+    {"zh-CN": "「键盘输入」权限默认开启，可不聚焦拉杆；可在资源详情关闭或重新开启。macOS 还需为 Elya 开启系统「输入监视」权限。", "en": "Keyboard input is enabled by default for reeling without focus; toggle it in resource details. macOS also requires Input Monitoring for Elya."},
     {"zh-CN": "空格只被监听，不被拦截，前台软件也会收到。打字时可点「歇一会儿」。系统授权后若仍未就绪，可点击「重新连接键盘」。", "en": "Your foreground app still receives Space. Pause here while typing. After granting system access, use Reconnect keyboard if needed."},
     {"zh-CN": "点击「翻开手记」或右键查看二十种图鉴、渡船故事与营地。阅历可打磨钓竿，纪念章会丰富营地。翻阅时暂停垂钓。", "en": "Open the journal or right-click for twenty discoveries, a ferry story and camp rewards. Spend experience on rods. Reading pauses fishing."},
     {"zh-CN": "拖尾巴移动；点击音效按钮开启轻柔提示音。实时天气为可选项，不联网也能集齐全部图鉴。", "en": "Drag the tail to move. Click the sound button for gentle cues. Live weather is optional; every entry can be collected offline."},
