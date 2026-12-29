@@ -4,6 +4,7 @@ import { button, el, empty, input, report, toast } from '../dom'
 import { glyph, iconButton } from '../icons'
 import { language, t } from '../i18n'
 import { object, strings } from '../store'
+import { Artwork } from '../artwork'
 
 interface Recent { id: string; name: string; kind: 'apps' | 'files' }
 const validRecents = (value: unknown): value is Recent[] => Array.isArray(value) && value.length <= 32 && value.every(item => object(item) && typeof item.id === 'string' && typeof item.name === 'string' && ['apps', 'files'].includes(String(item.kind)))
@@ -25,8 +26,8 @@ export async function applications(p: Panel, mode: 'search' | 'start' | 'dock') 
     if (!p.rt.supports('apps.icon')) return
     try {
       let data = icons.get(app.id)
-      if (!data) { const image = await p.rt.call('apps.icon', { id: app.id }); if (image) { data = `data:${image.mime};base64,${image.dataBase64}`; icons.set(app.id, data) } }
-      if (data && p.alive && target.isConnected) { const img = el('img'); img.src = data; img.alt = ''; target.replaceChildren(img) }
+      if (!data) { const image = await p.rt.call('apps.icon', { id: app.id }); if (image) { data = `data:${image.mime};base64,${image.dataBase64}`; if (icons.size >= 64) icons.delete(icons.keys().next().value!); icons.set(app.id, data) } }
+      if (data && p.alive && target.isConnected) { const img = el('img'); img.src = data; img.alt = ''; await img.decode(); if (p.alive && target.isConnected) target.replaceChildren(img) }
     } catch (error) { if (p.alive) report(error) }
   }
   const remember = async (item: Recent) => { recent = [item, ...recent.filter(value => value.id !== item.id || value.kind !== item.kind)].slice(0, 32); await p.store.write('recent', recent) }
@@ -37,7 +38,7 @@ export async function applications(p: Panel, mode: 'search' | 'start' | 'dock') 
     await remember({ id: app.id, name: app.name, kind: 'apps' })
   }
   const appRow = (app: ElyaDesktopApplication) => {
-    const logo = el('span', 'app-icon', app.name.slice(0, 1))
+    const logo = el('span', 'app-icon', glyph('apps', 24))
     const open = button('', () => launch(app), 'app-launch', true); open.append(logo, el('span', '', app.name)); open.title = app.name
     const cell = el('div', 'app-cell', open); cell.dataset.appName = app.name
     if (!p.rt.auxiliary || mode === 'start') cell.append(iconButton(pins.includes(app.id) ? 'unpin' : 'pin', async () => {
@@ -120,6 +121,8 @@ export async function applications(p: Panel, mode: 'search' | 'start' | 'dock') 
     const tick = () => { const now = new Date(); clock.textContent = now.toLocaleTimeString(language(), { hour: '2-digit', minute: '2-digit' }); date.textContent = now.toLocaleDateString(language(), { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) }
     const timer = window.setInterval(tick, 1000); p.cleanup(() => clearInterval(timer)); tick()
     const music = el('div', 'start-music', glyph('music', 26), el('span', 'muted', t('noMusic')))
+    const cover = el('div', 'start-cover')
+    const artwork = new Artwork(p, image => { cover.replaceChildren(...(image ? [image] : [])); music.classList.toggle('has-art', !!image) })
     const account = await p.rt.call('session.get', {})
     greeting.textContent = `${t('greeting')}, ${account.userName}`
     const powers = el('div', 'power-menu'); powers.hidden = true
@@ -130,8 +133,9 @@ export async function applications(p: Panel, mode: 'search' | 'start' | 'dock') 
       const paintMedia = (snapshot: Awaited<ReturnType<typeof p.rt.call<'media.get'>>>) => {
         const session = snapshot.sessions.find(s => s.state === 'playing') ?? snapshot.sessions[0]
         if (!p.alive) return
+        artwork.update(session)
         if (!session) { music.replaceChildren(glyph('music', 26), el('span', 'muted', t('noMusic'))); return }
-        music.replaceChildren(el('strong', '', session.title || session.app), el('small', 'muted', session.artist), el('div', 'toolbar', ...(['previous', session.state === 'playing' ? 'pause' : 'play', 'next'] as const).filter(action => session.commands.includes(action)).map(action => iconButton(action, async () => { if (!(await p.rt.call('media.control', { id: session.id, action })).accepted) throw new Error('WEB_PET_DESKTOP_FAILED') }))))
+        music.replaceChildren(cover, el('strong', '', session.title || session.app), el('small', 'muted', session.artist), el('div', 'toolbar', ...(['previous', session.state === 'playing' ? 'pause' : 'play', 'next'] as const).filter(action => session.commands.includes(action)).map(action => iconButton(action, async () => { if (!(await p.rt.call('media.control', { id: session.id, action })).accepted) throw new Error('WEB_PET_DESKTOP_FAILED') }))))
       }
       paintMedia(await p.rt.call('media.get', {})); await p.watch('media.get', paintMedia)
     }

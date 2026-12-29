@@ -4,6 +4,7 @@ import { el, range, report, select } from '../dom'
 import { glyph, iconButton } from '../icons'
 import { t } from '../i18n'
 import { object } from '../store'
+import { Artwork, artworkTint } from '../artwork'
 
 type Session = ElyaDesktopMedia['sessions'][number]
 type Line = { at: number; text: string }
@@ -15,11 +16,14 @@ export async function media(p: Panel) {
   let selected = ''
   let trackKey = ''
   let generation = 0
-  let artUrl: string | undefined
   let lines: Line[] = []
   let plain = ''
   let displayedLine = -2
   const art = el('div', 'album-art', glyph('music', 32))
+  const artwork = new Artwork(p, image => {
+    art.replaceChildren(image ?? glyph('music', 32)); p.root.style.removeProperty('--accent')
+    if (image) { const tint = artworkTint(image); if (tint) p.root.style.setProperty('--accent', tint) }
+  })
   const title = el('h2'), artist = el('p', 'artist'), album = el('small', 'muted')
   const transport = el('div', 'transport'), volume = el('div', 'media-volume')
   const lyricCurrent = el('strong'), lyricNext = el('small')
@@ -62,9 +66,9 @@ export async function media(p: Panel) {
     try {
       const result = await p.rt.api.network.fetch({ url: `https://lrclib.net/api/get?${query}` })
       if (!p.alive || token !== generation || result.status === 404) return
-      if (result.status !== 200) return
+      if (result.status !== 200) throw new Error('WEB_PET_NETWORK_FAILED')
       const data: unknown = JSON.parse(result.body)
-      if (!object(data)) return
+      if (!object(data)) throw new Error('WEB_PET_NETWORK_FAILED')
       const raw = typeof data.syncedLyrics === 'string' ? data.syncedLyrics.slice(0, 100000) : ''
       for (const line of raw.split('\n')) {
         const matches = [...line.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)]
@@ -74,42 +78,12 @@ export async function media(p: Panel) {
       lines.sort((a, b) => a.at - b.at)
       plain = typeof data.plainLyrics === 'string' ? data.plainLyrics.split('\n').find(line => line.trim()) ?? '' : ''
       displayedLine = -2; tick()
-    } catch { if (token === generation) { plain = ''; displayedLine = -2 } }
-  }
-  const loadArt = async (current: Session, token: number) => {
-    art.replaceChildren(glyph('music', 32)); p.root.style.removeProperty('--accent')
-    if (artUrl) { URL.revokeObjectURL(artUrl); artUrl = undefined }
-    if (!p.rt.supports('media.artwork')) return
-    try {
-      const result = await p.rt.call('media.artwork', { id: current.id, revision: current.revision })
-      if (!p.alive || token !== generation) return
-      let url: string | undefined
-      if (result?.image) url = `data:${result.image.mime};base64,${result.image.dataBase64}`
-      else if (result?.sourceUrl && p.rt.api.network) {
-        const response = await p.rt.api.network.fetch({ url: result.sourceUrl, responseType: 'blob' })
-        if (!p.alive || token !== generation) return
-        if (response.status === 200 && response.blob?.type.startsWith('image/')) { artUrl = URL.createObjectURL(response.blob); url = artUrl }
-      }
-      if (!url) return
-      const image = el('img'); image.alt = t('artwork'); image.src = url
-      image.addEventListener('load', () => {
-        if (!p.alive || token !== generation) return
-        try {
-          const canvas = el('canvas'); canvas.width = canvas.height = 16
-          const ctx = canvas.getContext('2d'); if (!ctx) return
-          ctx.drawImage(image, 0, 0, 16, 16)
-          const pixels = ctx.getImageData(0, 0, 16, 16).data
-          let red = 0, green = 0, blue = 0, count = 0
-          for (let i = 0; i < pixels.length; i += 4) if (Math.max(pixels[i], pixels[i + 1], pixels[i + 2]) - Math.min(pixels[i], pixels[i + 1], pixels[i + 2]) > 35) { red += pixels[i]; green += pixels[i + 1]; blue += pixels[i + 2]; count++ }
-          if (count) { const color = [red, green, blue].map(value => Math.round(value / count)); const lift = Math.max(0, 210 - Math.max(...color)); p.root.style.setProperty('--accent', `rgb(${color.map(value => Math.min(255, value + lift)).join(' ')})`) }
-        } catch { /* Native artwork can still be displayed without extracting a tint. */ }
-      })
-      art.replaceChildren(image)
-    } catch (error) { if (p.alive && token === generation) report(error) }
+    } catch (error) { if (p.alive && token === generation) { plain = ''; displayedLine = -2; report(error) } }
   }
   const paint = (snapshot: ElyaDesktopMedia) => {
     const next = snapshot.sessions.find(item => item.id === selected) ?? snapshot.sessions.find(item => item.state === 'playing') ?? snapshot.sessions[0]
     blank.hidden = !!next; player.hidden = timeline.hidden = lyrics.hidden = elapsed.parentElement!.hidden = !next
+    artwork.update(next)
     if (!next) { if (session) ++generation; session = undefined; trackKey = ''; selector.replaceChildren(); return }
     session = next; selected = next.id; sampledAt = performance.now()
     title.textContent = next.title || next.app; artist.textContent = next.artist; album.textContent = next.album
@@ -120,7 +94,7 @@ export async function media(p: Panel) {
     }))
     seek.max = String(Math.max(1, next.durationMs)); seek.disabled = !next.commands.includes('seek')
     const key = `${next.id}:${next.title}:${next.artist}:${next.album}`
-    if (key !== trackKey) { trackKey = key; const token = ++generation; void loadArt(next, token); void loadLyrics(next, token) }
+    if (key !== trackKey) { trackKey = key; const token = ++generation; void loadLyrics(next, token) }
     if (!selector.contains(document.activeElement)) {
       selector.replaceChildren()
       if (snapshot.sessions.length > 1) { const choice = select(snapshot.sessions.map(item => item.id), id => snapshot.sessions.find(item => item.id === id)!.app, selected, value => { selected = value; paint(snapshot) }); choice.className = 'media-session'; selector.append(choice) }
@@ -136,7 +110,7 @@ export async function media(p: Panel) {
     volume.append(glyph(device.muted ? 'muted' : 'volume', 12), slider)
   }
   const timer = window.setInterval(tick, p.rt.api.settings.reduceMotion === true ? 250 : 50)
-  p.cleanup(() => { ++generation; clearInterval(timer); if (artUrl) URL.revokeObjectURL(artUrl) })
+  p.cleanup(() => { ++generation; clearInterval(timer) })
   paint(await p.rt.call('media.get', {})); await p.watch('media.get', paint)
   if (p.rt.supports('audio.get')) { paintAudio(await p.rt.call('audio.get', {})); await p.watch('audio.get', paintAudio) }
 }

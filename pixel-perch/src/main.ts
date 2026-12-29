@@ -3,7 +3,7 @@ import { Runtime } from './runtime'
 import { Store, strings } from './store'
 import { Context, Panel } from './panel'
 import { button, el, hit, note, report, toast } from './dom'
-import { glyph, iconButton } from './icons'
+import { iconButton } from './icons'
 import { language, locale, t, type TextKey } from './i18n'
 import { ClipboardHistory } from './clipboard'
 import { processes, notifications } from './modules/desktop'
@@ -16,6 +16,7 @@ import { calendar } from './modules/calendar-view'
 import { history } from './modules/history'
 import { widgets } from './modules/widgets'
 import { followBackdrop } from './backdrop'
+import { assistants } from './modules/ai'
 
 const api = (window as unknown as { elyaPet?: ElyaPetApi }).elyaPet
 const root = document.getElementById('app')!
@@ -103,7 +104,7 @@ async function boot(api: ElyaPetApi) {
   }
   const observer = new ResizeObserver(() => { void applyBounds() }); observer.observe(shell)
   const context: Context = {
-    runtime: rt, store,
+    runtime: rt, store, collapse,
     navigate: name => {
       if (current === name && expanded) return
       current = name; expanded = true; suppress = false
@@ -134,11 +135,7 @@ async function boot(api: ElyaPetApi) {
     music: media, search: p => applications(p, 'search'), calendar, tasks, notes, shelf, widgets,
     convert: conversion, processes, usage, clipboard: p => history(p, clips), notifications,
     controls, dock: p => applications(p, 'dock'), start: p => applications(p, 'start'),
-    ai: async p => {
-      p.root.classList.add('ai-panel')
-      const open = button('ai', () => api.requestHostAction('open-chat'), 'ai-launch')
-      open.prepend(glyph('ai', 30)); p.root.append(open)
-    },
+    ai: assistants,
   }
   function updateClosed() {
     const now = new Date()

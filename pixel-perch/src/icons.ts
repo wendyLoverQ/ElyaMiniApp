@@ -1,6 +1,18 @@
 import { button } from './dom'
 import { t, type TextKey } from './i18n'
 
+// TRAE / GPT-6 / 模型 ID 无法确认：沿用原作 panels/mod.rs 与各面板的 Segoe Fluent Icons 字形。
+const symbols: Record<string, number> = {
+  music: 0xe8d6, ai: 0xe99a, calendar: 0xe787, tasks: 0xe73a, notes: 0xe70b,
+  widgets: 0xeca5, search: 0xe721, convert: 0xe90f, shelf: 0xe7b8, processes: 0xe9d9,
+  usage: 0xe823, clipboard: 0xe77f, notifications: 0xea8f, controls: 0xe713, settings: 0xe713,
+  play: 0xe768, pause: 0xe769, previous: 0xe892, next: 0xe893, volume: 0xe995, muted: 0xe74f,
+  add: 0xe710, remove: 0xe74d, close: 0xe711, left: 0xe76b, right: 0xe76c, expand: 0xe70d, collapse: 0xe70e,
+  pin: 0xe718, unpin: 0xe77a, copy: 0xe8c8, refresh: 0xe72c, files: 0xe8b7, image: 0xeb9f,
+  audio: 0xe8d6, documents: 0xe8a5, wifi: 0xe701, bluetooth: 0xe702, brightness: 0xe706,
+  battery: 0xe83f, charging: 0xea93, stop: 0xe711, start: 0xe782, account: 0xe77b, lock: 0xe72e,
+  power: 0xe7e8, more: 0xe712, check: 0xe73e, apps: 0xe71d, sound: 0xe7f5,
+}
 const paths: Record<string, string> = {
   music: 'M9 18V5l11-3v13M9 9l11-3M9 18c0 2-6 4-6 1s6-4 6-1m11-3c0 2-6 4-6 1s6-4 6-1',
   search: 'M16.5 16.5 22 22M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0',
@@ -35,6 +47,12 @@ const paths: Record<string, string> = {
 export function glyph(name: string, size = 18) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
   svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', String(size)); svg.setAttribute('height', String(size)); svg.setAttribute('aria-hidden', 'true')
+  if (symbols[name]) {
+    const text = document.createElementNS(svg.namespaceURI, 'text')
+    text.setAttribute('x', '12'); text.setAttribute('y', '12'); text.setAttribute('text-anchor', 'middle'); text.setAttribute('dominant-baseline', 'central')
+    text.setAttribute('class', 'fluent-symbol'); text.setAttribute('fill', 'currentColor'); text.textContent = String.fromCodePoint(symbols[name])
+    svg.append(text); return svg
+  }
   svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor'); svg.setAttribute('stroke-width', '1.5'); svg.setAttribute('stroke-linecap', 'round'); svg.setAttribute('stroke-linejoin', 'round')
   const path = document.createElementNS(svg.namespaceURI, 'path'); path.setAttribute('d', paths[name] ?? paths.controls); svg.append(path)
   return svg

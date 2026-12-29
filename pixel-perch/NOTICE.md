@@ -1,9 +1,14 @@
 # PixelPerch for Elya
 
-An independent TypeScript / DOM implementation inspired by
+A TypeScript / DOM port of the selected panels from
 [Rover1218/PixelPerch](https://github.com/Rover1218/PixelPerch), reviewed at
 `c466f14bbb954a341b4c0eb3b2faa852ccf5e8ed` (1.4.2).
 The upstream Rust application and its executable are not included.
+The original app icon and brand SVG files are included in `assets`; brand
+attribution is retained in `assets/brands/LICENSE.txt`. Navigation and player
+controls use the original Segoe Fluent glyphs, with the Microsoft font and
+its terms retained in `assets/fonts`. Brand `currentColor` is resolved at
+build time in the same way as the original renderer.
 
 Upstream license:
 
