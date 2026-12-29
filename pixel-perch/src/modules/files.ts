@@ -1,6 +1,6 @@
 import type { ElyaDesktopFile, ElyaDesktopConversionFormat } from '../../sdk/elya-mini-app'
 import { Panel } from '../panel'
-import { button, confirmed, el, empty, input, note, report, row, select } from '../dom'
+import { button, confirmed, el, empty, input, note, report, row } from '../dom'
 import { glyph, iconButton } from '../icons'
 import { bytes, t } from '../i18n'
 import { strings } from '../store'
@@ -128,7 +128,19 @@ export async function conversion(p: Panel) {
   const types = el('div', 'conversion-types')
   const sourcesLabel = el('span', '', t('selectHint')), destinationLabel = el('span', 'muted', t('destination'))
   const picker = el('div', 'conversion-format-buttons')
-  const preset = select(['quality', 'compact'] as const, t, 'quality')
+  let quality: 'quality' | 'compact' = 'quality'
+  const preset = el('div', 'video-quality')
+  preset.setAttribute('role', 'group')
+  preset.setAttribute('aria-label', t('options'))
+  const choices = (['quality', 'compact'] as const).map(key => {
+    const option = button(key, () => {
+      quality = key
+      for (const choice of choices) choice.setAttribute('aria-pressed', String(choice === option))
+    })
+    option.setAttribute('aria-pressed', String(key === quality))
+    return option
+  })
+  preset.append(...choices)
   const choose = button('', async () => {
     const result = await p.rt.call('files.pick', { multiple: true, directory: false })
     if (result.cancelled) return
@@ -181,10 +193,10 @@ export async function conversion(p: Panel) {
     if (!destination) { destinationButton.click(); return }
     const supported = formats.formats.find(f => f.id === format)
     if (!supported?.available) throw new Error(`WEB_PET_DESKTOP_UNAVAILABLE:${supported?.reason ?? format}`)
-    await p.rt.call('conversion.start', { ids: sources.map(file => file.id), destination: destination.id, format, ...(format === 'mp4' ? { options: preset.value === 'compact' ? { videoCrf: 28, maxWidth: 1280 } : { videoCrf: 20 } } : {}) })
+    await p.rt.call('conversion.start', { ids: sources.map(file => file.id), destination: destination.id, format, ...(format === 'mp4' ? { options: quality === 'compact' ? { videoCrf: 28, maxWidth: 1280 } : { videoCrf: 20 } } : {}) })
     offset = 0; await load()
   }, 'conversion-run')
-  p.root.append(el('div', 'conversion-layout', types, el('div', 'conversion-body', choose, picker, el('div', 'toolbar', destinationButton, preset, run), jobs, el('details', '', el('summary', '', t('options')), note('conversionNote')))))
+  p.root.append(el('div', 'conversion-layout', types, el('div', 'conversion-body', choose, picker, el('div', 'toolbar conversion-actions', destinationButton, preset, run), jobs, el('details', '', el('summary', '', t('options')), note('conversionNote')))))
   draw(); await load()
   await p.watch('conversion.changed', () => { offset = 0; void load().catch(report) })
 }

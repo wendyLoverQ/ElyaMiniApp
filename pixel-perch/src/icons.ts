@@ -4,7 +4,7 @@ import { t, type TextKey } from './i18n'
 // TRAE / GPT-6 / 模型 ID 无法确认：沿用原作 panels/mod.rs 与各面板的 Segoe Fluent Icons 字形。
 const symbols: Record<string, number> = {
   music: 0xe8d6, ai: 0xe99a, calendar: 0xe787, tasks: 0xe73a, notes: 0xe70b,
-  widgets: 0xeca5, search: 0xe721, convert: 0xe90f, shelf: 0xe7b8, processes: 0xe9d9,
+  widgets: 0xeca5, convert: 0xe90f, shelf: 0xe7b8, processes: 0xe9d9,
   usage: 0xe823, clipboard: 0xe77f, notifications: 0xea8f, controls: 0xe713, settings: 0xe713,
   play: 0xe768, pause: 0xe769, previous: 0xe892, next: 0xe893, volume: 0xe995, muted: 0xe74f,
   add: 0xe710, remove: 0xe74d, close: 0xe711, left: 0xe76b, right: 0xe76c, expand: 0xe70d, collapse: 0xe70e,

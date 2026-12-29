@@ -46,18 +46,30 @@ export async function widgets(p: Panel) {
     try { await saveWithReminder(p.rt, scheduleId, reminder(state.deadline), reminder(next.deadline), () => save(next)) }
     finally { busy = false }
   }
+  const play = iconButton('play', () => change({ ...state, deadline: Date.now() + Math.max(1000, state.remaining) }))
+  const pause = iconButton('pause', () => change({ ...state, remaining: Math.max(0, (state.deadline ?? 0) - Date.now()), deadline: null }))
+  const reset = iconButton('reset', () => change({ ...state, deadline: null, remaining: 25 * 60000 }))
   const paint = () => {
-    countdown.textContent = duration(state.deadline === null ? state.remaining : Math.max(0, state.deadline - Date.now())).replace(/^00:/, '')
-    stopwatch.textContent = duration(state.elapsed + (state.started ? Date.now() - state.started : 0))
-    const running = state.deadline !== null && state.deadline > Date.now()
+    const now = Date.now()
+    const left = state.deadline === null ? state.remaining : Math.max(0, state.deadline - now)
+    const seconds = Math.ceil(left / 1000)
+    const label = String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0')
+    if (countdown.textContent !== label) countdown.textContent = label
+    const elapsed = duration(state.elapsed + (state.started ? now - state.started : 0))
+    if (stopwatch.textContent !== elapsed) stopwatch.textContent = elapsed
+    const running = state.deadline !== null && left > 0
     timer.classList.toggle('timer-running', running)
-    countdown.hidden = timerActions.hidden = state.deadline === null && state.remaining === 25 * 60000
+    play.hidden = running
+    pause.hidden = !running
     presets.hidden = running
   }
   const start = (minutes: number) => change({ ...state, deadline: Date.now() + minutes * 60000, remaining: minutes * 60000 })
-  for (const minutes of [5, 15, 25, 60]) presets.append(button(`${minutes} min`, () => start(minutes), '', true))
-  timerActions.append(iconButton('play', () => change({ ...state, deadline: Date.now() + Math.max(1000, state.remaining) })), iconButton('pause', () => state.deadline ? change({ ...state, remaining: Math.max(0, state.deadline - Date.now()), deadline: null }) : undefined), iconButton('reset', () => change({ ...state, deadline: null, remaining: 25 * 60000 })))
-  timer.append(el('h3', '', t('timer')), presets, countdown, timerActions)
+  for (const minutes of [5, 15, 25, 60]) {
+    const label = new Intl.NumberFormat(language(), { style: 'unit', unit: 'minute', unitDisplay: 'narrow' }).format(minutes)
+    presets.append(button(label, () => start(minutes), '', true))
+  }
+  timerActions.append(play, pause, reset)
+  timer.append(el('h3', '', glyph('timer', 14), t('timer')), countdown, presets, timerActions)
   const ticking = window.setInterval(paint, 250); p.cleanup(() => clearInterval(ticking))
   const watch = el('div', 'widget', el('h3', '', glyph('timer', 14), t('stopwatch')), stopwatch, el('div', 'toolbar', iconButton('play', () => save({ ...state, started: state.started ?? Date.now() })), iconButton('pause', () => save({ ...state, elapsed: state.elapsed + (state.started ? Date.now() - state.started : 0), started: null })), iconButton('reset', () => save({ ...state, elapsed: 0, started: null }))))
   const expression = input('text', '(24 + 8) / 2'); expression.maxLength = 200; expression.className = 'calculator-input'
@@ -72,10 +84,18 @@ export async function widgets(p: Panel) {
   })
   const keepAwake = el('div', 'widget awake-widget', el('h3', '', t('keepAwake')), glyph('keepAwake', 40), awake)
   first.append(weather, drives, timer); second.append(watch, calculator, keepAwake); pages.append(first, second)
-  const dots = el('div', 'widget-nav')
-  for (const index of [0, 1]) { const dot = button(String(index + 1), () => pages.scrollTo({ left: index * pages.clientWidth, behavior: p.rt.api.settings.reduceMotion === true ? 'instant' : 'smooth' }), `widget-dot ${index === 0 ? 'active' : ''}`, true); dot.textContent = ''; dot.setAttribute('aria-label', String(index + 1)); dots.append(dot) }
-  pages.addEventListener('scroll', () => { const index = Math.round(pages.scrollLeft / pages.clientWidth); Array.from(dots.children).forEach((dot, i) => dot.classList.toggle('active', i === index)) })
-  p.root.append(pages, dots); paint()
+  const tabs = el('div', 'widget-nav')
+  const choices = (['timer', 'stopwatch'] as const).map((key, index) => {
+    const tab = button(key, () => pages.scrollTo({ left: index * pages.clientWidth, behavior: p.rt.api.settings.reduceMotion === true ? 'instant' : 'smooth' }))
+    tab.setAttribute('aria-pressed', String(index === 0))
+    return tab
+  })
+  tabs.append(...choices)
+  pages.addEventListener('scroll', () => {
+    const index = Math.round(pages.scrollLeft / pages.clientWidth)
+    choices.forEach((tab, i) => tab.setAttribute('aria-pressed', String(i === index)))
+  })
+  p.root.append(pages, tabs); paint()
   const drawDrives = (snapshot: Awaited<ReturnType<typeof p.rt.call<'system.resources'>>>) => {
     drives.replaceChildren(el('h3', '', t('drives')))
     for (const drive of snapshot.drives) {
