@@ -39,6 +39,7 @@ const paths: Record<string, string> = {
   battery: 'M2 6h18v12H2Zm18 4h2v4M5 9v6m3-6v6m3-6v6m3-6v6', charging: 'm13 2-8 12h7l-1 8 8-12h-7Z',
   timer: 'M9 2h6m-3 0v3M21 14a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 8v6l3 2', clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 5v8h6',
   stop: 'M5 5h14v14H5Z', reset: 'M4 8a9 9 0 1 1-1 7M4 2v6h6', keepAwake: 'M3 8h14v13H3Zm14 0h3c5 0 5 8-3 8M6 2v3m5-3v3',
+  desktop: 'M3 4h18v13H3ZM12 17v4m-5 0h10', deviceList: 'M6 9l6 6 6-6',
   dock: 'M2 10h20v12H2ZM5 13v5m5-5v5m5-5v5m4-5v5', start: 'M3 3h8v8H3Zm10 0h8v8h-8ZM3 13h8v8H3Zm10 0h8v8h-8Z',
   power: 'M12 2v10M6 5a10 10 0 1 0 12 0', account: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M3 22c0-11 18-11 18 0', lock: 'M4 10h16v12H4Zm3 0V7a5 5 0 0 1 10 0v3',
   cloud: 'M6 19a5 5 0 0 1-1-10 7 7 0 0 1 13-2 6 6 0 0 1 0 12Z', drive: 'M4 3h16l2 17H2ZM3 15h18M16 18h2', sound: 'M3 9h4l5-5v16l-5-5H3ZM16 8c3 2 3 6 0 8',

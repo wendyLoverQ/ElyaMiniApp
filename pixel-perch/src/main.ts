@@ -7,7 +7,7 @@ import { iconButton } from './icons'
 import { language, locale, t, type TextKey } from './i18n'
 import { ClipboardHistory } from './clipboard'
 import { processes, notifications } from './modules/desktop'
-import { controls } from './modules/controls'
+import { controls, desktop } from './modules/controls'
 import { applications } from './modules/apps'
 import { media } from './modules/music'
 import { tasks, notes, usage } from './modules/personal'
@@ -60,7 +60,7 @@ async function boot(api: ElyaPetApi) {
   body.inert = !expanded
   shell.append(header, body); root.append(shell)
   const stopBackdrop = followBackdrop(api, shell)
-  const tabs: TextKey[] = ['music', 'search', 'ai', 'calendar', 'tasks', 'notes', 'widgets', 'convert', 'shelf', 'processes', 'usage', 'clipboard', 'notifications', 'controls']
+  const tabs: TextKey[] = ['music', 'search', 'ai', 'calendar', 'tasks', 'notes', 'widgets', 'convert', 'shelf', 'processes', 'usage', 'clipboard', 'notifications', 'desktop', 'controls']
   let switchTimer = 0
   let dwell = 0
   let inside = false
@@ -190,7 +190,7 @@ async function boot(api: ElyaPetApi) {
   const mounts: Partial<Record<TextKey, (panel: Panel) => Promise<void>>> = {
     music: media, search: p => applications(p, 'search'), calendar, tasks, notes, shelf, widgets,
     convert: conversion, processes, usage, clipboard: p => history(p, clips), notifications,
-    controls, dock: p => applications(p, 'dock'), start: p => applications(p, 'start'),
+    desktop, controls, dock: p => applications(p, 'dock'), start: p => applications(p, 'start'),
     ai: assistants,
   }
   function updateClosed() {
