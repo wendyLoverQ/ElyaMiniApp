@@ -1,7 +1,7 @@
 import type { ElyaPetApi, WebPetInteractionRegion } from '../sdk/elya-mini-app'
 import { report } from './dom'
 
-// TRAE / GPT-6 / model ID unavailable: match the rendered silhouette, including animated shoulders and lower corners.
+// Codex / GPT-6 / 模型 ID 无法确认：浮岛的可拖动轮廓和原生背景共用同一组圆角坐标。
 export function followBackdrop(api: ElyaPetApi, shell: HTMLElement): () => void {
   let disposed = false, nativeFailed = false, pending = false, changed = true, previous = '', frame = 0
   const observer = new ResizeObserver(() => { changed = true })
@@ -14,10 +14,13 @@ export function followBackdrop(api: ElyaPetApi, shell: HTMLElement): () => void 
       changed = false
       const polygon = contour(shell)
       const regions: WebPetInteractionRegion[] = [{ shape: 'polygon', action: 'drag', points: polygon, hostGestures: ['move'] }]
-      for (const element of shell.querySelectorAll<HTMLElement>('.content, .navigation button')) {
-        if (!element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue
+      const clip = shell.getBoundingClientRect()
+      for (const element of shell.querySelectorAll<HTMLElement>('.island-body:not([inert]) .content, .island-body:not([inert]) .navigation button')) {
+        if (!element.checkVisibility({ checkVisibilityCSS: true })) continue
         const r = element.getBoundingClientRect()
-        if (r.width > 0 && r.height > 0) regions.push({ shape: 'rect', action: 'interactive', x: r.x, y: r.y, width: r.width, height: r.height, hostGestures: [] })
+        const x = Math.max(r.left, clip.left), y = Math.max(r.top, clip.top)
+        const width = Math.min(r.right, clip.right) - x, height = Math.min(r.bottom, clip.bottom) - y
+        if (width > 0 && height > 0) regions.push({ shape: 'rect', action: 'interactive', x, y, width, height, hostGestures: [] })
       }
       api.setInteractionSurface({ width: innerWidth, height: innerHeight, regions })
       const signature = JSON.stringify(polygon)
@@ -36,28 +39,16 @@ export function followBackdrop(api: ElyaPetApi, shell: HTMLElement): () => void 
 
 function contour(shell: HTMLElement): Array<{ x: number; y: number }> {
   const rect = shell.getBoundingClientRect()
-  const slim = shell.classList.contains('slim'), auxiliary = shell.classList.contains('auxiliary')
-  const shoulder = slim || auxiliary ? 0 : 12
   const style = getComputedStyle(shell, '::before')
-  const radius = Math.min(parseFloat(style.borderBottomLeftRadius), rect.height / (auxiliary ? 2 : 1), (rect.width - shoulder * 2) / 2)
-  const topRadius = auxiliary ? radius : 0
+  const radius = Math.min(parseFloat(style.borderBottomLeftRadius), rect.height / 2, rect.width / 2)
   const points: Array<{ x: number; y: number }> = []
   const point = (x: number, y: number) => points.push({ x: Math.round((rect.x + x) * 100) / 100, y: Math.round((rect.y + y) * 100) / 100 })
   const arc = (x: number, y: number, r: number, from: number, to: number) => {
     for (let i = 0; i <= 12; i++) { const a = (from + (to - from) * i / 12) * Math.PI / 180; point(x + Math.cos(a) * r, y + Math.sin(a) * r) }
   }
-  if (shoulder) {
-    point(0, 0); point(rect.width, 0)
-    arc(rect.width, 12, 12, -90, -180)
-  } else {
-    point(topRadius, 0); point(rect.width - topRadius, 0)
-    arc(rect.width - topRadius, topRadius, topRadius, -90, 0)
-  }
-  point(rect.width - shoulder, rect.height - radius)
-  arc(rect.width - shoulder - radius, rect.height - radius, radius, 0, 90)
-  point(shoulder + radius, rect.height)
-  arc(shoulder + radius, rect.height - radius, radius, 90, 180)
-  if (shoulder) { point(12, 12); arc(0, 12, 12, 0, -90) }
-  else { point(0, topRadius); arc(topRadius, topRadius, topRadius, 180, 270) }
+  arc(rect.width - radius, radius, radius, -90, 0)
+  arc(rect.width - radius, rect.height - radius, radius, 0, 90)
+  arc(radius, rect.height - radius, radius, 90, 180)
+  arc(radius, radius, radius, 180, 270)
   return points
 }

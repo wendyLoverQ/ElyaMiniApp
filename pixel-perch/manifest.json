@@ -1,7 +1,7 @@
 {
   "type": "web-pet",
   "title": "PixelPerch · 桌面灵动岛",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "entry": "index.html",
   "preview": "preview.png",
   "width": 560,
@@ -111,30 +111,12 @@
       }
     },
     {
-      "key": "hideFullscreen",
-      "type": "boolean",
-      "default": true,
-      "label": {
-        "zh-CN": "全屏应用前收成细条",
-        "en": "Collapse to a thin strip over fullscreen apps"
-      }
-    },
-    {
       "key": "statusPopups",
       "type": "boolean",
       "default": true,
       "label": {
         "zh-CN": "音量与通知状态弹层",
         "en": "Volume and notification popups"
-      }
-    },
-    {
-      "key": "topDock",
-      "type": "boolean",
-      "default": true,
-      "label": {
-        "zh-CN": "打开时贴靠屏幕顶部",
-        "en": "Dock to the top edge on opening"
       }
     },
     {
@@ -158,8 +140,8 @@
   ],
   "operationGuide": [
     {
-      "zh-CN": "悬停 250 毫秒或点击展开，移出后收起；Esc 收起，拖动图标栏两侧移动。",
-      "en": "Hover for 250 ms or click to expand; move away to collapse. Esc collapses; drag either side of the tab bar to move."
+      "zh-CN": "点击灵动岛展开，拖动灵动岛或展开后的左上角手柄自由移动。点击右上角箭头或按 Esc 收起，切换窗口时保持展开。",
+      "en": "Click to expand. Drag the island or its top-left grip to move. Use the top-right arrow or Esc to collapse. Switching windows keeps it open."
     },
     {
       "zh-CN": "音乐使用系统媒体会话；搜索可打开应用、已选择的文件和窗口。Ctrl/Command+K 搜索。",

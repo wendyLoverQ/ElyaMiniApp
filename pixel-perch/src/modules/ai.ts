@@ -70,7 +70,6 @@ export async function assistants(p: Panel) {
     const tile = button(name, async () => {
       if (suppressClick) { suppressClick = false; return }
       if (!(await p.rt.call('system.openUrl', { url })).opened) throw new Error('WEB_PET_DESKTOP_FAILED')
-      p.context.collapse()
     }, 'ai-tile', true)
     const image = el('img'); image.src = `assets/brands/${logo}.svg`; image.alt = ''; image.draggable = false
     tile.replaceChildren(image, el('span', '', name)); tile.title = name

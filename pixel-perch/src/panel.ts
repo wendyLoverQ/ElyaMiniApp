@@ -7,7 +7,6 @@ export interface Context {
   runtime: Runtime
   store: Store
   navigate: (name: TextKey) => void
-  collapse: () => void
   openSurface: (name: 'dock' | 'start' | 'search') => Promise<void>
 }
 export class Panel {

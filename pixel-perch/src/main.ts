@@ -38,17 +38,14 @@ async function boot(api: ElyaPetApi) {
   let panel: Panel | null = null
   let musicTitle = ''
   let musicPlaying = false
-  let suppress = false
   let subscribing: Promise<void> = Promise.resolve()
   let background = new AbortController()
   let subscriptionGeneration = 0
   const surfaces = new Map<string, { id: string; displayId: string; x: number; y: number; width: number; height: number; visible: boolean }>()
   const openingSurfaces = new Set<string>()
   const shortcuts = new Map<string, TextKey>()
-  const shell = hit(el('section', 'island'))
-  const shoulderLeft = el('i', 'shoulder left')
-  const shoulderRight = el('i', 'shoulder right')
-  const header = hit(el('header', 'island-header'))
+  const shell = hit(el('section', 'island'), 'drag')
+  const header = hit(el('header', 'island-header'), 'drag')
   const clock = el('time', 'clock')
   const date = el('span', 'closed-date')
   const status = el('span', 'island-status')
@@ -56,20 +53,27 @@ async function boot(api: ElyaPetApi) {
   const nav = hit(el('nav', 'navigation'), 'drag')
   nav.setAttribute('aria-label', 'PixelPerch'); nav.setAttribute('role', 'tablist')
   const content = hit(el('div', 'content'))
-  shell.append(shoulderLeft, shoulderRight, header, nav, content); root.append(shell)
+  const grip = hit(el('span', 'move-grip'), 'drag')
+  grip.setAttribute('aria-hidden', 'true')
+  const body = el('div', 'island-body', nav, content)
+  body.inert = !expanded
+  shell.append(header, body); root.append(shell)
   const stopBackdrop = followBackdrop(api, shell)
   const tabs: TextKey[] = ['music', 'search', 'ai', 'calendar', 'tasks', 'notes', 'widgets', 'convert', 'shelf', 'processes', 'usage', 'clipboard', 'notifications', 'controls']
-  let hoverTimer = 0, closeTimer = 0, switchTimer = 0
+  let switchTimer = 0
   const expand = () => { if (!expanded) { expanded = true; repaint() } }
-  const collapse = () => { if (expanded && !rt.auxiliary) { expanded = false; repaint() } }
-  shell.addEventListener('pointerenter', () => { clearTimeout(closeTimer); if (!rt.auxiliary) hoverTimer = window.setTimeout(expand, 250) })
-  shell.addEventListener('pointerleave', () => { clearTimeout(hoverTimer); if (!rt.auxiliary) closeTimer = window.setTimeout(() => { if (!shell.contains(document.activeElement)) collapse() }, 350) })
-  shell.addEventListener('focusout', () => { clearTimeout(closeTimer); closeTimer = window.setTimeout(() => { if (!shell.matches(':hover') && !shell.contains(document.activeElement)) collapse() }, 350) })
+  const collapse = () => {
+    if (!expanded || rt.auxiliary) return
+    clearTimeout(switchTimer)
+    content.classList.remove('switching')
+    expanded = false
+    repaint()
+  }
   shell.addEventListener('dragover', event => {
     if (!event.dataTransfer?.types.includes('Files')) return
-    event.preventDefault(); clearTimeout(closeTimer); clearTimeout(hoverTimer)
+    event.preventDefault()
     event.dataTransfer.dropEffect = 'copy'; shell.classList.add('file-drag-over')
-    if (!expanded) { current = 'shelf'; suppress = false; expand() }
+    if (!expanded) { current = 'shelf'; expand() }
   })
   shell.addEventListener('dragleave', event => {
     if (!(event.relatedTarget instanceof Node) || !shell.contains(event.relatedTarget)) shell.classList.remove('file-drag-over')
@@ -87,7 +91,17 @@ async function boot(api: ElyaPetApi) {
       if (!rt.disposed) { current = 'shelf'; expanded = true; repaint() }
     }).catch(report)
   })
-  header.addEventListener('click', expand)
+  // Codex / GPT-6 / 模型 ID 无法确认：使用宿主拖动增量区分点击与移动，窗口跟随鼠标时局部坐标可能不变。
+  let dx = 0, dy = 0, moved = false
+  api.onDragGesture(event => {
+    if (event.phase === 'start') { dx = dy = 0; moved = false }
+    else if (event.phase === 'move') {
+      dx += event.deltaX
+      dy += event.deltaY
+      if (Math.hypot(dx, dy) >= 6) moved = true
+    } else if (event.cancelled) moved = true
+  })
+  header.addEventListener('click', event => { if (event.detail === 0 || !moved) expand() })
   header.tabIndex = 0; header.setAttribute('role', 'button'); header.setAttribute('aria-label', t('expand'))
   header.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); expand() } })
   let wheel = 0
@@ -102,12 +116,20 @@ async function boot(api: ElyaPetApi) {
     catch (e) { report(e) }
     finally { boundsBusy = false; if (boundsPending) { boundsPending = false; void applyBounds() } }
   }
-  const observer = new ResizeObserver(() => { void applyBounds() }); observer.observe(shell)
+  // Codex / GPT-6 / 模型 ID 无法确认：动画期间只更新局部轮廓，尺寸稳定后再向宿主提交窗口主体。
+  const observer = new ResizeObserver(() => {
+    if (!shell.getAnimations().some(a => a instanceof CSSTransition && a.transitionProperty === 'width')) void applyBounds()
+  })
+  observer.observe(shell)
+  shell.addEventListener('transitionend', event => {
+    if (event.target === shell && event.propertyName === 'width') void applyBounds()
+    if (event.target === body && event.propertyName === 'opacity' && !expanded) content.replaceChildren()
+  })
   const context: Context = {
-    runtime: rt, store, collapse,
+    runtime: rt, store,
     navigate: name => {
       if (current === name && expanded) return
-      current = name; expanded = true; suppress = false
+      current = name; expanded = true
       clearTimeout(switchTimer)
       content.classList.add('switching')
       switchTimer = window.setTimeout(() => { repaint(); content.classList.remove('switching') }, api.settings.reduceMotion === true ? 0 : 90)
@@ -151,20 +173,22 @@ async function boot(api: ElyaPetApi) {
     panel?.dispose(); panel = null
     header.replaceChildren(clock, date, waveform, status)
     shell.classList.toggle('expanded', expanded)
-    shell.classList.toggle('slim', suppress && !expanded)
     shell.classList.toggle('auxiliary', !!rt.auxiliary)
     shell.classList.toggle('dock-surface', rt.auxiliary === 'dock')
     shell.classList.toggle('start-surface', rt.auxiliary === 'start')
     shell.classList.toggle('reduced-motion', api.settings.reduceMotion === true)
-    header.hidden = expanded; nav.hidden = !expanded || !!rt.auxiliary; content.hidden = !expanded
-    nav.replaceChildren(...tabs.map(key => { const b = iconButton(key, () => context.navigate(key), key, key === current ? 'active' : ''); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(key === current)); return b }))
+    header.inert = expanded
+    header.hidden = !!rt.auxiliary
+    nav.hidden = !!rt.auxiliary
+    body.inert = !expanded
+    nav.replaceChildren(grip, ...tabs.map(key => { const b = iconButton(key, () => context.navigate(key), key, key === current ? 'active' : ''); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(key === current)); return b }), iconButton('collapse', collapse, 'collapse', 'collapse-island'))
     updateClosed()
     if (expanded && rt.paused) content.replaceChildren(note('securityNote'), button('resume', resume))
     else if (expanded) {
       const next = new Panel(context); panel = next; next.root.classList.add(`${current}-panel`); content.replaceChildren(next.root)
       const mount = mounts[current]
       if (mount) mount(next).catch(e => { if (next.alive) report(e) })
-    } else content.replaceChildren()
+    } else if (api.settings.reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches) content.replaceChildren()
   }
   const clockTimer = window.setInterval(updateClosed, 1000)
   const keydown = (event: KeyboardEvent) => {
@@ -216,7 +240,6 @@ async function boot(api: ElyaPetApi) {
       if (rt.auxiliary) return
       await watch('media.get', () => rt.watch('media.get', snapshot => { const session = snapshot.sessions.find(s => s.state === 'playing'); musicTitle = session?.title ?? ''; musicPlaying = !!session; updateClosed() }))
       if (api.settings.clipboardHistory !== false) await watch('clipboard.get', () => rt.watch('clipboard.get', snapshot => clips.capture(snapshot)))
-      await watch('activity.get', () => rt.watch('activity.get', snapshot => { const next = api.settings.hideFullscreen === true && snapshot.fullscreen; if (next !== suppress) { suppress = next; if (next) expanded = false; repaint() } }))
       let previousVolume: number | null = null
       await watch('audio.get', () => rt.watch('audio.get', snapshot => { const device = snapshot.devices.find(d => d.isDefault); if (device?.volume !== null && device?.volume !== undefined) { if (previousVolume !== null && previousVolume !== device.volume && api.settings.statusPopups !== false) toast(`${t('volume')} ${Math.round(device.volume * 100)}%`); previousVolume = device.volume } }))
       await watch('notifications.events', () => rt.watch('notifications.events', event => { if (event.kind === 'received' && api.settings.statusPopups !== false) toast(`${event.notification.appName} · ${event.notification.title}`) }))
@@ -271,9 +294,6 @@ async function boot(api: ElyaPetApi) {
       if (!rt.paused && !rt.disposed) subscribeBackground().catch(report)
     }
   })
-  api.onDispose(() => { stopBackdrop(); ++subscriptionGeneration; background.abort(); clips.cancel(); clearInterval(clockTimer); clearTimeout(hoverTimer); clearTimeout(closeTimer); clearTimeout(switchTimer); observer.disconnect(); document.removeEventListener('keydown', keydown); panel?.dispose(); rt.dispose().catch(report) })
+  api.onDispose(() => { api.onDragGesture(null); stopBackdrop(); ++subscriptionGeneration; background.abort(); clips.cancel(); clearInterval(clockTimer); clearTimeout(switchTimer); observer.disconnect(); document.removeEventListener('keydown', keydown); panel?.dispose(); rt.dispose().catch(report) })
   await subscribeBackground()
-  if (!rt.auxiliary) {
-    if (api.settings.topDock === true && api.placement) await api.placement.dock({ edge: 'top', visibleExtent: 30 })
-  }
 }
