@@ -3,16 +3,20 @@
 A desktop island Mini App using Elya's public resource APIs. The app contains
 the interface, business rules, history and tools; Elya owns native operations,
 permissions, connections, quotas and cleanup. No executable or unrestricted
-command interface is included. The preview is an illustration, not a screenshot.
+command interface is included. The library cover is the original PixelPerch
+application icon. Original brand SVGs and Segoe Fluent control glyphs are bundled.
 
 ## Build and import
 
 Run `npm ci`, `npm run build`, then `npm run check`. Import **`dist/`**, which
 contains only runtime files. The author sources, copied public SDK and schema
 are adjacent to it. Never import `node_modules` or the repository root.
+Use `coverMode: "package"` in the CLI import request. `none` ignores the declared
+preview and causes the library to display Elya's default cover.
 
 The exact public SDK revision is recorded in `CONTRACT.md`. This version uses
-native file transfer and polygon desktop backdrops and requires the corresponding
+native file transfer, polygon desktop backdrops and controlled external page
+opening (`system.openUrl`) and requires the corresponding
 Elya host capabilities.
 Older hosts are not adapted or silently supported. Static checks cover types,
 manifest, paths and restricted source APIs; no runtime or visual checks were run.
@@ -48,8 +52,11 @@ Alt+Shift+Space and Alt+Shift+V can be enabled explicitly; conflicts are reporte
 ## Included modules
 
 - Music: native session selection, artwork, transport and supported seek.
+- AI: 14 original brand tiles in their original order and seven-column layout,
+  spring drag-to-reorder, persisted order, and declared HTTPS browser handoff.
 - Search, Dock and Start: installed apps and icons, 32 pins, selected files,
-  windows and supported window actions; separate auxiliary windows.
+  windows and supported window actions; separate auxiliary windows. Start and
+  Music load native track artwork with bounded image lifetimes.
 - Calendar and reminders: three user-approved HTTPS feeds or local ICS;
   optional URL-bound protected bearer tokens; event reminders and recurring
   daily/weekly reminders. Calendar displays up to 512 events over 90 days.
@@ -107,14 +114,18 @@ See [NOTICE.md](NOTICE.md) for the upstream source and license.
 
 ## Delivery record
 
-On 2026-12-29, the bundled CLI detected the rebuilt `dist/` as `web-pet`,
-confirmed and deleted old resource `08b13edd-124f-4285-ac3e-87fbb8aebb9b`, then
-imported and confirmed new resource `91223639-cf49-441b-9ce9-8549f045ee0e` with
-the fixed 560×260 viewport. No pet binding was changed. The new resource uses
-the host source version recorded in `CONTRACT.md`; no host package was started
-or replaced as part of import.
+On 2026-12-30 the bundled CLI detected `dist/` v1.2.0, confirmed and deleted
+resource `91223639-cf49-441b-9ce9-8549f045ee0e`, and imported the replacement.
+The first replacement used `coverMode: none`; delivery inspection caught the
+default cover, so that replacement was deleted and imported with `package`.
+The final import returned resource `1d3880f1-8464-49db-be6c-28fe8e3e9431` as
+`web-pet`. All 20 asset files are present; the 256×256 library cover matches the
+original icon within the image encoder's one-channel-level rounding.
+The final `get skin` query failed because the CLI Unix socket no longer had a
+listener (`Can't assign requested address`); final CLI confirmation is pending.
+No pet binding was changed or application started. The host source changes
+were committed separately; no host package was replaced or published.
 
-App build/schema checks, host TypeScript/protocol/localization gates, the
-macOS native backdrop build and both .NET Core target builds passed. The
-Windows native backdrop has not been compiled on a Windows toolchain.
-Desktop interactions and visual parity remain unverified.
+App build/schema checks, host TypeScript/protocol/localization gates and both
+.NET Core target builds passed. Desktop interactions and visual parity remain
+unverified.
