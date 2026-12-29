@@ -1,0 +1,38 @@
+{
+  "type": "web-pet",
+  "title": "PixelPerch · 桌面灵动岛",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "preview": "preview.png",
+  "width": 720,
+  "height": 700,
+  "storageScope": "instance",
+  "permissions": ["hostInteraction", "keyboardInput", "clipboardAccess", "networkAccess", "systemControl"],
+  "presentation": {
+    "viewport": { "preferredWidth": 720, "preferredHeight": 700, "minWidth": 540, "minHeight": 540, "maxWidth": 900, "maxHeight": 1000, "resize": "both", "aspectRatio": "free" },
+    "visualScale": { "owner": "host", "default": 1, "min": 0.7, "max": 1.5, "gestures": ["scale-wheel"] }
+  },
+  "network": { "origins": ["https://i.scdn.co", "https://mosaic.scdn.co", "https://image-cdn-ak.spotifycdn.com"], "originSettings": ["calendar1", "calendar2", "calendar3"] },
+  "settings": [
+    { "key": "calendar1", "type": "text", "default": "", "label": { "zh-CN": "日历订阅地址 1（HTTPS）", "en": "Calendar URL 1 (HTTPS)" } },
+    { "key": "calendar2", "type": "text", "default": "", "label": { "zh-CN": "日历订阅地址 2（HTTPS）", "en": "Calendar URL 2 (HTTPS)" } },
+    { "key": "calendar3", "type": "text", "default": "", "label": { "zh-CN": "日历订阅地址 3（HTTPS）", "en": "Calendar URL 3 (HTTPS)" } },
+    { "key": "clipboardHistory", "type": "boolean", "default": true, "label": { "zh-CN": "记录剪贴板历史（最多 200 条）", "en": "Record clipboard history (up to 200 entries)" } },
+    { "key": "shortcuts", "type": "boolean", "default": false, "label": { "zh-CN": "全局快捷键：Alt+Shift+Space 搜索，Alt+Shift+V 剪贴板", "en": "Global shortcuts: Alt+Shift+Space search, Alt+Shift+V clipboard" } },
+    { "key": "hideFullscreen", "type": "boolean", "default": true, "label": { "zh-CN": "全屏应用前收成细条", "en": "Collapse to a thin strip over fullscreen apps" } },
+    { "key": "statusPopups", "type": "boolean", "default": true, "label": { "zh-CN": "音量与通知状态弹层", "en": "Volume and notification popups" } },
+    { "key": "topDock", "type": "boolean", "default": false, "label": { "zh-CN": "打开时贴靠屏幕顶部", "en": "Dock to the top edge on opening" } },
+    { "key": "reduceMotion", "type": "boolean", "default": false, "label": { "zh-CN": "减少动效", "en": "Reduce motion" } },
+    { "key": "displayId", "type": "text", "default": "", "label": { "zh-CN": "辅助窗口显示器 ID（留空使用主屏）", "en": "Auxiliary display ID (empty uses primary display)" } }
+  ],
+  "operationGuide": [
+    { "zh-CN": "点击 + 展开岛，Esc 收起，拖动顶部标题移动；透明边缘穿透。", "en": "Press + to expand, Esc to collapse, and drag the header to move. Transparent margins pass clicks through." },
+    { "zh-CN": "音乐使用系统媒体会话；搜索可打开应用、已选择的文件和窗口。Ctrl/Command+K 搜索。", "en": "Music uses native media sessions. Search launches apps and opens selected files or windows. Ctrl/Command+K opens search." },
+    { "zh-CN": "Dock 与开始菜单可打开辅助窗口；再次点击对应入口关闭。它们不替换系统外壳。", "en": "Dock and Start can open auxiliary windows; use the same button again to close. They do not replace the OS shell." },
+    { "zh-CN": "待办、笔记、固定应用与剪贴板历史通过 Elya 保存。敏感剪贴板内容不记录。", "en": "Tasks, notes, pinned apps and clipboard history persist through Elya. Sensitive clipboard content is not recorded." },
+    { "zh-CN": "在资源设置填写 HTTPS 日历地址后手动刷新，或导入 ICS。点击事件提醒创建后台通知。", "en": "Enter HTTPS feed URLs in resource settings and refresh, or import ICS. Use Remind on an event to create a host reminder." },
+    { "zh-CN": "转换需要选择输入文件和可写输出目录；工具缺失会明确报错。PDF 转 Word 只提取文字。", "en": "Conversions need selected input files and a writable output folder. Missing tools fail explicitly. PDF to Word extracts text only." },
+    { "zh-CN": "使用时长需在面板手动开启。提醒和统计仅在 Elya 运行期间工作；通知中心只读系统通知。", "en": "Enable usage recording explicitly in its panel. Reminders and recording require Elya to run; the notification center is read-only." },
+    { "zh-CN": "系统控制只提供当前设备可执行的动作。权限按 Elya 资源详情中的五类开关管理。", "en": "Controls expose actions supported by the current device. Manage the five permission categories in Elya resource details." }
+  ]
+}

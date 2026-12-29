@@ -1,0 +1,11 @@
+{
+  "name": "elya-pixel-perch",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && node tools/build.mjs",
+    "check": "tsc --noEmit && node tools/check.mjs"
+  },
+  "devDependencies": { "ajv": "8.17.1", "esbuild": "0.25.12", "typescript": "5.9.3" }
+}
