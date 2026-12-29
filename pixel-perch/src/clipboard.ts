@@ -12,6 +12,7 @@ const validClip = (x: unknown): x is Clip => object(x) && typeof x.id === 'strin
 const encoder = new TextEncoder()
 export class ClipboardHistory {
   items: Clip[] = []
+  paused = false
   private queue: Promise<unknown> = Promise.resolve()
   private listeners = new Set<() => void>()
   private latestRevision = ''
@@ -58,11 +59,11 @@ export class ClipboardHistory {
     this.listeners.forEach(fn => { try { fn() } catch (error) { report(error) } })
   }
   capture(snapshot: ElyaDesktopClipboard) {
-    if (snapshot.sensitive || !snapshot.revision || snapshot.revision === this.latestRevision) return
+    if (this.paused || snapshot.sensitive || !snapshot.revision || snapshot.revision === this.latestRevision) return
     this.latestRevision = snapshot.revision
     const epoch = this.epoch
     void this.enqueue(async () => {
-      if (!this.loaded || epoch !== this.epoch || this.rt.disposed || this.rt.paused || !this.rt.supports('clipboard.get') || this.rt.api.settings.clipboardHistory === false) return
+      if (!this.loaded || this.paused || epoch !== this.epoch || this.rt.disposed || this.rt.paused || !this.rt.supports('clipboard.get') || this.rt.api.settings.clipboardHistory === false) return
       if (!snapshot.image && !snapshot.files.length && !snapshot.text) return
       const text = snapshot.text ?? ''
       if (!snapshot.image && !snapshot.files.length && encoder.encode(text).length > 16384) { toast(t('clipboardLong')); return }

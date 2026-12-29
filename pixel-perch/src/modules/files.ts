@@ -1,47 +1,118 @@
 import type { ElyaDesktopFile, ElyaDesktopConversionFormat } from '../../sdk/elya-mini-app'
 import { Panel } from '../panel'
-import { button, el, empty, field, input, note, report, row, select, toast } from '../dom'
-import { bytes, t } from '../i18n'
+import { button, confirmed, el, empty, input, note, report, row, select } from '../dom'
+import { glyph, iconButton } from '../icons'
+import { bytes, t, errorText } from '../i18n'
 import { strings } from '../store'
+
+// TRAE / GPT-6 / 模型 ID 无法确认：原生文件由宿主换成当前资源句柄；页面仅编排暂存架和转换输入。
+function acceptDrops(target: HTMLElement, p: Panel, receive: (files: ElyaDesktopFile[]) => Promise<void> | void) {
+  const over = (event: DragEvent) => {
+    if (!event.dataTransfer?.types.includes('Files')) return
+    event.preventDefault(); event.stopPropagation(); event.dataTransfer.dropEffect = 'copy'; target.classList.add('file-drag-over')
+  }
+  const leave = (event: DragEvent) => { if (!(event.relatedTarget instanceof Node) || !target.contains(event.relatedTarget)) target.classList.remove('file-drag-over') }
+  const drop = (event: DragEvent) => {
+    if (!event.dataTransfer?.types.includes('Files')) return
+    event.preventDefault(); event.stopPropagation(); target.classList.remove('file-drag-over'); target.closest('.island')?.classList.remove('file-drag-over')
+    const files = Array.from(event.dataTransfer.files)
+    if (!files.length) return
+    void p.rt.importFiles(files).then(result => { if (p.alive) return receive(result.items) }).catch(report)
+  }
+  target.addEventListener('dragover', over); target.addEventListener('dragleave', leave); target.addEventListener('drop', drop)
+  p.cleanup(() => { target.removeEventListener('dragover', over); target.removeEventListener('dragleave', leave); target.removeEventListener('drop', drop) })
+}
 
 export async function shelf(p: Panel) {
   let ids = await p.store.read('shelf', strings, [])
-  const list = el('div', 'list')
-  const query = input('search', t('search'))
-  const childList = el('div', 'list')
+  const list = el('div', 'shelf-grid')
+  const query = input('search', t('search')); query.className = 'shelf-query'
+  const title = el('strong', 'shelf-count')
   let folder: ElyaDesktopFile | null = null
-  let childOffset = 0
-  const children = async (append = false) => {
-    if (!folder) return
-    const page = await p.rt.call('files.children', { id: folder.id, query: query.value, offset: childOffset, limit: 20 })
-    if (!p.alive) return
-    if (!append) childList.replaceChildren(el('h3', '', folder.name))
-    childList.querySelector('.more')?.remove()
-    for (const file of page.items) childList.append(fileRow(file))
-    if (page.hasMore) childList.append(button('more', async () => { childOffset += 20; await children(true) }, 'more'))
-    if (!page.total) childList.append(empty())
-  }
+  let offset = 0, generation = 0, timer = 0
+  const urls = new Set<string>()
   const add = async (newIds: string[]) => {
     const next = [...new Set([...ids, ...newIds])]
     if (next.length > 100) throw new Error('WEB_PET_STORAGE_LIMIT')
     await p.store.write('shelf', next); ids = next; await load()
   }
-  const fileRow = (file: ElyaDesktopFile) => row(file.name, bytes(file.size), button('open', async () => {
-    if (file.directory) { folder = file; childOffset = 0; await children() }
-    else { const result = await p.rt.call('files.open', { id: file.id }); toast(t(result.completed ? 'accepted' : 'failed')) }
-  }), button('reveal', async () => { const result = await p.rt.call('files.reveal', { id: file.id }); toast(t(result.completed ? 'accepted' : 'failed')) }), button(ids.includes(file.id) ? 'remove' : 'pin', async () => {
-    if (!ids.includes(file.id)) { await add([file.id]); return }
-    const next = ids.filter(id => id !== file.id); await p.store.write('shelf', next); ids = next; await load()
-  }), !file.directory && button('copy', async () => { const dest = await p.rt.call('files.saveDialog', { name: file.name }); if (dest.cancelled) return; if (dest.items.length !== 1) throw new Error('WEB_PET_DESKTOP_FAILED'); const result = await p.rt.call('files.copy', { id: file.id, destination: dest.items[0].id }); toast(t(result.completed ? 'done' : 'failed')) }))
-  const load = async () => {
-    const nodes: HTMLElement[] = []
-    for (const id of ids) {
-      try { const file = await p.rt.call('files.stat', { id }); if (file.name.toLocaleLowerCase().includes(query.value.toLocaleLowerCase())) nodes.push(fileRow(file)) }
-      catch (e) { report(e); nodes.push(row(id, t('unavailable'), button('remove', async () => { const next = ids.filter(x => x !== id); await p.store.write('shelf', next); ids = next; await load() }))) }
-    }
-    if (p.alive) list.replaceChildren(...(nodes.length ? nodes : [empty()]))
+  const thumbnail = async (file: ElyaDesktopFile, target: HTMLElement, token: number) => {
+    const mime: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', bmp: 'image/bmp' }
+    const type = mime[file.name.split('.').pop()!.toLowerCase()]
+    if (!type || !file.size || file.size > 4 * 1048576) return
+    const chunks: Uint8Array<ArrayBuffer>[] = []; let at = 0
+    try {
+      while (at < file.size && p.alive && token === generation) {
+        const result = await p.rt.call('files.read', { id: file.id, offset: at, length: Math.min(262144, file.size - at) })
+        const data = Uint8Array.from(atob(result.base64), c => c.charCodeAt(0))
+        if (!data.length || at + data.length > file.size) throw new Error('WEB_PET_DESKTOP_CHANGED')
+        chunks.push(data); at += data.length; if (result.eof) break
+      }
+      if (!p.alive || token !== generation || !target.isConnected) return
+      if (at !== file.size) throw new Error('WEB_PET_DESKTOP_CHANGED')
+      const url = URL.createObjectURL(new Blob(chunks, { type })); urls.add(url)
+      const image = el('img'); image.src = url; image.alt = file.name; target.replaceChildren(image)
+    } catch (error) { if (p.alive && token === generation) report(error) }
   }
-  p.root.append(note('shelfNote'), el('div', 'form', query, button('refresh', async () => { await load(); if (folder) { childOffset = 0; await children() } }), button('choose', async () => { const result = await p.rt.call('files.pick', { multiple: true, directory: false }); if (!result.cancelled) await add(result.items.map(f => f.id)) }), button('files', async () => { const result = await p.rt.call('files.pick', { multiple: false, directory: true }); if (!result.cancelled) await add(result.items.map(f => f.id)) })), list, childList)
+  const fileCell = (file: ElyaDesktopFile, token: number) => {
+    const extension = file.name.split('.').pop()!.toLowerCase()
+    const kind = file.directory ? 'files' : /^(mp3|m4a|wav|flac|ogg)$/.test(extension) ? 'music' : /^(png|jpg|jpeg|webp|gif|bmp)$/.test(extension) ? 'image' : 'documents'
+    const icon = el('span', `shelf-icon ${kind} ext-${extension.replace(/[^a-z0-9]/g, '').slice(0, 6)}`, glyph(kind, 28))
+    const open = button('', async () => {
+      if (file.directory) { folder = file; offset = 0; await load() }
+      else if (!(await p.rt.call('files.open', { id: file.id })).completed) throw new Error('WEB_PET_DESKTOP_FAILED')
+    }, 'file-open', true)
+    open.append(icon, el('span', '', file.name)); open.title = `${file.name} · ${bytes(file.size)}`
+    open.draggable = true
+    open.addEventListener('dragstart', event => { event.preventDefault(); event.stopPropagation(); void p.rt.call('files.drag', { ids: [file.id] }).catch(report) })
+    const actions = el('div', 'actions', iconButton('reveal', async () => { if (!(await p.rt.call('files.reveal', { id: file.id })).completed) throw new Error('WEB_PET_DESKTOP_FAILED') }, 'files'))
+    if (!file.directory) for (const action of ['copy', 'move'] as const) actions.append(iconButton(action, async () => {
+      const destination = await p.rt.call('files.saveDialog', { name: file.name })
+      if (destination.cancelled) return
+      if (destination.items.length !== 1) throw new Error('WEB_PET_DESKTOP_FAILED')
+      const result = await p.rt.call(action === 'copy' ? 'files.copy' : 'files.move', { id: file.id, destination: destination.items[0].id })
+      if (!result.completed) throw new Error('WEB_PET_DESKTOP_FAILED')
+      await load()
+    }, action === 'copy' ? 'copy' : 'right'))
+    const remove = iconButton(ids.includes(file.id) ? 'remove' : 'pin', async () => {
+      if (!ids.includes(file.id)) { await add([file.id]); return }
+      const next = ids.filter(id => id !== file.id); await p.store.write('shelf', next); ids = next; await load()
+    }, ids.includes(file.id) ? 'close' : 'pin', 'shelf-remove')
+    const cell = el('article', 'shelf-file', open, actions, remove)
+    return { cell, load: () => thumbnail(file, icon, token) }
+  }
+  const load = async (append = false) => {
+    const token = ++generation
+    const files: ElyaDesktopFile[] = []
+    const unavailable: { id: string; error: unknown }[] = []
+    let more = false
+    if (folder) {
+      const page = await p.rt.call('files.children', { id: folder.id, query: query.value, offset, limit: 20 }); files.push(...page.items); more = page.hasMore
+    } else for (const id of ids) {
+      if (!p.alive || token !== generation) return
+      try { const file = await p.rt.call('files.stat', { id }); if (file.name.toLocaleLowerCase().includes(query.value.toLocaleLowerCase())) files.push(file) }
+      catch (error) { unavailable.push({ id, error }) }
+    }
+    if (!p.alive || token !== generation) return
+    title.textContent = folder ? folder.name : `${ids.length} ${t('shelf')}`
+    back.hidden = !folder
+    if (!append) { urls.forEach(url => URL.revokeObjectURL(url)); urls.clear(); list.replaceChildren() }
+    list.querySelector('.more')?.remove()
+    const cells = files.map(file => fileCell(file, token)); list.append(...cells.map(item => item.cell))
+    for (const item of unavailable) {
+      const remove = iconButton('remove', async () => { const next = ids.filter(id => id !== item.id); await p.store.write('shelf', next); ids = next; await load() }, 'close', 'shelf-remove')
+      list.append(el('article', 'shelf-file unavailable', el('div', 'file-open', el('span', 'shelf-icon', glyph('documents', 28)), el('span', '', errorText(item.error))), remove))
+    }
+    if (more) list.append(button('more', async () => { offset += 20; await load(true) }, 'more'))
+    if (!list.childElementCount) list.append(empty())
+    for (let i = 0; i < cells.length && p.alive && token === generation; i += 2) await Promise.all(cells.slice(i, i + 2).map(cell => cell.load()))
+  }
+  const back = iconButton('shelf', async () => { folder = null; offset = 0; await load() }, 'left'); back.hidden = true
+  const clear = confirmed('clear', 'clearShelf', async () => { await p.store.write('shelf', []); ids = []; folder = null; await load() })
+  p.root.append(el('div', 'shelf-toolbar', back, title, query, iconButton('choose', async () => { const result = await p.rt.call('files.pick', { multiple: true, directory: false }); if (!result.cancelled) await add(result.items.map(file => file.id)) }, 'add'), iconButton('files', async () => { const result = await p.rt.call('files.pick', { multiple: false, directory: true }); if (!result.cancelled) await add(result.items.map(file => file.id)) }), clear), list)
+  query.addEventListener('input', () => { ++generation; clearTimeout(timer); timer = window.setTimeout(() => { offset = 0; void load().catch(report) }, 160) })
+  p.cleanup(() => { ++generation; clearTimeout(timer); urls.forEach(url => URL.revokeObjectURL(url)) })
+  acceptDrops(p.root, p, async files => { folder = null; offset = 0; await add(files.map(file => file.id)) })
   await load()
 }
 
@@ -53,22 +124,41 @@ export async function conversion(p: Panel) {
   let sources: ElyaDesktopFile[] = []
   let destination: ElyaDesktopFile | undefined
   let format: ElyaDesktopConversionFormat = 'png'
-  const sourcesLabel = el('p', 'muted')
-  const destinationLabel = el('p', 'muted')
-  const picker = el('div', 'toolbar')
+  let kind: keyof typeof groups = 'image'
+  const types = el('div', 'conversion-types')
+  const sourcesLabel = el('span', '', t('selectHint')), destinationLabel = el('span', 'muted', t('destination'))
+  const picker = el('div', 'conversion-format-buttons')
   const preset = select(['quality', 'compact'] as const, t, 'quality')
-  const group = select(Object.keys(groups) as (keyof typeof groups)[], t, 'image', value => fillFormats(value))
-  const fillFormats = (value: keyof typeof groups) => {
-    const values = groups[value]
-    format = values[0]
-    const s = select(values, v => { const supported = formats.formats.find(f => f.id === v); return `${v.toUpperCase()}${supported?.available ? '' : ` · ${supported?.reason ?? t('unavailable')}`}` }, format, v => { format = v })
-    picker.replaceChildren(s); preset.hidden = value !== 'video'
+  const choose = button('', async () => {
+    const result = await p.rt.call('files.pick', { multiple: true, directory: false })
+    if (result.cancelled) return
+    sources = result.items; sourcesLabel.textContent = sources.map(file => file.name).join(', '); sourcesLabel.title = sourcesLabel.textContent
+  }, 'conversion-drop', true)
+  choose.append(glyph('files', 30), sourcesLabel)
+  acceptDrops(choose, p, files => {
+    if (files.some(file => file.directory)) throw new Error('WEB_PET_DESKTOP_INVALID')
+    sources = files; sourcesLabel.textContent = sources.map(file => file.name).join(', '); sourcesLabel.title = sourcesLabel.textContent
+  })
+  const destinationButton = button('', async () => {
+    const result = await p.rt.call('files.pick', { multiple: false, directory: true, writable: true })
+    if (!result.cancelled) { destination = result.items[0]; destinationLabel.textContent = destination?.name ?? t('destination') }
+  }, 'conversion-destination', true); destinationButton.append(glyph('files', 14), destinationLabel)
+  const draw = () => {
+    types.replaceChildren(...(Object.keys(groups) as (keyof typeof groups)[]).map(key => {
+      const item = button(key, () => { kind = key; format = groups[key].find(id => formats.formats.find(f => f.id === id)?.available) ?? groups[key][0]; draw() }, kind === key ? 'active' : '')
+      item.prepend(glyph(key, 18)); return item
+    }))
+    picker.replaceChildren(...groups[kind].map(id => {
+      const info = formats.formats.find(item => item.id === id)
+      const item = button(id.toUpperCase().replace('PDF-', 'PDF → '), () => { format = id; draw() }, format === id ? 'active' : '', true)
+      item.disabled = !info?.available; item.title = info?.reason ?? ''; return item
+    }))
+    preset.hidden = kind !== 'video'
   }
-  const jobs = el('div', 'list')
-  let loading = false
-  let offset = 0
+  const jobs = el('div', 'conversion-jobs')
+  let loading = false, pending = false, offset = 0
   const load = async (append = false) => {
-    if (loading) return
+    if (loading) { pending = true; return }
     loading = true
     try {
       const page = await p.rt.call('conversion.list', { offset, limit: 12 })
@@ -76,21 +166,25 @@ export async function conversion(p: Panel) {
       if (!append) jobs.replaceChildren()
       jobs.querySelector('.more')?.remove()
       for (const job of page.items) {
-        const item = row(job.format.toUpperCase(), `${t(job.state)}${job.progress !== null ? ` · ${Math.round(job.progress * 100)}%` : ''}${job.errorCode ? ` · ${job.errorCode}` : ''}`, (job.state === 'running' || job.state === 'cancelling') ? button('cancel', async () => { await p.rt.call('conversion.cancel', { id: job.id }); offset = 0; await load() }) : button('remove', async () => { await p.rt.call('conversion.forget', { id: job.id }); offset = 0; await load() }))
-        const outputs = el('div', 'list')
-        for (const file of job.outputs) outputs.append(row(file.name, bytes(file.size), button('open', async () => { const result = await p.rt.call('files.open', { id: file.id }); toast(t(result.completed ? 'accepted' : 'failed')) })))
-        jobs.append(item, outputs)
+        const running = job.state === 'running' || job.state === 'cancelling'
+        const action = running ? iconButton('cancel', async () => { await p.rt.call('conversion.cancel', { id: job.id }); offset = 0; await load() }, 'close') : iconButton('remove', async () => { await p.rt.call('conversion.forget', { id: job.id }); offset = 0; await load() })
+        const item = row(job.format.toUpperCase(), `${t(job.state)}${job.progress !== null ? ` · ${Math.round(job.progress * 100)}%` : ''}${job.errorCode ? ` · ${job.errorCode}` : ''}`, action)
+        if (running) { const bar = el('progress'); if (job.progress !== null) { bar.max = 1; bar.value = job.progress }; item.append(bar) }
+        jobs.append(item)
+        for (const file of job.outputs) jobs.append(row(file.name, bytes(file.size), iconButton('open', async () => { if (!(await p.rt.call('files.open', { id: file.id })).completed) throw new Error('WEB_PET_DESKTOP_FAILED') }, 'right'), iconButton('reveal', async () => { if (!(await p.rt.call('files.reveal', { id: file.id })).completed) throw new Error('WEB_PET_DESKTOP_FAILED') }, 'files')))
       }
       if (page.hasMore) jobs.append(button('more', async () => { offset += 12; await load(true) }, 'more'))
-    } finally { loading = false }
+    } finally { loading = false; if (pending && p.alive) { pending = false; void load().catch(report) } }
   }
-  p.root.append(note('conversionNote'), el('div', 'form', group, picker, preset), el('div', 'toolbar', button('choose', async () => { const result = await p.rt.call('files.pick', { multiple: true, directory: false }); if (!result.cancelled) { sources = result.items; sourcesLabel.textContent = sources.map(s => s.name).join(', ') } }), button('destination', async () => { const result = await p.rt.call('files.pick', { multiple: false, directory: true, writable: true }); if (!result.cancelled) { destination = result.items[0]; destinationLabel.textContent = destination?.name ?? '' } }), button('run', async () => {
-    if (!sources.length || !destination) throw new Error('WEB_PET_DESKTOP_INVALID')
+  const run = button('run', async () => {
+    if (!sources.length) { choose.click(); return }
+    if (!destination) { destinationButton.click(); return }
     const supported = formats.formats.find(f => f.id === format)
     if (!supported?.available) throw new Error(`WEB_PET_DESKTOP_UNAVAILABLE:${supported?.reason ?? format}`)
-    await p.rt.call('conversion.start', { ids: sources.map(s => s.id), destination: destination.id, format, ...(format === 'mp4' ? { options: preset.value === 'compact' ? { videoCrf: 28, maxWidth: 1280 } : { videoCrf: 20 } } : {}) })
+    await p.rt.call('conversion.start', { ids: sources.map(file => file.id), destination: destination.id, format, ...(format === 'mp4' ? { options: preset.value === 'compact' ? { videoCrf: 28, maxWidth: 1280 } : { videoCrf: 20 } } : {}) })
     offset = 0; await load()
-  }), button('refresh', async () => { offset = 0; await load() })), field('files', sourcesLabel), field('output', destinationLabel), jobs)
-  fillFormats('image'); await load()
-  await p.watch('conversion.changed', () => { offset = 0; load().catch(report) })
+  }, 'conversion-run')
+  p.root.append(el('div', 'conversion-layout', types, el('div', 'conversion-body', choose, picker, el('div', 'toolbar', destinationButton, preset, run), jobs, el('details', '', el('summary', '', t('options')), note('conversionNote')))))
+  draw(); await load()
+  await p.watch('conversion.changed', () => { offset = 0; void load().catch(report) })
 }

@@ -11,19 +11,33 @@ Run `npm ci`, `npm run build`, then `npm run check`. Import **`dist/`**, which
 contains only runtime files. The author sources, copied public SDK and schema
 are adjacent to it. Never import `node_modules` or the repository root.
 
-The SDK baseline was read from public Skill commit `d1daac2` and updated with
-this delivery's desktop resource contract; the exact published revision is
-recorded in `CONTRACT.md`. Requires the corresponding Elya host capabilities.
+The exact public SDK revision is recorded in `CONTRACT.md`. This version uses
+native file transfer and polygon desktop backdrops and requires the corresponding
+Elya host capabilities.
 Older hosts are not adapted or silently supported. Static checks cover types,
 manifest, paths and restricted source APIs; no runtime or visual checks were run.
 
 ## Use
 
-Press **+** to expand, **Esc** to collapse, and drag the header to move.
-**Ctrl/Command+K** opens search. Overview offers four-edge docking, undocking
-and movement to a reported display. Transparent margins pass clicks through.
+Hover for **250 ms** or click to expand; leave for **350 ms** to collapse.
+**Esc** collapses, and **Ctrl/Command+K** opens search. Drag the closed island
+or unused space around the tab icons to move. Transparent corners and margins
+use the island's actual contour for click-through. Scroll the icon strip to
+switch panels. Display placement controls are in the control panel.
 Resource settings control motion, history, fullscreen avoidance, status popups,
 initial top docking, feed URLs and the auxiliary display ID.
+
+The UI is rebuilt from upstream `c466f14` layout constants and reference images:
+560×260 expanded (12px shoulders, 536px body, 28px lower corners), 172×30 closed,
+200×34 with media, and 120×6 during fullscreen avoidance. The 40px icon strip
+and 504×198 content area retain the original compact hierarchy. Music, search,
+calendar, tasks, notes, widgets, conversion, shelf and controls use their own
+upstream panel compositions instead of a dashboard card grid.
+
+The translucent contour uses Elya's native `setBackdrop` layer, synchronized
+with the CSS shape throughout expansion. macOS uses NSVisualEffectView;
+Windows requires Windows 11 build 22000 or later. It is clipped per instance,
+including auxiliary windows; it does not blur Elya's entire pet window.
 
 The interface uses Chinese for Chinese host locales and English for all other
 locales. Permission categories follow the public five-category contract.
@@ -41,10 +55,12 @@ Alt+Shift+Space and Alt+Shift+V can be enabled explicitly; conflicts are reporte
   daily/weekly reminders. Calendar displays up to 512 events over 90 days.
 - Tasks and notes: up to 100 tasks and 24 notes, with explicit storage bounds.
   Reminder changes compensate when the matching task/timer save fails.
-- File shelf: choose files/directories, pin, browse, reveal and copy.
+- File shelf: native file/directory drop or picker, drag cards out to other apps,
+  pin, browse, reveal and copy. Dropping on the closed island opens the shelf.
 - Widgets: persistent countdown, stopwatch, arithmetic calculator, keep-awake.
 - Conversions: images, audio, MP4 encoding, PDF extraction/rendering and Office
-  conversions through the host's available tools; progress, cancel and outputs.
+  conversions through the host's available tools; native file drop, progress,
+  cancel, output opening and native drag-out.
 - Processes and usage: paged metrics, explicit termination, opt-in usage
   recording, UTC date range and per-app time totals.
 - Clipboard: text, PNG and file history, search, pin, copy and targeted paste.
@@ -91,8 +107,14 @@ See [NOTICE.md](NOTICE.md) for the upstream source and license.
 
 ## Delivery record
 
-Imported into the existing local Elya process on 2026-12-29 with its bundled
-CLI, then confirmed through `get skin` as resource
-`08b13edd-124f-4285-ac3e-87fbb8aebb9b`, type `web-pet`.
-No existing pet was rebound. Import and static checks are complete; desktop
-interaction and platform behavior remain unverified.
+On 2026-12-29, the bundled CLI detected the rebuilt `dist/` as `web-pet`,
+confirmed and deleted old resource `08b13edd-124f-4285-ac3e-87fbb8aebb9b`, then
+imported and confirmed new resource `91223639-cf49-441b-9ce9-8549f045ee0e` with
+the fixed 560×260 viewport. No pet binding was changed. The new resource uses
+the host source version recorded in `CONTRACT.md`; no host package was started
+or replaced as part of import.
+
+App build/schema checks, host TypeScript/protocol/localization gates, the
+macOS native backdrop build and both .NET Core target builds passed. The
+Windows native backdrop has not been compiled on a Windows toolchain.
+Desktop interactions and visual parity remain unverified.
