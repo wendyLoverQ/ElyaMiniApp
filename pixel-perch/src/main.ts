@@ -61,22 +61,57 @@ async function boot(api: ElyaPetApi) {
   const stopBackdrop = followBackdrop(api, shell)
   const tabs: TextKey[] = ['music', 'search', 'ai', 'calendar', 'tasks', 'notes', 'widgets', 'convert', 'shelf', 'processes', 'usage', 'clipboard', 'notifications', 'controls']
   let switchTimer = 0
-  const expand = () => { if (!expanded) { expanded = true; repaint() } }
+  let dwell = 0
+  let inside = false
+  const pressed = new Set<number>()
+  const cancelDwell = () => { clearTimeout(dwell) }
+  const expand = () => { cancelDwell(); if (!expanded) { expanded = true; repaint() } }
   const collapse = () => {
+    cancelDwell()
     if (!expanded || rt.auxiliary) return
     clearTimeout(switchTimer)
     content.classList.remove('switching')
     expanded = false
     repaint()
   }
+  // Codex / GPT-6 / 模型 ID 无法确认：只按指针进出计时，按住控件和拖动期间暂停，窗口焦点变化不直接收起。
+  const scheduleCollapse = () => {
+    cancelDwell()
+    if (!rt.auxiliary && expanded && !inside && !pressed.size) dwell = window.setTimeout(collapse, 350)
+  }
+  shell.addEventListener('pointerenter', event => {
+    inside = true
+    cancelDwell()
+    if (!rt.auxiliary && !expanded && !pressed.size && !event.buttons && event.pointerType !== 'touch') {
+      dwell = window.setTimeout(expand, 250)
+    }
+  })
+  shell.addEventListener('pointerleave', () => { inside = false; scheduleCollapse() })
+  shell.addEventListener('pointerdown', event => {
+    pressed.add(event.pointerId)
+    cancelDwell()
+  }, true)
+  const release = (event: PointerEvent) => {
+    if (!pressed.delete(event.pointerId)) return
+    const rect = shell.getBoundingClientRect()
+    inside = event.clientX >= rect.left && event.clientX < rect.right && event.clientY >= rect.top && event.clientY < rect.bottom
+    scheduleCollapse()
+  }
+  document.addEventListener('pointerup', release, true)
+  document.addEventListener('pointercancel', release, true)
   shell.addEventListener('dragover', event => {
     if (!event.dataTransfer?.types.includes('Files')) return
+    cancelDwell()
     event.preventDefault()
     event.dataTransfer.dropEffect = 'copy'; shell.classList.add('file-drag-over')
     if (!expanded) { current = 'shelf'; expand() }
   })
   shell.addEventListener('dragleave', event => {
-    if (!(event.relatedTarget instanceof Node) || !shell.contains(event.relatedTarget)) shell.classList.remove('file-drag-over')
+    if (!(event.relatedTarget instanceof Node) || !shell.contains(event.relatedTarget)) {
+      shell.classList.remove('file-drag-over')
+      inside = false
+      scheduleCollapse()
+    }
   })
   shell.addEventListener('drop', event => {
     shell.classList.remove('file-drag-over')
@@ -294,6 +329,10 @@ async function boot(api: ElyaPetApi) {
       if (!rt.paused && !rt.disposed) subscribeBackground().catch(report)
     }
   })
-  api.onDispose(() => { api.onDragGesture(null); stopBackdrop(); ++subscriptionGeneration; background.abort(); clips.cancel(); clearInterval(clockTimer); clearTimeout(switchTimer); observer.disconnect(); document.removeEventListener('keydown', keydown); panel?.dispose(); rt.dispose().catch(report) })
+  api.onDispose(() => {
+    cancelDwell()
+    document.removeEventListener('pointerup', release, true)
+    document.removeEventListener('pointercancel', release, true)
+    api.onDragGesture(null); stopBackdrop(); ++subscriptionGeneration; background.abort(); clips.cancel(); clearInterval(clockTimer); clearTimeout(switchTimer); observer.disconnect(); document.removeEventListener('keydown', keydown); panel?.dispose(); rt.dispose().catch(report) })
   await subscribeBackground()
 }
