@@ -15,6 +15,7 @@ import { shelf, conversion } from './modules/files'
 import { calendar } from './modules/calendar-view'
 import { history } from './modules/history'
 import { widgets } from './modules/widgets'
+import { islandMotion } from './motion'
 import { followBackdrop } from './backdrop'
 import { assistants } from './modules/ai'
 
@@ -83,7 +84,8 @@ async function boot(api: ElyaPetApi) {
     inside = true
     cancelDwell()
     if (!rt.auxiliary && !expanded && !pressed.size && !event.buttons && event.pointerType !== 'touch') {
-      dwell = window.setTimeout(expand, 80)
+      if (motion?.closing) expand()
+      else dwell = window.setTimeout(expand, 80)
     }
   })
   shell.addEventListener('pointerleave', () => { inside = false; scheduleCollapse() })
@@ -151,15 +153,12 @@ async function boot(api: ElyaPetApi) {
     catch (e) { report(e) }
     finally { boundsBusy = false; if (boundsPending) { boundsPending = false; void applyBounds() } }
   }
-  // Codex / GPT-6 / 模型 ID 无法确认：动画期间只更新局部轮廓，尺寸稳定后再向宿主提交窗口主体。
-  const observer = new ResizeObserver(() => {
-    if (!shell.getAnimations().some(a => a instanceof CSSTransition && a.transitionProperty === 'width')) void applyBounds()
+  const motion = rt.auxiliary ? null : islandMotion(shell, header, body, () => {
+    if (!expanded) content.replaceChildren()
+    void applyBounds()
   })
-  observer.observe(shell)
-  shell.addEventListener('transitionend', event => {
-    if (event.target === shell && event.propertyName === 'width') void applyBounds()
-    if (event.target === body && event.propertyName === 'opacity' && !expanded) content.replaceChildren()
-  })
+  const syncMotion = () => motion?.target(expanded, !!musicTitle, api.settings.reduceMotion === true)
+  void applyBounds()
   const context: Context = {
     runtime: rt, store,
     navigate: name => {
@@ -202,11 +201,11 @@ async function boot(api: ElyaPetApi) {
     clock.hidden = date.hidden = !!musicTitle
     status.hidden = waveform.hidden = !musicTitle
     waveform.classList.toggle('playing', musicPlaying)
-    shell.classList.toggle('has-media', !!musicTitle && !expanded)
+    syncMotion()
   }
   function repaint() {
     panel?.dispose(); panel = null
-    header.replaceChildren(clock, date, waveform, status)
+    if (!header.childElementCount) header.append(clock, date, waveform, status)
     shell.classList.toggle('expanded', expanded)
     shell.classList.toggle('auxiliary', !!rt.auxiliary)
     shell.classList.toggle('dock-surface', rt.auxiliary === 'dock')
@@ -321,6 +320,7 @@ async function boot(api: ElyaPetApi) {
   api.onLocaleChange(next => { locale(next); document.documentElement.lang = next; repaint() })
   let backgroundSettings = JSON.stringify([api.settings.clipboardHistory, api.settings.shortcuts])
   api.onSettingsChange(() => {
+    syncMotion()
     shell.classList.toggle('reduced-motion', api.settings.reduceMotion === true)
     const next = JSON.stringify([api.settings.clipboardHistory, api.settings.shortcuts])
     if (next !== backgroundSettings) {
@@ -333,6 +333,6 @@ async function boot(api: ElyaPetApi) {
     cancelDwell()
     document.removeEventListener('pointerup', release, true)
     document.removeEventListener('pointercancel', release, true)
-    api.onDragGesture(null); stopBackdrop(); ++subscriptionGeneration; background.abort(); clips.cancel(); clearInterval(clockTimer); clearTimeout(switchTimer); observer.disconnect(); document.removeEventListener('keydown', keydown); panel?.dispose(); rt.dispose().catch(report) })
+    api.onDragGesture(null); stopBackdrop(); ++subscriptionGeneration; background.abort(); clips.cancel(); clearInterval(clockTimer); clearTimeout(switchTimer); motion?.dispose(); document.removeEventListener('keydown', keydown); panel?.dispose(); rt.dispose().catch(report) })
   await subscribeBackground()
 }
