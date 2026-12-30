@@ -65,7 +65,7 @@ Alt+Shift+Space and Alt+Shift+V can be enabled explicitly; conflicts are reporte
   Reminder changes compensate when the matching task/timer save fails.
 - File shelf: native file/directory drop or picker, drag cards out to other apps,
   pin, browse, reveal and copy. Dropping on the closed island opens the shelf.
-- Widgets: persistent countdown, stopwatch, arithmetic calculator, keep-awake.
+- Widgets: disk usage, persistent countdown, stopwatch, arithmetic calculator, keep-awake.
 - Conversions: images, audio, MP4 encoding, PDF extraction/rendering and Office
   conversions through the host's available tools; native file drop, progress,
   cancel, output opening and native drag-out.

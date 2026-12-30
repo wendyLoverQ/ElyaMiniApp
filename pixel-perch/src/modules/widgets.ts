@@ -5,9 +5,7 @@ import { bytes, duration, language, t } from '../i18n'
 import { object } from '../store'
 import { saveWithReminder } from '../schedule'
 interface TimerState { deadline: number | null; remaining: number; elapsed: number; started: number | null }
-interface Location { name: string; latitude: number; longitude: number }
 const valid = (v: unknown): v is TimerState => object(v) && (v.deadline === null || typeof v.deadline === 'number') && typeof v.remaining === 'number' && typeof v.elapsed === 'number' && (v.started === null || typeof v.started === 'number')
-const validLocation = (v: unknown): v is Location | null => v === null || object(v) && typeof v.name === 'string' && typeof v.latitude === 'number' && typeof v.longitude === 'number'
 
 function calculate(source: string) {
   const tokens = source.match(/(?:\d+(?:\.\d*)?|\.\d+)|[()+*/%\-]/g) ?? []
@@ -33,7 +31,7 @@ export async function widgets(p: Panel) {
   let state = await p.store.read('timer', valid, { deadline: null, remaining: 25 * 60000, elapsed: 0, started: null })
   const pages = el('div', 'widget-pages')
   const first = el('div', 'widget-page widget-page-primary'), second = el('div', 'widget-page widget-page-secondary')
-  const weather = el('div', 'widget weather-widget'), drives = el('div', 'widget drives-widget'), timer = el('div', 'widget timer-widget')
+  const drives = el('div', 'widget drives-widget'), timer = el('div', 'widget timer-widget')
   const countdown = el('output', 'timer-display'), stopwatch = el('output', 'timer-display')
   const timerActions = el('div', 'toolbar'), presets = el('div', 'timer-presets')
   let busy = false
@@ -83,7 +81,7 @@ export async function widgets(p: Panel) {
     awake.textContent = t(p.rt.awakeId ? 'disable' : 'keepAwake')
   })
   const keepAwake = el('div', 'widget awake-widget', el('h3', '', t('keepAwake')), glyph('keepAwake', 40), awake)
-  first.append(weather, drives, timer); second.append(watch, calculator, keepAwake); pages.append(first, second)
+  first.append(drives, timer); second.append(watch, calculator, keepAwake); pages.append(first, second)
   const tabs = el('div', 'widget-nav')
   const choices = (['timer', 'stopwatch'] as const).map((key, index) => {
     const tab = button(key, () => pages.scrollTo({ left: index * pages.clientWidth, behavior: p.rt.api.settings.reduceMotion === true ? 'instant' : 'smooth' }))
@@ -105,54 +103,4 @@ export async function widgets(p: Panel) {
     if (!snapshot.drives.length) drives.append(el('p', 'muted', t('unavailable')))
   }
   if (p.rt.supports('system.resources')) { drawDrives(await p.rt.call('system.resources', {})); await p.watch('system.resources', drawDrives) }
-  await weatherWidget(p, weather)
-}
-
-async function weatherWidget(p: Panel, target: HTMLElement) {
-  let location = await p.store.read('weatherLocation', validLocation, null)
-  let generation = 0
-  p.cleanup(() => { ++generation })
-  const pick = () => {
-    p.root.querySelector('.calendar-overlay')?.remove()
-    const box: HTMLDivElement = el('div', 'calendar-overlay', el('h3', '', t('city')), iconButton('close', () => box.remove(), 'close', 'close-overlay'))
-    const search = input('search', t('city')), options = el('div', 'list')
-    const find = async () => {
-      if (!search.value.trim() || !p.rt.api.network) return
-      const result = await p.rt.api.network.fetch({ url: `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(search.value.trim())}&count=5&language=${language().startsWith('zh') ? 'zh' : 'en'}&format=json` })
-      if (!p.alive || !box.isConnected) return
-      if (result.status !== 200) throw new Error('WEB_PET_NETWORK_FAILED')
-      const data: unknown = JSON.parse(result.body)
-      if (!object(data)) throw new Error('WEB_PET_NETWORK_FAILED')
-      options.replaceChildren()
-      if (Array.isArray(data.results)) for (const city of data.results) {
-        if (!object(city) || typeof city.name !== 'string' || typeof city.latitude !== 'number' || typeof city.longitude !== 'number') continue
-        const value: Location = { name: city.name, latitude: city.latitude, longitude: city.longitude }
-        options.append(button(`${city.name}, ${typeof city.admin1 === 'string' ? city.admin1 : ''} ${typeof city.country === 'string' ? city.country : ''}`, async () => { await p.store.write('weatherLocation', value); location = value; box.remove(); await load() }, '', true))
-      }
-      if (!options.childElementCount) options.append(el('p', 'muted', t('noResults')))
-    }
-    box.append(el('div', 'form', search, iconButton('search', find)), options); p.root.append(box); search.focus()
-    search.addEventListener('keydown', event => { if (event.key === 'Enter') void find().catch(report) })
-  }
-  const condition = (code: number) => code === 0 ? 'sunny' : code <= 3 || code === 45 || code === 48 ? 'cloudy' : code >= 71 && code <= 77 || code === 85 || code === 86 ? 'snowy' : 'rainy'
-  const load = async () => {
-    const token = ++generation
-    target.replaceChildren(el('div', 'weather-heading', el('strong', '', location?.name ?? t('weather')), iconButton('city', pick, 'notes')))
-    if (!location) { target.append(button('city', pick)); return }
-    if (!p.rt.api.network) throw new Error('WEB_PET_NETWORK_DENIED')
-    const result = await p.rt.api.network.fetch({ url: `https://api.open-meteo.com/v1/forecast?latitude=${location.latitude}&longitude=${location.longitude}&current=temperature_2m,apparent_temperature,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=4` })
-    if (!p.alive || token !== generation) return
-    if (result.status !== 200) throw new Error('WEB_PET_NETWORK_FAILED')
-    const data: unknown = JSON.parse(result.body)
-    if (!object(data) || !object(data.current) || typeof data.current.temperature_2m !== 'number' || typeof data.current.weather_code !== 'number') throw new Error('WEB_PET_NETWORK_FAILED')
-    const current = data.current, code = condition(current.weather_code as number)
-    target.append(el('div', 'weather-current', el('span', 'weather-temp', `${Math.round(current.temperature_2m as number)}°C`), glyph(code === 'sunny' ? 'brightness' : 'cloud', 42)), el('small', '', t(code)))
-    const daily = data.daily, forecast = el('div', 'weather-forecast')
-    if (object(daily) && Array.isArray(daily.time) && Array.isArray(daily.weather_code) && Array.isArray(daily.temperature_2m_min) && Array.isArray(daily.temperature_2m_max)) for (let i = 1; i <= 3; i++) {
-      if (typeof daily.time[i] !== 'string' || typeof daily.weather_code[i] !== 'number' || typeof daily.temperature_2m_min[i] !== 'number' || typeof daily.temperature_2m_max[i] !== 'number') continue
-      forecast.append(el('div', '', el('small', 'muted', new Date(`${daily.time[i]}T12:00:00`).toLocaleDateString(language(), { weekday: 'short' })), glyph(condition(daily.weather_code[i]) === 'sunny' ? 'brightness' : 'cloud', 23), el('small', '', `${Math.round(daily.temperature_2m_min[i])}°–${Math.round(daily.temperature_2m_max[i])}°`)))
-    }
-    target.append(forecast); target.title = 'Weather data: Open-Meteo'
-  }
-  await load()
 }
