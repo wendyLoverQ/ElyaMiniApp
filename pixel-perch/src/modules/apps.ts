@@ -30,7 +30,8 @@ export async function applications(p: Panel, mode: 'search' | 'start' | 'dock') 
       if (data && p.alive && target.isConnected) { const img = el('img'); img.src = data; img.alt = ''; await img.decode(); if (p.alive && target.isConnected) target.replaceChildren(img) }
     } catch (error) { if (p.alive) report(error) }
   }
-  const remember = async (item: Recent) => { recent = [item, ...recent.filter(value => value.id !== item.id || value.kind !== item.kind)].slice(0, 32); await p.store.write('recent', recent) }
+  const remember = async (item: Recent) => { recent = [item, ...recent.filter(value => value.id !== item.id || value.kind !== item.kind)].slice(0, 10); await p.store.write('recent', recent) }
+  const removeRecent = async (id: string) => { const next = recent.filter(item => item.id !== id); await p.store.write('recent', next); recent = next; await load() }
   const launch = async (app: ElyaDesktopApplication) => {
     const running = windows.find(window => window.app.toLocaleLowerCase().replace(/\.exe$/, '') === app.name.toLocaleLowerCase().replace(/\.app$/, ''))
     const result = running ? await p.rt.call('windows.act', { id: running.id, action: 'activate' }) : await p.rt.call('apps.launch', { id: app.id })
@@ -67,7 +68,9 @@ export async function applications(p: Panel, mode: 'search' | 'start' | 'dock') 
     const open = button('', async () => { if (!(await p.rt.call('files.open', { id: file.id })).completed) throw new Error('WEB_PET_DESKTOP_FAILED'); await remember({ ...file, kind: 'files' }) }, 'app-launch', true)
     open.append(el('span', 'app-icon', glyph('documents', 21)), el('span', '', file.name)); open.title = file.name
     const cell = el('div', 'app-cell', open)
-    cell.append(recentItem ? iconButton('remove', async () => { recent = recent.filter(item => item.id !== file.id); await p.store.write('recent', recent); await load() }, 'close') : iconButton('reveal', async () => { if (!(await p.rt.call('files.reveal', { id: file.id })).completed) throw new Error('WEB_PET_DESKTOP_FAILED') }, 'files'))
+    const reveal = iconButton('reveal', async () => { if (!(await p.rt.call('files.reveal', { id: file.id })).completed) throw new Error('WEB_PET_DESKTOP_FAILED') }, 'files', 'file-reveal')
+    cell.append(reveal)
+    if (recentItem) cell.append(iconButton('remove', () => removeRecent(file.id), 'close'))
     return cell
   }
   const load = async (append = false) => {
@@ -75,13 +78,14 @@ export async function applications(p: Panel, mode: 'search' | 'start' | 'dock') 
     const token = ++generation, search = query.value.trim(), category = kind
     if (!append) list.replaceChildren()
     list.querySelector('.more')?.remove()
-    const matchingRecent = recent.filter(item => item.kind === category)
+    const matchingRecent = recent.filter(item => item.kind === category).slice(0, 10)
+    clearRecent.hidden = !recent.length || !!search || !showRecent
     label.textContent = t(!search && showRecent && matchingRecent.length ? 'recent' : category)
     if (!search && showRecent && matchingRecent.length) {
       const rows: ReturnType<typeof appRow>[] = [], nodes: HTMLElement[] = []
       for (const item of matchingRecent) {
         if (item.kind === 'files') nodes.push(fileRow(item, true))
-        else { const app = appRow({ id: item.id, name: item.name, bundleId: null }); rows.push(app); nodes.push(app.cell) }
+        else { const app = appRow({ id: item.id, name: item.name, bundleId: null }); app.cell.append(iconButton('remove', () => removeRecent(item.id), 'close')); rows.push(app); nodes.push(app.cell) }
       }
       if (!p.alive || token !== generation) return
       list.replaceChildren(...nodes); void paintIcons(rows); return
@@ -106,10 +110,12 @@ export async function applications(p: Panel, mode: 'search' | 'start' | 'dock') 
     if (e.key !== 'Enter' || e.isComposing) return
     e.preventDefault(); clearTimeout(debounce); offset = 0
     const pending = load(), revision = generation
-    void pending.then(() => { if (p.alive && revision === generation) list.querySelector<HTMLButtonElement>('.app-launch')?.click() }).catch(report)
+    const reveal = e.ctrlKey || e.metaKey
+    void pending.then(() => { if (p.alive && revision === generation) list.querySelector<HTMLButtonElement>(reveal && kind === 'files' ? '.file-reveal' : '.app-launch')?.click() }).catch(report)
   })
+  const clearRecent = iconButton('clear', async () => { await p.store.write('recent', []); recent = []; await load() }, 'remove')
   if (mode === 'search') {
-    const tools = el('div', 'search-heading', label, categories, iconButton('refresh', async () => { await p.rt.call('apps.refresh', {}); offset = 0; await load() }))
+    const tools = el('div', 'search-heading', label, categories, clearRecent, iconButton('refresh', async () => { await p.rt.call('apps.refresh', {}); offset = 0; await load() }))
     p.root.append(el('div', 'pill-input', glyph('search'), query), tools, list); drawCategories()
   } else if (mode === 'dock') {
     const clock = el('div', 'dock-clock')
@@ -146,7 +152,11 @@ export async function applications(p: Panel, mode: 'search' | 'start' | 'dock') 
     let reading = false
     const timer = window.setInterval(() => { if (reading || !p.alive) return; reading = true; void p.store.read('pins', strings, []).then(async next => { if (JSON.stringify(next) !== JSON.stringify(pins)) { pins = next; await paintPins() } }).catch(report).finally(() => { reading = false }) }, 3000)
     p.cleanup(() => clearInterval(timer))
-    if (p.rt.supports('windows.get')) await p.watch('windows.get', value => { windows = value.windows; runningIndicators() })
+  }
+  if (p.rt.supports('windows.get')) {
+    windows = (await p.rt.call('windows.get', {})).windows
+    runningIndicators()
+    await p.watch('windows.get', value => { windows = value.windows; runningIndicators() })
   }
   await load()
 }

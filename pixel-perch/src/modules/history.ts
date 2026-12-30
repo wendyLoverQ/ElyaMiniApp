@@ -71,6 +71,10 @@ export async function history(p: Panel, clips: ClipboardHistory) {
       const isLink = item.kind === 'text' && /^https?:\/\//i.test(item.label)
       const copy = button('', async () => { await clips.copy(item); toast(t('done')) }, 'clip-content', true)
       copy.dataset.id = item.id; copy.setAttribute('aria-label', t('copy')); copy.title = t('copy')
+      if (item.kind === 'files' && item.fileIds.length) {
+        copy.draggable = true
+        copy.addEventListener('dragstart', event => { event.preventDefault(); event.stopPropagation(); void p.rt.call('files.drag', { ids: item.fileIds }).catch(report) })
+      }
       if (item.kind === 'files') copy.append(glyph('files', 28), el('p', '', item.label))
       else if (item.kind === 'image') copy.append(glyph('image', 28))
       else copy.textContent = fullText.get(item.id) ?? item.label

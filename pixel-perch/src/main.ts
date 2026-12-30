@@ -3,7 +3,7 @@ import { Runtime } from './runtime'
 import { Store, strings } from './store'
 import { Context, Panel } from './panel'
 import { button, el, hit, note, report, toast } from './dom'
-import { iconButton } from './icons'
+import { glyph, iconButton } from './icons'
 import { language, locale, t, type TextKey } from './i18n'
 import { ClipboardHistory } from './clipboard'
 import { processes, notifications } from './modules/desktop'
@@ -18,6 +18,8 @@ import { widgets } from './modules/widgets'
 import { islandMotion } from './motion'
 import { followBackdrop } from './backdrop'
 import { assistants } from './modules/ai'
+import { Timer, countdownText } from './timer'
+import { Spectrum, spectrumBars } from './spectrum'
 
 const api = (window as unknown as { elyaPet?: ElyaPetApi }).elyaPet
 const root = document.getElementById('app')!
@@ -32,12 +34,16 @@ async function boot(api: ElyaPetApi) {
   locale(api.locale ?? 'en')
   document.documentElement.lang = language()
   const store = new Store(api.storage)
+  const spectrum = new Spectrum(rt)
   await store.namespace()
+  const timer = new Timer(rt, store)
+  await timer.load()
   const clips = new ClipboardHistory(rt, store)
   if (!rt.auxiliary) await clips.load().catch(report)
   let current: TextKey = rt.auxiliary === 'dock' ? 'dock' : rt.auxiliary === 'start' ? 'start' : 'search'
   if (!rt.auxiliary) current = 'music'
   let expanded = !!rt.auxiliary
+  let dropMenu = false
   let panel: Panel | null = null
   let musicTitle = ''
   let musicPlaying = false
@@ -53,6 +59,7 @@ async function boot(api: ElyaPetApi) {
   const date = el('span', 'closed-date')
   const status = el('span', 'island-status')
   const waveform = el('span', 'equalizer', ...Array.from({ length: 5 }, () => el('i')))
+  const timerStatus = el('span', 'closed-timer', glyph('timer', 15), el('time'))
   const nav = hit(el('nav', 'navigation'), 'drag')
   nav.setAttribute('aria-label', 'PixelPerch'); nav.setAttribute('role', 'tablist')
   const content = hit(el('div', 'content'))
@@ -68,12 +75,14 @@ async function boot(api: ElyaPetApi) {
   let inside = false
   const pressed = new Set<number>()
   const cancelDwell = () => { clearTimeout(dwell) }
-  const expand = () => { cancelDwell(); if (!expanded) { expanded = true; repaint() } }
+  const expand = () => { cancelDwell(); if (!expanded) { if (!dropMenu && timer.running) current = 'widgets'; expanded = true; repaint() } }
   const collapse = () => {
     cancelDwell()
     if (!expanded || rt.auxiliary) return
     clearTimeout(switchTimer)
     content.classList.remove('switching')
+    dropMenu = false
+    shell.classList.remove('file-drag-over')
     expanded = false
     repaint()
   }
@@ -108,7 +117,7 @@ async function boot(api: ElyaPetApi) {
     cancelDwell()
     event.preventDefault()
     event.dataTransfer.dropEffect = 'copy'; shell.classList.add('file-drag-over')
-    if (!expanded) { current = 'shelf'; expand() }
+    if (!expanded) { dropMenu = true; expand() }
   })
   shell.addEventListener('dragleave', event => {
     if (!(event.relatedTarget instanceof Node) || !shell.contains(event.relatedTarget)) {
@@ -123,11 +132,19 @@ async function boot(api: ElyaPetApi) {
     event.preventDefault()
     const files = Array.from(event.dataTransfer.files)
     if (!files.length) return
+    const target = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-file-destination]')?.dataset.fileDestination : undefined
+    const convert = target === 'convert' || (!dropMenu && current === 'convert')
     void rt.importFiles(files).then(async result => {
+      if (convert) {
+        if (result.items.some(file => file.directory)) throw new Error('WEB_PET_DESKTOP_INVALID')
+        context.conversionSources = result.items
+        if (!rt.disposed) { dropMenu = false; current = 'convert'; expanded = true; repaint() }
+        return
+      }
       const ids = [...new Set([...(await store.read('shelf', strings, [])), ...result.items.map(file => file.id)])]
       if (ids.length > 100) throw new Error('WEB_PET_STORAGE_LIMIT')
       await store.write('shelf', ids)
-      if (!rt.disposed) { current = 'shelf'; expanded = true; repaint() }
+      if (!rt.disposed) { dropMenu = false; current = 'shelf'; expanded = true; repaint() }
     }).catch(report)
   })
   // Codex / GPT-6 / 模型 ID 无法确认：使用宿主拖动增量区分点击与移动，窗口跟随鼠标时局部坐标可能不变。
@@ -159,12 +176,13 @@ async function boot(api: ElyaPetApi) {
     if (!expanded) content.replaceChildren()
     void applyBounds()
   })
-  const syncMotion = () => motion?.target(expanded, !!musicTitle, api.settings.reduceMotion === true)
+  const syncMotion = () => motion?.target(expanded, !!musicTitle && !timer.running, api.settings.reduceMotion === true)
   void applyBounds()
   const context: Context = {
-    runtime: rt, store,
+    runtime: rt, store, timer, spectrum, conversionSources: [],
     navigate: name => {
       if (current === name && expanded) return
+      dropMenu = false
       current = name; expanded = true
       clearTimeout(switchTimer)
       content.classList.add('switching')
@@ -200,14 +218,18 @@ async function boot(api: ElyaPetApi) {
     clock.textContent = now.toLocaleTimeString(language(), { hour: '2-digit', minute: '2-digit' })
     date.textContent = now.toLocaleDateString(language(), { month: 'short', day: 'numeric' })
     status.textContent = musicTitle
-    clock.hidden = date.hidden = !!musicTitle
-    status.hidden = waveform.hidden = !musicTitle
-    waveform.classList.toggle('playing', musicPlaying)
+    const counting = timer.running
+    clock.hidden = !counting && !!musicTitle
+    date.hidden = counting || !!musicTitle
+    status.hidden = waveform.hidden = counting || !musicTitle
+    timerStatus.hidden = !counting
+    timerStatus.querySelector('time')!.textContent = countdownText(timer.remaining)
+    header.setAttribute('aria-label', counting ? `${t('timer')} ${countdownText(timer.remaining)}` : t('expand'))
     syncMotion()
   }
   function repaint() {
     panel?.dispose(); panel = null
-    if (!header.childElementCount) header.append(clock, date, waveform, status)
+    if (!header.childElementCount) header.append(clock, date, waveform, status, timerStatus)
     shell.classList.toggle('expanded', expanded)
     shell.classList.toggle('auxiliary', !!rt.auxiliary)
     shell.classList.toggle('dock-surface', rt.auxiliary === 'dock')
@@ -220,13 +242,25 @@ async function boot(api: ElyaPetApi) {
     nav.replaceChildren(grip, ...tabs.map(key => { const b = iconButton(key, () => context.navigate(key), key, key === current ? 'active' : ''); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(key === current)); return b }), iconButton('collapse', collapse, 'collapse', 'collapse-island'))
     updateClosed()
     if (expanded && rt.paused) content.replaceChildren(note('securityNote'), button('resume', resume))
-    else if (expanded) {
+    else if (expanded && dropMenu) {
+      content.replaceChildren(el('div', 'island-drop-choices', ...(['shelf', 'convert'] as const).map(destination => {
+        const zone = button(destination, () => { dropMenu = false; current = destination; repaint() }, 'island-drop-choice')
+        zone.dataset.fileDestination = destination
+        zone.prepend(glyph(destination, 34))
+        return zone
+      })))
+    } else if (expanded) {
       const next = new Panel(context); panel = next; next.root.classList.add(`${current}-panel`); content.replaceChildren(next.root)
       const mount = mounts[current]
       if (mount) mount(next).catch(e => { if (next.alive) report(e) })
     } else if (api.settings.reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches) content.replaceChildren()
   }
-  const clockTimer = window.setInterval(updateClosed, 1000)
+  const clockTimer = window.setInterval(updateClosed, 250)
+  const waveTimer = window.setInterval(() => {
+    const levels = spectrumBars(musicPlaying ? spectrum.frame : null, waveform.children.length)
+    Array.from(waveform.children).forEach((bar, index) => { (bar as HTMLElement).style.height = `${2 + levels[index] * 13}px` })
+  }, 50)
+  const stopTimer = timer.subscribe(updateClosed)
   const keydown = (event: KeyboardEvent) => {
     if (event.key === 'Escape' && !rt.auxiliary) { (document.activeElement as HTMLElement | null)?.blur(); collapse() }
     if (event.target instanceof HTMLElement && nav.contains(event.target) && ['ArrowLeft', 'ArrowRight'].includes(event.key)) { event.preventDefault(); context.navigate(tabs[Math.max(0, Math.min(tabs.length - 1, tabs.indexOf(current) + (event.key === 'ArrowRight' ? 1 : -1)))]) }
@@ -252,6 +286,7 @@ async function boot(api: ElyaPetApi) {
   async function resume() {
     await rt.load()
     rt.paused = false
+    await timer.load()
     if (!rt.auxiliary) await clips.load()
     await subscribeBackground()
     repaint()
@@ -264,6 +299,8 @@ async function boot(api: ElyaPetApi) {
     const signal = background.signal
     panel?.dispose()
     const work = async () => {
+      await spectrum.reset()
+      musicPlaying = false; musicTitle = ''
       await rt.clear()
       await releaseNative()
       if (generation !== subscriptionGeneration || rt.paused || rt.disposed) return
@@ -274,7 +311,11 @@ async function boot(api: ElyaPetApi) {
       }
       await watch('surfaces.get', () => rt.watch('surfaces.get', snapshot => { for (const [name, surface] of surfaces) { const state = snapshot.surfaces.find(s => s.id === surface.id); if (state?.closed) { surfaces.delete(name); void api.desktop.call('surfaces.close', { id: surface.id }).catch(report) } } }))
       if (rt.auxiliary) return
-      await watch('media.get', () => rt.watch('media.get', snapshot => { const session = snapshot.sessions.find(s => s.state === 'playing'); musicTitle = session?.title ?? ''; musicPlaying = !!session; updateClosed() }))
+      await watch('media.get', () => rt.watch('media.get', snapshot => {
+        const session = snapshot.sessions.find(s => s.state === 'playing')
+        musicTitle = session?.title ?? ''; musicPlaying = !!session
+        spectrum.setPlaying(musicPlaying); updateClosed()
+      }, error => { musicPlaying = false; musicTitle = ''; spectrum.setPlaying(false); updateClosed(); report(error) }))
       if (api.settings.clipboardHistory !== false) await watch('clipboard.get', () => rt.watch('clipboard.get', snapshot => clips.capture(snapshot)))
       let previousVolume: number | null = null
       await watch('audio.get', () => rt.watch('audio.get', snapshot => { const device = snapshot.devices.find(d => d.isDefault); if (device?.volume !== null && device?.volume !== undefined) { if (previousVolume !== null && previousVolume !== device.volume && api.settings.statusPopups !== false) toast(`${t('volume')} ${Math.round(device.volume * 100)}%`); previousVolume = device.volume } }))
@@ -315,6 +356,7 @@ async function boot(api: ElyaPetApi) {
     permissions = next
     ++subscriptionGeneration
     background.abort(); rt.paused = true
+    spectrum.reset().catch(report); musicPlaying = false; musicTitle = ''
     clips.cancel()
     rt.clear().catch(report); releaseNative().catch(report); panel?.dispose(); repaint()
     toast(t('resume'))
@@ -333,7 +375,8 @@ async function boot(api: ElyaPetApi) {
     }
   })
   api.onDispose(() => {
-    cancelDwell()
+    clearInterval(waveTimer); spectrum.reset().catch(report)
+    cancelDwell(); stopTimer()
     document.removeEventListener('pointerup', release, true)
     document.removeEventListener('pointercancel', release, true)
     api.onDragGesture(null); stopBackdrop(); ++subscriptionGeneration; background.abort(); clips.cancel(); clearInterval(clockTimer); clearTimeout(switchTimer); motion?.dispose(); document.removeEventListener('keydown', keydown); panel?.dispose(); rt.dispose().catch(report) })

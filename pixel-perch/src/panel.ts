@@ -1,11 +1,16 @@
 import type { Runtime } from './runtime'
 import type { Store } from './store'
-import type { ElyaDesktopTopics } from '../sdk/elya-mini-app'
+import type { Timer } from './timer'
+import type { Spectrum } from './spectrum'
+import type { ElyaDesktopFile, ElyaDesktopTopics } from '../sdk/elya-mini-app'
 import { el, report } from './dom'
 import { t, type TextKey } from './i18n'
 export interface Context {
   runtime: Runtime
   store: Store
+  timer: Timer
+  spectrum: Spectrum
+  conversionSources: ElyaDesktopFile[]
   navigate: (name: TextKey) => void
   openSurface: (name: 'dock' | 'start' | 'search') => Promise<void>
 }

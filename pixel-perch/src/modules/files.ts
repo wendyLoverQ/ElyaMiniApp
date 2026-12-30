@@ -72,6 +72,10 @@ export async function shelf(p: Panel) {
       if (destination.items.length !== 1) throw new Error('WEB_PET_DESKTOP_FAILED')
       const result = await p.rt.call(action === 'copy' ? 'files.copy' : 'files.move', { id: file.id, destination: destination.items[0].id })
       if (!result.completed) throw new Error('WEB_PET_DESKTOP_FAILED')
+      if (action === 'move') {
+        const next = ids.filter(id => id !== file.id)
+        await p.store.write('shelf', next); ids = next
+      }
       await load()
     }, action === 'copy' ? 'copy' : 'right'))
     const remove = iconButton(ids.includes(file.id) ? 'remove' : 'pin', async () => {
@@ -116,18 +120,19 @@ export async function shelf(p: Panel) {
   await load()
 }
 
-const groups: Record<'image' | 'audio' | 'video' | 'documents', ElyaDesktopConversionFormat[]> = {
-  image: ['png', 'jpg', 'tiff', 'bmp', 'images-pdf'], audio: ['mp3', 'm4a', 'wav', 'flac'], video: ['mp4'], documents: ['pdf-text', 'pdf-images', 'pdf', 'docx', 'txt', 'rtf', 'xlsx', 'csv', 'pptx'],
+const groups: Record<'image' | 'audio' | 'video' | 'transparentVideo' | 'documents', ElyaDesktopConversionFormat[]> = {
+  image: ['png', 'jpg', 'tiff', 'bmp', 'images-pdf'], audio: ['mp3', 'm4a', 'wav', 'flac'], video: ['mp4'], transparentVideo: ['hap', 'webm'], documents: ['pdf-text', 'pdf-images', 'pdf', 'docx', 'txt', 'rtf', 'xlsx', 'csv', 'pptx'],
 }
 export async function conversion(p: Panel) {
   const formats = await p.rt.call('conversion.formats', {})
-  let sources: ElyaDesktopFile[] = []
+  let sources = p.context.conversionSources
   let destination: ElyaDesktopFile | undefined
   let format: ElyaDesktopConversionFormat = 'png'
   let kind: keyof typeof groups = 'image'
   const types = el('div', 'conversion-types')
   const sourcesLabel = el('span', '', t('selectHint')), destinationLabel = el('span', 'muted', t('destination'))
   const picker = el('div', 'conversion-format-buttons')
+  const alphaHint = note('alphaNote')
   let quality: 'quality' | 'compact' = 'quality'
   const preset = el('div', 'video-quality')
   preset.setAttribute('role', 'group')
@@ -144,13 +149,16 @@ export async function conversion(p: Panel) {
   const choose = button('', async () => {
     const result = await p.rt.call('files.pick', { multiple: true, directory: false })
     if (result.cancelled) return
-    sources = result.items; sourcesLabel.textContent = sources.map(file => file.name).join(', '); sourcesLabel.title = sourcesLabel.textContent
+    receive(result.items)
   }, 'conversion-drop', true)
   choose.append(glyph('files', 30), sourcesLabel)
-  acceptDrops(choose, p, files => {
+  const receive = (files: ElyaDesktopFile[]) => {
     if (files.some(file => file.directory)) throw new Error('WEB_PET_DESKTOP_INVALID')
-    sources = files; sourcesLabel.textContent = sources.map(file => file.name).join(', '); sourcesLabel.title = sourcesLabel.textContent
-  })
+    sources = files; p.context.conversionSources = files
+    sourcesLabel.textContent = files.length ? files.map(file => file.name).join(', ') : t('selectHint'); sourcesLabel.title = sourcesLabel.textContent
+  }
+  receive(sources)
+  acceptDrops(p.root, p, receive)
   const destinationButton = button('', async () => {
     const result = await p.rt.call('files.pick', { multiple: false, directory: true, writable: true })
     if (!result.cancelled) { destination = result.items[0]; destinationLabel.textContent = destination?.name ?? t('destination') }
@@ -158,14 +166,15 @@ export async function conversion(p: Panel) {
   const draw = () => {
     types.replaceChildren(...(Object.keys(groups) as (keyof typeof groups)[]).map(key => {
       const item = button(key, () => { kind = key; format = groups[key].find(id => formats.formats.find(f => f.id === id)?.available) ?? groups[key][0]; draw() }, kind === key ? 'active' : '')
-      item.prepend(glyph(key, 18)); return item
+      item.prepend(glyph(key === 'transparentVideo' ? 'video' : key, 18)); return item
     }))
     picker.replaceChildren(...groups[kind].map(id => {
       const info = formats.formats.find(item => item.id === id)
-      const item = button(id.toUpperCase().replace('PDF-', 'PDF → '), () => { format = id; draw() }, format === id ? 'active' : '', true)
+      const item = button(id === 'hap' ? 'HAP Alpha · MOV' : id === 'webm' ? 'VP9 Alpha · WebM' : id.toUpperCase().replace('PDF-', 'PDF → '), () => { format = id; draw() }, format === id ? 'active' : '', true)
       item.disabled = !info?.available; return item
     }))
-    preset.hidden = kind !== 'video'
+    preset.hidden = format !== 'mp4' && format !== 'webm'
+    alphaHint.hidden = kind !== 'transparentVideo'
   }
   const jobs = el('div', 'conversion-jobs')
   let loading = false, pending = false, offset = 0
@@ -183,7 +192,12 @@ export async function conversion(p: Panel) {
         const item = row(job.format.toUpperCase(), `${t(job.state)}${job.progress !== null ? ` · ${Math.round(job.progress * 100)}%` : ''}`, action)
         if (running) { const bar = el('progress'); if (job.progress !== null) { bar.max = 1; bar.value = job.progress }; item.append(bar) }
         jobs.append(item)
-        for (const file of job.outputs) jobs.append(row(file.name, bytes(file.size), iconButton('open', async () => { if (!(await p.rt.call('files.open', { id: file.id })).completed) throw new Error('WEB_PET_DESKTOP_FAILED') }, 'right'), iconButton('reveal', async () => { if (!(await p.rt.call('files.reveal', { id: file.id })).completed) throw new Error('WEB_PET_DESKTOP_FAILED') }, 'files')))
+        for (const file of job.outputs) {
+          const output = row(file.name, bytes(file.size), iconButton('open', async () => { if (!(await p.rt.call('files.open', { id: file.id })).completed) throw new Error('WEB_PET_DESKTOP_FAILED') }, 'right'), iconButton('reveal', async () => { if (!(await p.rt.call('files.reveal', { id: file.id })).completed) throw new Error('WEB_PET_DESKTOP_FAILED') }, 'files'))
+          output.draggable = true
+          output.addEventListener('dragstart', event => { event.preventDefault(); event.stopPropagation(); void p.rt.call('files.drag', { ids: [file.id] }).catch(report) })
+          jobs.append(output)
+        }
       }
       if (page.hasMore) jobs.append(button('more', async () => { offset += 12; await load(true) }, 'more'))
     } finally { loading = false; if (pending && p.alive) { pending = false; void load().catch(report) } }
@@ -193,10 +207,10 @@ export async function conversion(p: Panel) {
     if (!destination) { destinationButton.click(); return }
     const supported = formats.formats.find(f => f.id === format)
     if (!supported?.available) throw new Error(`WEB_PET_DESKTOP_UNAVAILABLE:${supported?.reason ?? format}`)
-    await p.rt.call('conversion.start', { ids: sources.map(file => file.id), destination: destination.id, format, ...(format === 'mp4' ? { options: quality === 'compact' ? { videoCrf: 28, maxWidth: 1280 } : { videoCrf: 20 } } : {}) })
+    await p.rt.call('conversion.start', { ids: sources.map(file => file.id), destination: destination.id, format, ...(format === 'mp4' || format === 'webm' ? { options: quality === 'compact' ? { videoCrf: 28, maxWidth: 1280 } : { videoCrf: format === 'webm' ? 24 : 20 } } : {}) })
     offset = 0; await load()
   }, 'conversion-run')
-  p.root.append(el('div', 'conversion-layout', types, el('div', 'conversion-body', choose, picker, el('div', 'toolbar conversion-actions', destinationButton, preset, run), jobs, el('details', '', el('summary', '', t('options')), note('conversionNote')))))
+  p.root.append(el('div', 'conversion-layout', types, el('div', 'conversion-body', choose, picker, alphaHint, el('div', 'toolbar conversion-actions', destinationButton, preset, run), jobs, el('details', '', el('summary', '', t('options')), note('conversionNote')))))
   draw(); await load()
   await p.watch('conversion.changed', () => { offset = 0; void load().catch(report) })
 }

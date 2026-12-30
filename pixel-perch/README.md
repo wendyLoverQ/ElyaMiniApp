@@ -15,8 +15,8 @@ Use `coverMode: "package"` in the CLI import request. `none` ignores the declare
 preview and causes the library to display Elya's default cover.
 
 The exact public SDK revision is recorded in `CONTRACT.md`. This version uses
-native file transfer, polygon desktop backdrops and controlled external page
-opening (`system.openUrl`) and requires the corresponding
+native file transfer, polygon desktop backdrops, controlled external page
+opening (`system.openUrl`), `audio.spectrum` and transparent conversion formats, requiring the corresponding
 Elya host capabilities.
 Older hosts are not adapted or silently supported. Static checks cover types,
 manifest, paths and restricted source APIs; no runtime or visual checks were run.
@@ -52,7 +52,12 @@ Alt+Shift+Space and Alt+Shift+V can be enabled explicitly; conflicts are reporte
 
 ## Included modules
 
-- Music: native session selection, artwork, transport and supported seek.
+- Music: native session selection, artwork, transport and supported seek. Island
+  bars and the played progress line use actual system audio, clearing after
+  250 ms without a sample. Capture runs while a media session is playing; a
+  source failure stops it without retrying. macOS System Audio Recording access
+  is independent of Mini App permission. This is the whole system mix, not an
+  isolated selected player or microphone.
 - AI: 14 original brand tiles in their original order and seven-column layout,
   spring drag-to-reorder, persisted order, and declared HTTPS browser handoff.
 - Search, Dock and Start: installed apps and icons, 32 pins, selected files,
@@ -64,14 +69,21 @@ Alt+Shift+Space and Alt+Shift+V can be enabled explicitly; conflicts are reporte
 - Tasks and notes: up to 100 tasks and 24 notes, with explicit storage bounds.
   Reminder changes compensate when the matching task/timer save fails.
 - File shelf: native file/directory drop or picker, drag cards out to other apps,
-  pin, browse, reveal and copy. Dropping on the closed island opens the shelf.
+  pin, browse, reveal, copy and move. Dragging onto the closed island offers
+  shelf and conversion destinations; a successful move removes its shelf entry.
 - Widgets: disk usage, persistent countdown, stopwatch, arithmetic calculator, keep-awake.
-- Conversions: images, audio, MP4 encoding, PDF extraction/rendering and Office
+  The running countdown shares state with the closed island; expanding it opens
+  the timer. Pausing, resetting or finishing restores the normal header.
+- Conversions: images, audio, MP4, HAP Alpha MOV, VP9 Alpha WebM, PDF extraction/rendering and Office
   conversions through the host's available tools; native file drop, progress,
   cancel, output opening and native drag-out.
+  Transparent formats preserve source alpha, not remove backgrounds; output
+  remains bounded to 512 MiB per job. WebM has quality/size presets; HAP uses
+  its fixed alpha codec. Selected inputs survive panel switches.
 - Processes and usage: paged metrics, explicit termination, opt-in usage
   recording, UTC date range and per-app time totals.
 - Clipboard: text, PNG and file history, search, pin, copy and targeted paste.
+  Native file history cards can also be dragged out.
   Up to 200 entries, 16 KiB per text, 384 KiB total text and up to 160 MiB images,
   constrained further by the resource's actual binary quota. Sensitive items
   are excluded; PNG deduplication uses the committed blob SHA-256.
@@ -111,22 +123,16 @@ OCR; PDF-to-Word extracts text and does not retain page layout. Missing tools
 and unsupported formats fail explicitly. No feature here implies runtime
 verification or complete parity with the original Windows application.
 
+Search activates an already-running application when a matching window is
+available. Recent apps show up to ten entries, each removable, with a clear
+action. Ctrl/Command+Enter reveals a selected file in its folder.
+
 See [NOTICE.md](NOTICE.md) for the upstream source and license.
 
 ## Delivery record
 
-On 2026-12-30 the bundled CLI detected `dist/` v1.2.0, confirmed and deleted
-resource `91223639-cf49-441b-9ce9-8549f045ee0e`, and imported the replacement.
-The first replacement used `coverMode: none`; delivery inspection caught the
-default cover, so that replacement was deleted and imported with `package`.
-The final import returned resource `1d3880f1-8464-49db-be6c-28fe8e3e9431` as
-`web-pet`. All 20 asset files are present; the 256×256 library cover matches the
-original icon within the image encoder's one-channel-level rounding.
-The final `get skin` query failed because the CLI Unix socket no longer had a
-listener (`Can't assign requested address`); final CLI confirmation is pending.
-No pet binding was changed or application started. The host source changes
-were committed separately; no host package was replaced or published.
-
-App build/schema checks, host TypeScript/protocol/localization gates and both
-.NET Core target builds passed. Desktop interactions and visual parity remain
-unverified.
+Version 1.4.0 is built against Elya 2026.12.30.13.2766. App type/schema/path
+checks, host TypeScript/protocol/localization gates and the macOS Core/native
+build passed. Applying the new host and the in-place update is pending; the
+target remains resource `1d3880f1-8464-49db-be6c-28fe8e3e9431`.
+Desktop interactions and visual parity remain unverified.

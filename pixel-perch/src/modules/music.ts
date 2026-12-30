@@ -52,8 +52,11 @@ export async function media(p: Panel) {
     if (document.activeElement !== seek) seek.value = String(ms)
     remaining.setAttribute('d', `M${x} 8.5H504`)
     const points: string[] = []
-    const phase = session.state === 'playing' ? performance.now() / 1400 * Math.PI * 2 : 0
-    for (let i = 0; i <= x; i += 1) points.push(`${i === 0 ? 'M' : 'L'}${i.toFixed(1)} ${(8.5 + Math.sin(i / 17 * Math.PI * 2 - phase) * 3.2).toFixed(2)}`)
+    const frame = session.state === 'playing' ? p.context.spectrum.frame : null
+    for (let i = 0; i <= x; i += 2) {
+      const sample = frame?.waveformRaw[Math.min(255, Math.floor(i / 504 * 256))] ?? 0
+      points.push(`${i === 0 ? 'M' : 'L'}${i.toFixed(1)} ${(8.5 - Math.max(-1, Math.min(1, sample)) * 6).toFixed(2)}`)
+    }
     played.setAttribute('d', points.join('')); thumb.setAttribute('d', `M${x} 3V14`)
     let index = -1
     for (let i = 0; i < lines.length && lines[i].at <= ms; i++) index = i

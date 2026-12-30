@@ -2,10 +2,7 @@ import { Panel } from '../panel'
 import { button, el, input, report } from '../dom'
 import { glyph, iconButton } from '../icons'
 import { bytes, duration, language, t } from '../i18n'
-import { object } from '../store'
-import { saveWithReminder } from '../schedule'
-interface TimerState { deadline: number | null; remaining: number; elapsed: number; started: number | null }
-const valid = (v: unknown): v is TimerState => object(v) && (v.deadline === null || typeof v.deadline === 'number') && typeof v.remaining === 'number' && typeof v.elapsed === 'number' && (v.started === null || typeof v.started === 'number')
+import { countdownText } from '../timer'
 
 function calculate(source: string) {
   const tokens = source.match(/(?:\d+(?:\.\d*)?|\.\d+)|[()+*/%\-]/g) ?? []
@@ -27,49 +24,35 @@ function calculate(source: string) {
 }
 
 export async function widgets(p: Panel) {
-  const scheduleId = `timer-${await p.store.namespace()}`
-  let state = await p.store.read('timer', valid, { deadline: null, remaining: 25 * 60000, elapsed: 0, started: null })
+  const state = p.context.timer
   const pages = el('div', 'widget-pages')
   const first = el('div', 'widget-page widget-page-primary'), second = el('div', 'widget-page widget-page-secondary')
   const drives = el('div', 'widget drives-widget'), timer = el('div', 'widget timer-widget')
   const countdown = el('output', 'timer-display'), stopwatch = el('output', 'timer-display')
   const timerActions = el('div', 'toolbar'), presets = el('div', 'timer-presets')
-  let busy = false
-  const save = async (next: TimerState) => { await p.store.write('timer', next); state = next; paint() }
-  const reminder = (deadline: number | null) => deadline !== null && deadline > Date.now()
-    ? { id: scheduleId, dueAt: new Date(deadline).toISOString(), intervalSeconds: 0, title: t('countdown'), body: 'PixelPerch' } : null
-  const change = async (next: TimerState) => {
-    if (busy) return
-    busy = true
-    try { await saveWithReminder(p.rt, scheduleId, reminder(state.deadline), reminder(next.deadline), () => save(next)) }
-    finally { busy = false }
-  }
-  const play = iconButton('play', () => change({ ...state, deadline: Date.now() + Math.max(1000, state.remaining) }))
-  const pause = iconButton('pause', () => change({ ...state, remaining: Math.max(0, (state.deadline ?? 0) - Date.now()), deadline: null }))
-  const reset = iconButton('reset', () => change({ ...state, deadline: null, remaining: 25 * 60000 }))
+  const play = iconButton('play', () => state.start())
+  const pause = iconButton('pause', () => state.pause())
+  const reset = iconButton('reset', () => state.reset())
   const paint = () => {
-    const now = Date.now()
-    const left = state.deadline === null ? state.remaining : Math.max(0, state.deadline - now)
-    const seconds = Math.ceil(left / 1000)
-    const label = String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0')
+    const label = countdownText(state.remaining)
     if (countdown.textContent !== label) countdown.textContent = label
-    const elapsed = duration(state.elapsed + (state.started ? now - state.started : 0))
+    const elapsed = duration(state.elapsed)
     if (stopwatch.textContent !== elapsed) stopwatch.textContent = elapsed
-    const running = state.deadline !== null && left > 0
+    const running = state.running
     timer.classList.toggle('timer-running', running)
     play.hidden = running
     pause.hidden = !running
     presets.hidden = running
   }
-  const start = (minutes: number) => change({ ...state, deadline: Date.now() + minutes * 60000, remaining: minutes * 60000 })
   for (const minutes of [5, 15, 25, 60]) {
     const label = new Intl.NumberFormat(language(), { style: 'unit', unit: 'minute', unitDisplay: 'narrow' }).format(minutes)
-    presets.append(button(label, () => start(minutes), '', true))
+    presets.append(button(label, () => state.start(minutes), '', true))
   }
   timerActions.append(play, pause, reset)
   timer.append(el('h3', '', glyph('timer', 14), t('timer')), countdown, presets, timerActions)
   const ticking = window.setInterval(paint, 250); p.cleanup(() => clearInterval(ticking))
-  const watch = el('div', 'widget', el('h3', '', glyph('timer', 14), t('stopwatch')), stopwatch, el('div', 'toolbar', iconButton('play', () => save({ ...state, started: state.started ?? Date.now() })), iconButton('pause', () => save({ ...state, elapsed: state.elapsed + (state.started ? Date.now() - state.started : 0), started: null })), iconButton('reset', () => save({ ...state, elapsed: 0, started: null }))))
+  p.cleanup(state.subscribe(paint))
+  const watch = el('div', 'widget', el('h3', '', glyph('timer', 14), t('stopwatch')), stopwatch, el('div', 'toolbar', iconButton('play', () => state.startWatch()), iconButton('pause', () => state.pauseWatch()), iconButton('reset', () => state.resetWatch())))
   const expression = input('text', '(24 + 8) / 2'); expression.maxLength = 200; expression.className = 'calculator-input'
   const result = el('output', 'metric')
   const compute = () => { result.textContent = String(calculate(expression.value)) }

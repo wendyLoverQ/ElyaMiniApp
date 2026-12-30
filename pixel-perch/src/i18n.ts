@@ -1,4 +1,8 @@
 const messages = {
+  audioCaptureDenied: ['系统拒绝了音频录制，请检查 macOS 系统音频录制权限', 'System audio capture was denied; check macOS System Audio Recording access'],
+  audioCaptureFailed: ['系统音频采集不可用或已中断，波形已停止', 'System audio capture is unavailable or interrupted; the waveform has stopped'],
+  transparentVideo: ['透明视频', 'Transparent video'],
+  alphaNote: ['保留原有透明通道，不自动抠背景。HAP Alpha 输出 MOV，WebM 输出 VP9 Alpha；每次输出上限 512 MiB。', 'Preserves existing alpha; does not remove backgrounds. HAP Alpha exports MOV, WebM exports VP9 Alpha. Output limit: 512 MiB per job.'],
   operationDenied: ['此操作被拒绝，请检查目标访问范围', 'Operation denied; check access to the target'],
   move: ['移动', 'Move'], clear: ['清空', 'Clear'], clearShelf: ['再次点击清空文件架；原文件保留', 'Click again to clear the shelf; original files remain'],
   week: ['7 天', '7 days'], month: ['月', 'Month'], year: ['年', 'Year'],
