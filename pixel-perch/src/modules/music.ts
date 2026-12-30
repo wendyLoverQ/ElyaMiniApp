@@ -37,7 +37,7 @@ export async function media(p: Panel) {
   seek.setAttribute('aria-label', t('duration'))
   const wave = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); wave.setAttribute('viewBox', '0 0 504 17'); wave.setAttribute('preserveAspectRatio', 'none'); wave.setAttribute('aria-hidden', 'true')
   const createPath = (stroke: string, width: string) => { const path = document.createElementNS(wave.namespaceURI, 'path'); path.setAttribute('fill', 'none'); path.setAttribute('stroke', stroke); path.setAttribute('stroke-width', width); path.setAttribute('stroke-linecap', 'round'); wave.append(path); return path }
-  const remaining = createPath('#ffffff30', '3'), played = createPath('var(--accent)', '3'), thumb = createPath('#fff', '4')
+  const remaining = createPath('var(--seek-track)', '3'), played = createPath('var(--accent)', '3'), thumb = createPath('var(--seek-thumb)', '4')
   const elapsed = el('span'), rest = el('span')
   const timeline = el('div', 'seek-track', wave, seek)
   const selector = el('div')

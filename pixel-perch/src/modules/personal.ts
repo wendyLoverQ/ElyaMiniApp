@@ -188,7 +188,7 @@ export async function usage(p: Panel) {
     if (period === 'year') {
       const values = Array.from({ length: 12 }, (_, month) => [...days].filter(([day]) => Number(day.slice(5, 7)) === month + 1).reduce((n, [, ms]) => n + ms, 0))
       const maxMonth = Math.max(1, ...values)
-      for (let month = 0; month < 12; month++) { const cell = el('span', 'heat-cell', new Date(Date.UTC(anchor.getUTCFullYear(), month, 1)).toLocaleDateString(language(), { month: 'short', timeZone: 'UTC' })); cell.style.background = `rgb(43 228 234 / ${.07 + values[month] / maxMonth * .8})`; cell.title = format(values[month]); heatmap.append(cell) }
+      for (let month = 0; month < 12; month++) { const cell = el('span', 'heat-cell', new Date(Date.UTC(anchor.getUTCFullYear(), month, 1)).toLocaleDateString(language(), { month: 'short', timeZone: 'UTC' })); cell.style.background = `rgb(var(--heatmap-rgb) / ${.07 + values[month] / maxMonth * .8})`; cell.title = format(values[month]); heatmap.append(cell) }
     } else {
       for (let i = 0; i < 7; i++) heatmap.append(el('small', 'muted', new Date(Date.UTC(2024, 0, i + 1)).toLocaleDateString(language(), { weekday: 'short', timeZone: 'UTC' })))
       const first = new Date(Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth(), 1))
@@ -196,7 +196,7 @@ export async function usage(p: Panel) {
       const length = new Date(Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth() + 1, 0)).getUTCDate()
       for (let day = 1; day <= length; day++) {
         const date = new Date(Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth(), day)), ms = days.get(utcDate(date)) ?? 0
-        const cell = el('span', 'heat-cell', day); cell.style.background = `rgb(43 228 234 / ${.07 + ms / max * .8})`; cell.title = `${utcDate(date)} · ${format(ms)}`; heatmap.append(cell)
+        const cell = el('span', 'heat-cell', day); cell.style.background = `rgb(var(--heatmap-rgb) / ${.07 + ms / max * .8})`; cell.title = `${utcDate(date)} · ${format(ms)}`; heatmap.append(cell)
       }
     }
     heatmap.classList.toggle('year', period === 'year')

@@ -28,7 +28,10 @@ Hover for **80 ms** or click to expand; leave for **150 ms** to collapse.
 or unused space around the tab icons to move. Transparent corners and margins
 use the island's actual contour for click-through. Scroll the icon strip to
 switch panels. Display placement controls are in the control panel.
-Resource settings control motion, history, status popups, feed URLs and the auxiliary display ID.
+Resource settings control appearance, motion, history, status popups, feed URLs
+and the auxiliary display ID. Choose **Appearance → Dark / Light** in the Mini App's
+settings. Dark is the default; Elya saves the selection and applies changes
+immediately to the island and its auxiliary windows.
 
 The UI is rebuilt from upstream `c466f14` layout constants and reference images:
 554×256 expanded with rounded corners, 172×38 closed and 210×38 with media. The 40px icon strip

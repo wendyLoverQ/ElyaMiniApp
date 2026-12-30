@@ -27,6 +27,8 @@ else boot(api).catch(report)
 async function boot(api: ElyaPetApi) {
   const rt = new Runtime(api)
   await rt.load()
+  const syncAppearance = () => { document.documentElement.dataset.appearance = api.settings.appearance === 'light' ? 'light' : 'dark' }
+  syncAppearance()
   locale(api.locale ?? 'en')
   document.documentElement.lang = language()
   const store = new Store(api.storage)
@@ -320,6 +322,7 @@ async function boot(api: ElyaPetApi) {
   api.onLocaleChange(next => { locale(next); document.documentElement.lang = next; repaint() })
   let backgroundSettings = JSON.stringify([api.settings.clipboardHistory, api.settings.shortcuts])
   api.onSettingsChange(() => {
+    syncAppearance()
     syncMotion()
     shell.classList.toggle('reduced-motion', api.settings.reduceMotion === true)
     const next = JSON.stringify([api.settings.clipboardHistory, api.settings.shortcuts])

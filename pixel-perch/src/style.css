@@ -77,3 +77,54 @@ details{padding:4px 0;border:0}summary{cursor:pointer;color:var(--muted);font-si
 .display-options button:hover{background:var(--hover)}
 .display-options button[aria-pressed=true],.device-option[aria-pressed=true]{background:#2be4ea24;color:var(--accent)}
 select option{background:#252527;color:#fff}
+
+:root{--seek-track:#ffffff30;--seek-thumb:#fff;--heatmap-rgb:43 228 234}
+.brand-light{display:none}
+.process-icon{color:#fff}
+.start-music.has-art{color:#fff;--text:#fff;--muted:#ffffffcc;--surface:#ffffff12;--hover:#ffffff1c;--accent:#2be4ea;--on-accent:#141416}
+
+:root[data-appearance=light]{
+  color-scheme:light;
+  --accent:#006d76;
+  --glass:rgba(250,251,253,.94);
+  --surface:#2024300b;
+  --hover:#20243016;
+  --line:#2024301a;
+  --text:#202430;
+  --muted:#5e6572;
+  --danger:#b52e32;
+  --seek-track:#20243030;
+  --seek-thumb:var(--text);
+  --heatmap-rgb:78 183 193;
+  --raised:#fafbfd;
+  --accent-soft:#006d761a;
+  --accent-line:#006d7640;
+  --on-accent:#fff;
+  --weather-icon:#966100;
+  --shadow:#20243020;
+}
+:root[data-appearance=light] .brand-dark{display:none}
+:root[data-appearance=light] .brand-light{display:block}
+:root[data-appearance=light] input[type=range]{background:var(--seek-track)}
+:root[data-appearance=light] input[type=range]::-webkit-slider-thumb{background:var(--seek-thumb)}
+:root[data-appearance=light] input[type=checkbox]{border-color:var(--muted)}
+:root[data-appearance=light] input[type=checkbox]:checked{border-color:var(--accent)}
+:root[data-appearance=light] input[type=checkbox]:checked:after{color:var(--on-accent)}
+:root[data-appearance=light] :is(.icon-button:hover,.navigation .active,.transport .icon-button,.note-item.active,.segments .active,.widget .toolbar .icon-button,.conversion-types .active,.timer-widget h3){color:var(--text)}
+:root[data-appearance=light] .navigation .active:after{background:var(--text)}
+:root[data-appearance=light] .panel{scrollbar-color:var(--seek-track) transparent}
+:root[data-appearance=light] :is(.transport .transport-primary,.day-button.today,.control-tile.on,.start-music .toolbar .icon-button:nth-child(2),.timer-widget .toolbar .icon-button:first-child){background:var(--accent);color:var(--on-accent)}
+:root[data-appearance=light] .day-button.today:after{background:var(--on-accent)}
+:root[data-appearance=light] :is(.calendar-overlay,.power-menu,select option){background:var(--raised);color:var(--text)}
+:root[data-appearance=light] .power-menu{box-shadow:0 10px 30px var(--shadow)}
+:root[data-appearance=light] #toast{background:var(--raised);color:var(--text);box-shadow:0 5px 18px var(--shadow)}
+:root[data-appearance=light] :is(.clip-head,.conversion-drop,.start-greeting,.start-music,.start-pins,.start-recent-section,.start-footer>.pill-input,.start-footer>.icon-button){border-color:var(--line)}
+:root[data-appearance=light] :is(.conversion-format-buttons button.active,.conversion-run,.conversion-drop.file-drag-over,.start-footer>svg,.display-options button[aria-pressed=true],.device-option[aria-pressed=true]){background:var(--accent-soft)}
+:root[data-appearance=light] :is(.weather-current svg,.weather-forecast svg){color:var(--weather-icon)}
+:root[data-appearance=light] .shelf-file>.actions{background:var(--raised)}
+:root[data-appearance=light] .dock-surface .app-cell.running:after{background:var(--muted)}
+:root[data-appearance=light] .ai-tile{background:var(--surface)}
+:root[data-appearance=light] .ai-tile:hover{background:var(--hover)}
+:root[data-appearance=light] .ai-tile.dragging{background:var(--raised);box-shadow:0 5px 8px var(--shadow),0 2.5px 3px var(--shadow),inset 0 0 0 1px var(--accent-line)}
+:root[data-appearance=light] :is(.video-quality,.widget-nav,.display-options){background:var(--surface)}
+:root[data-appearance=light] :is(.video-quality [aria-pressed=true],.widget-nav [aria-pressed=true]){background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent-line)}

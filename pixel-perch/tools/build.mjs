@@ -5,7 +5,10 @@ await copyFile('src/style.css', 'app.css')
 await mkdir('dist', { recursive: true })
 for (const file of ['manifest.json', 'index.html', 'app.js', 'app.css', 'preview.png', 'NOTICE.md']) await copyFile(file, `dist/${file}`)
 await cp('assets', 'dist/assets', { recursive: true })
-// TRAE / GPT-6 / 模型 ID 无法确认：与原作 Brands::draw 相同，只替换 currentColor，保留品牌渐变与彩色部分。
+// TRAE / GPT-6 / 模型 ID 无法确认：两套外观只替换 currentColor，保留原版品牌渐变与彩色部分。
+await mkdir('dist/assets/brands-light', { recursive: true })
 for (const name of await readdir('assets/brands')) if (name.endsWith('.svg')) {
-  await writeFile(`dist/assets/brands/${name}`, (await readFile(`assets/brands/${name}`, 'utf8')).replaceAll('currentColor', '#ffffff'))
+  const svg = await readFile(`assets/brands/${name}`, 'utf8')
+  await writeFile(`dist/assets/brands/${name}`, svg.replaceAll('currentColor', '#ffffff'))
+  await writeFile(`dist/assets/brands-light/${name}`, svg.replaceAll('currentColor', '#202430'))
 }

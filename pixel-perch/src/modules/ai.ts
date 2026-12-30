@@ -71,8 +71,9 @@ export async function assistants(p: Panel) {
       if (suppressClick) { suppressClick = false; return }
       if (!(await p.rt.call('system.openUrl', { url })).opened) throw new Error('WEB_PET_DESKTOP_FAILED')
     }, 'ai-tile', true)
-    const image = el('img'); image.src = `assets/brands/${logo}.svg`; image.alt = ''; image.draggable = false
-    tile.replaceChildren(image, el('span', '', name)); tile.title = name
+    const image = el('img', 'brand-dark'); image.src = `assets/brands/${logo}.svg`; image.alt = ''; image.draggable = false
+    const lightImage = el('img', 'brand-light'); lightImage.src = `assets/brands-light/${logo}.svg`; lightImage.alt = ''; lightImage.draggable = false
+    tile.replaceChildren(image, lightImage, el('span', '', name)); tile.title = name
     tile.addEventListener('pointerdown', event => {
       if (event.button !== 0 || saving || drag) return
       suppressClick = false
