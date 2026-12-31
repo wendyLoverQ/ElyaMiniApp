@@ -7,6 +7,7 @@ import {spawnSync} from 'node:child_process';
 import {catalogs} from '../src/i18n.js';
 import {buildScore,spelling,numbered,signatureAccidental} from '../src/score-model.js';
 import {timelineFor} from '../src/timeline.js';
+import {SONG_IDS} from '../src/song-catalog.js';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const read=path=>readFile(resolve(root,path),'utf8');
@@ -39,21 +40,66 @@ for(const filename of await readdir(resolve(root,'src'))) {
   for(const match of text.matchAll(/from\s+['"](\.\/[^'"]+)['"]/g)) await stat(resolve(root,'src',match[1]));
 }
 const sampleMap=await json('audio/samples.json');
-assert.equal(sampleMap.length,30);
-assert.equal(sampleMap[0].pitch,21);assert.equal(sampleMap.at(-1).pitch,108);
-for(const item of sampleMap) {
+assert.equal(sampleMap.version,2);assert.equal(sampleMap.velocityLayers.length,16);
+assert.equal(sampleMap.samples.length,641);
+for(const zone of sampleMap.velocityLayers) {
+  assert.deepEqual(sampleMap.samples.filter(item=>item.kind==='attack'&&item.layer===zone.layer).map(item=>item.pitch).sort((a,b)=>a-b),
+    Array.from({length:30},(_,index)=>21+index*3));
+}
+assert.equal(sampleMap.samples.filter(item=>item.kind==='hammer').length,88);
+assert.equal(sampleMap.samples.filter(item=>item.kind.startsWith('resonance-')).length,69);
+assert.equal(sampleMap.samples.filter(item=>item.kind.startsWith('pedal-')).length,4);
+for(const item of sampleMap.samples) {
   const path=resolve(root,item.file);
   assert.ok(!relative(root,path).startsWith('..'));
   const data=await readFile(path);
   assert.ok(data.length>1000,item.file);
+  assert.equal(createHash('sha256').update(data).digest('hex'),item.sha256,item.file);
   assert.ok(data.subarray(0,3).toString()==='ID3'||(data[0]===0xff&&(data[1]&0xe0)===0xe0),item.file);
 }
-const expected={komm:{notes:14816,key:'Bb',opening:[34,53,58,62]},ocean:{notes:1501,key:'G',opening:[62]},liangzhu:{notes:810,key:'G',opening:[74]},crave:{notes:1380,key:'F',opening:[62,74,77,61,73,62,74,77]},canghai:{notes:755,key:'C',opening:[45,57,69,72,74,76]}};
-const songOptions=[...html.matchAll(/<option value="([^"]+)" data-text="\1"/g)].map(m=>m[1]);
-assert.deepEqual(songOptions,Object.keys(expected),'Every bundled score is selectable');
+const expected={
+  castle:{notes:533,key:'Eb',opening:[61,79,89,65,68,82,72,84]},
+  always:{notes:1053,key:'F',opening:[53,60,65,69,53,60,65,69]},
+  howl:{notes:2488,key:'Bb',opening:[70,74,72,75,70,74,72,75]},
+  totoro_theme:{notes:1409,key:'C',opening:[60,67,74,76,79,76,72,79]},
+  mononoke_theme:{notes:745,key:'Am',opening:[57,59,64,76,74,69,71,55]},
+  country_roads:{notes:919,key:'F',opening:[65,67,53,60,74,75,74,70]},
+  bird_man:{notes:756,key:'C',opening:[53,60,53,60,53,60,53,65]},
+  nausicaa_requiem:{notes:2693,key:'Cm',opening:[48,55,60,63,48,55,63,65]},
+  chihiro_waltz:{notes:362,key:'G',opening:[43,50,55,59,55,50,43,50]},
+  clear_day:{notes:502,key:'D',opening:[62,81,74,78,74,78,62,80]},
+  dragon_boy:{notes:530,key:'F',opening:[86,81,84,79,81,76,77,79]},
+  windpath:{notes:763,key:'C',opening:[76,74,69,76,74,69,76,74]},
+  stroll:{notes:723,key:'A',opening:[57,64,69,64,69,57,71,64]},
+  seaside:{notes:872,key:'G',opening:[57,72,76,83,81,79,79,78]},
+  ashitaka:{notes:826,key:'Db',opening:[63,65,68,37,49,63,65,70]},
+  windlegend:{notes:405,key:'Eb',opening:[36,60,63,67,43,48,43,48]},
+  name_of_life:{notes:1423,key:'C',opening:[69,71,53,76,60,65,74,79]},
+  sixth_station:{notes:599,key:'Em',opening:[66,71,76,81,86,40,47,55]},
+  bygone:{notes:1769,key:'Bb',opening:[51,55,58,62,74,75,77,74]},
+  one_summer_day:{notes:1419,key:'C',opening:[53,64,59,76,76,76,76,74]},
+  promise_world:{notes:1222,key:'C',opening:[60,76,71,79,86,69,84,88]},
+  ponyo_waltz:{notes:1028,key:'C',opening:[77,53,69,60,72,72,77,79]},
+  the_rose:{notes:634,key:'C',opening:[72,79,72,79,72,79,72,79]},
+  itsudemo:{notes:301,key:'C',opening:[60,76,76,76,76,59,74,72]},
+  become_the_wind:{notes:909,key:'C',opening:[60,65,69,64,67,72,60,65]},
+  sayonara_natsu:{notes:214,key:'C',opening:[71,74,78,73,78,71,71,69]},
+  teru_song:{notes:606,key:'C',opening:[67,67,72,74,74,74,76,77]},
+  journey_flight:{notes:241,key:'D',opening:[71,69,67,62,67,71,76,73]},
+  home_sweet_home:{notes:329,key:'F',opening:[65,67,41,65,69,48,53,48]},
+  nocturne_op9_1:{notes:1714,key:'Bbm',opening:[82,84,85,81,82,78,46,77]},
+  ocean:{notes:1501,key:'G',opening:[62]},
+  komm:{notes:14816,key:'Bb',opening:[34,53,58,62]},
+  liangzhu:{notes:810,key:'G',opening:[74]},
+  crave:{notes:1380,key:'F',opening:[62,74,77,61,73,62,74,77]},
+  canghai:{notes:755,key:'C',opening:[45,57,69,72,74,76]}
+};
+const songOptions=SONG_IDS;
+assert.deepEqual([...songOptions].sort(),Object.keys(expected).sort(),'Every bundled score is selectable');
+assert.ok(ids.includes('song-library')&&ids.includes('library-search')&&ids.includes('open-library'));
 for(const id of songOptions) {
   const song=await json(`scores/${id}.json`);
-  assert.equal(song.id,id);assert.ok(song.notes.length>500);assert.ok(song.bpm>0);
+  assert.equal(song.id,id);assert.ok(song.notes.length>0);assert.ok(song.bpm>0);
   let previous=-1;
   for(const note of song.notes) {
     assert.equal(note.length,5);assert.ok(note.every(Number.isFinite));
@@ -144,6 +190,8 @@ for(const id of songOptions) {
       const raw=audit.notes[i], [start,length,pitch,,hand]=song.notes[i];
       assert.equal(pitch,raw.pitch,'source pitch must never be transposed');
       assert.equal(hand,raw.hand,'source hands must never be repartitioned');
+      assert.equal(song.notes[i][3],raw.velocity);
+      assert.equal(song.noteGains[i],raw.channelVolume/127);
       assert.ok(Math.abs(start-(raw.startTick-960)/480)<1e-6);
       assert.ok(Math.abs(length-(raw.soundingEndTick-raw.startTick)/480)<1e-6);
       assert.ok(Math.abs(song.notationNotes[i][1]-(raw.endTick-raw.startTick)/480)<1e-6);
@@ -193,6 +241,30 @@ for(const id of songOptions) {
     for(const ref of audit.referenceSheets) {
       assert.equal(createHash('sha256').update(await readFile(resolve(root,ref.file))).digest('hex'),ref.sha256);
     }
+  } else if(song.collection==='ghibli') {
+    const audit=await json(`sources/ghibli/${id}-import.json`);
+    const source=await readFile(resolve(root,audit.sourceFile));
+    assert.equal(createHash('sha256').update(source).digest('hex'),audit.sourceSha256);
+    assert.deepEqual(midi,source,audit.sourceFormat==='pdf-transcription'?'Generated MIDI matches its archived transcription export':'Ghibli MIDI stays byte-identical to its published source');
+    if(audit.sourceFormat==='pdf-transcription') {
+      assert.equal(createHash('sha256').update(await readFile(resolve(root,audit.originalSourceFile))).digest('hex'),audit.originalSourceSha256);
+      assert.equal(createHash('sha256').update(await readFile(resolve(root,audit.transcriptionFile))).digest('hex'),audit.transcriptionSha256);
+      await stat(resolve(root,`scores/${id}.musicxml`));
+    }
+    assert.equal(audit.noteCount,song.notes.length);
+    assert.equal(song.keyDurations.length,song.notes.length);
+    assert.equal(song.noteGains.length,song.notes.length);
+    assert.ok(song.noteGains.every(gain=>Number.isFinite(gain)&&gain>=0&&gain<=1));
+    const registerMode=audit.handMode?audit.handMode==='register':audit.handMethod.startsWith('single');
+    assert.equal(song.partMode,registerMode?'register':undefined);
+    for(let i=0;i<song.notes.length;i++) {
+      const raw=audit.notes[i],[start,length,pitch,velocity,hand]=song.notes[i];
+      assert.equal(pitch,raw.pitch);assert.equal(hand,raw.hand);assert.equal(velocity,raw.velocity);
+      assert.equal(song.noteGains[i],raw.playbackGain);
+      assert.ok(Math.abs(start-raw.startTick/audit.sourcePpq)<1e-8);
+      assert.ok(Math.abs(length-(raw.soundingEndTick-raw.startTick)/audit.sourcePpq)<1e-8);
+      assert.ok(Math.abs(song.keyDurations[i]-(raw.endTick-raw.startTick)/audit.sourcePpq)<1e-8);
+    }
   }
   console.log(`${id}: ${song.notes.length} notes, ${timeline.duration.toFixed(1)} seconds`);
 }
@@ -201,4 +273,7 @@ assert.equal(numbered(75,'Eb').text,'1');
 assert.equal(signatureAccidental('a','Eb'),'b');
 assert.equal(signatureAccidental('b','Bb'),'b');
 assert.equal(signatureAccidental('f','G'),'#');
+assert.equal(signatureAccidental('f','Em'),'#');
+assert.equal(numbered(64,'Em').text,'1');
+assert.equal(spelling(70,'Gm').name,'bb');
 console.log('PASS: syntax, asset paths, score integrity, sample coverage, locale keys, DOM bindings and public-runtime boundaries.');

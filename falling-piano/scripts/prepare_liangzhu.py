@@ -54,7 +54,7 @@ def main():
     by_pitch = defaultdict(list)
     for note in raw:
         by_pitch[note['channel'], note['pitch']].append(note['startTick'])
-    notes, notation, extended, adjusted = [], [], 0, 0
+    notes, notation, note_gains, export_notes, extended, adjusted = [], [], [], [], 0, 0
     for note in raw:
         channel, start, end = note['channel'], note['startTick'], note['endTick']
         pedal = [(t, value) for t, cc, value in controls[channel] if cc == 64]
@@ -73,14 +73,18 @@ def main():
                 break
             if cc == 7:
                 volume = value
-        # The sampler uses velocity^1.5. Fold linear CC7 into that same scale.
-        velocity = max(1, min(127, round(note['velocity'] * (volume/127)**(2/3))))
+        # Keep physical touch velocity independent of channel volume for the
+        # multilayer sampler. Preserve the older flattened downloadable MIDI.
+        export_velocity = max(1, min(127, round(note['velocity'] * (volume/127)**(2/3))))
+        velocity = note['velocity']
+        note_gains.append(volume/127)
         extended += sounding_end > end
-        adjusted += velocity != note['velocity']
+        adjusted += export_velocity != velocity
         note['soundingEndTick'] = sounding_end
         note['channelVolume'] = volume
         notes.append([round((start-lead)/480, 6), round((sounding_end-start)/480, 6),
                       note['pitch'], velocity, note['hand']])
+        export_notes.append([*notes[-1][:3], export_velocity, note['hand']])
         notation.append([round((start-lead)/480, 6), round((end-start)/480, 6)])
     duration = max(n[0]+n[1] for n in notes)
     tempo_map = [[tick/480, round(60000000/tempo, 10)] for tick, tempo in sorted(tempos.items())]
@@ -100,10 +104,10 @@ def main():
                 meter=[4, 4], key='G', tempoMap=tempo_map, meterMap=meter_map, keyMap=keys,
                 scoreOffsetBeats=0, notationReleaseBeats=0, durationBeats=round(duration, 6),
                 notationDurationBeats=start, sourceLeadInBeats=2, barMap=bars,
-                notationNotes=notation, notes=notes,
+                keyDurations=[n[1] for n in notation], notationNotes=notation, notes=notes, noteGains=note_gains,
                 timingMethod='Unscaled source MIDI tempo and note events; two empty lead-in beats removed')
     (ROOT/'scores/liangzhu.json').write_text(json.dumps(song, ensure_ascii=False, separators=(',', ':'))+'\n')
-    output = write_midi(song, ROOT/'scores/liangzhu.mid')
+    output = write_midi({**song, 'notes': export_notes}, ROOT/'scores/liangzhu.mid')
     audit = dict(source=SOURCE_URL, sourceSha256=SOURCE_SHA, edition='Clayderman-style piano transcription',
                  rawNoteCount=len(raw), hands={'right':423, 'left':387},
                  removedLeadInTicks=lead, tempoEvents=len(tempos), pedalExtendedNotes=extended,

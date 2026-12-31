@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1800" viewBox="0 0 1200 1800" role="img" aria-labelledby="title desc">
+  <title id="title">梁祝 · 钢琴版</title>
+  <desc id="desc">吉卜力钢琴室原创曲目封面。青色夜空、成双的蝴蝶与弧形琴弦；不是发行专辑或电影海报。</desc>
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#193939"/><stop offset="1" stop-color="#101e2b"/></linearGradient>
+    <radialGradient id="moon"><stop stop-color="#dde6cd" stop-opacity=".17"/><stop offset="1" stop-color="#dde6cd" stop-opacity="0"/></radialGradient>
+    <linearGradient id="jade" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#e6f2dc"/><stop offset=".5" stop-color="#a6d2c1"/><stop offset="1" stop-color="#567f82"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f3e8bb"/><stop offset="1" stop-color="#c39b54"/></linearGradient>
+    <g id="butterfly">
+      <path d="M0 5 C-44-111-185-188-183-90 C-181-10-100 20-15 45 C-103 30-131 96-94 129 C-51 166-10 72 0 36 C10 72 51 166 94 129 C131 96 103 30 15 45 C100 20 181-10 183-90 C185-188 44-111 0 5Z" stroke="#dde9d6" stroke-width="2"/>
+      <path d="M-9 23 C-70-48-118-82-158-86 M-12 33 C-76 14-116-17-149-46 M-6 46 C-33 71-52 91-67 117 M9 23 C70-48 118-82 158-86 M12 33 C76 14 116-17 149-46 M6 46 C33 71 52 91 67 117" fill="none" stroke="#24484b" stroke-width="2.5" opacity=".5"/>
+      <path d="M0-7 C-8 12-7 49 0 64 C7 49 8 12 0-7Z" fill="#294444"/>
+      <path d="M-2 0 Q-12-30-28-37 M2 0 Q12-30 28-37" fill="none" stroke="#c5dccb" stroke-width="2" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <rect width="1200" height="1800" fill="url(#night)"/>
+  <circle cx="870" cy="570" r="500" fill="url(#moon)"/>
+  <circle cx="890" cy="560" r="126" fill="none" stroke="#d4dec7" stroke-opacity=".22" stroke-width="1.5"/>
+  <g fill="none" stroke="#b9d2c5" stroke-opacity=".13" stroke-width="1.5">
+    <path d="M-80 1720 Q860 1440 1190 710"/><path d="M-60 1750 Q940 1460 1250 730"/>
+    <path d="M-40 1780 Q1020 1480 1310 750"/><path d="M-20 1810 Q1100 1500 1370 770"/>
+    <path d="M0 1840 Q1180 1520 1430 790"/><path d="M20 1870 Q1260 1540 1490 810"/>
+  </g>
+  <g font-family="Songti SC, STSong, Noto Serif CJK SC, serif" fill="#e9ecd9">
+    <text x="176" y="394" font-size="228">梁</text>
+    <text x="176" y="645" font-size="228">祝</text>
+    <text x="193" y="759" font-size="42" letter-spacing="10" fill="#b7c9bb">钢琴版</text>
+  </g>
+  <path d="M200 824 H284" stroke="#d7bd7d" stroke-width="2"/>
+  <g transform="translate(499 1122) rotate(-22) scale(1.24)" fill="url(#jade)"><use href="#butterfly"/></g>
+  <g transform="translate(826 940) rotate(29) scale(.74)" fill="url(#gold)"><use href="#butterfly"/></g>
+  <g fill="#d4dbc2" opacity=".5">
+    <circle cx="651" cy="889" r="3"/><circle cx="703" cy="820" r="2"/><circle cx="749" cy="768" r="2.5"/>
+    <circle cx="613" cy="948" r="2"/><circle cx="935" cy="1119" r="2"/><circle cx="924" cy="1169" r="1.5"/>
+  </g>
+  <g font-family="PingFang SC, sans-serif" fill="#b7c9bb">
+    <text x="190" y="1540" font-size="28">双蝶相随，琴声相和</text>
+    <text x="190" y="1616" font-size="23" fill="#829d98">吉卜力钢琴室原创曲目封面</text>
+  </g>
+</svg>

@@ -1,0 +1,904 @@
+{
+  "schema_version": 1,
+  "retrieved_on": "2026-12-31",
+  "rights_notice": "版权归原权利人。公开可访问不等于取得重分发许可；这些素材仅为当前本地应用准备。本目录不宣称开放许可，也不代表已获 Steam 工坊或其他渠道的发布授权。向外分发前须另行确认图片及相关标识的使用权并取得所需许可。",
+  "image_count": 28,
+  "images_total_bytes": 11323780,
+  "sources": [
+    {
+      "id": "castle",
+      "film": "Castle in the Sky",
+      "year": 1986,
+      "provider": "GKIDS (official film distributor)",
+      "source_page_url": "https://gkids.com/films/castle-in-the-sky/",
+      "source_url": "https://gkids.com/wp-content/uploads/2025/11/GHIBLI_CSTL_Poster_27x40_Web.jpg",
+      "selection_note": "The API-linked TMDB original is 960 × 1440; the official distributor poster provides 1200 × 1756 without upscaling.",
+      "not_selected_api_original": {
+        "catalog_url": "https://ghibliapi.vercel.app/films/2baf70d1-42bb-4437-b551-e5fed5a87abe",
+        "source_url": "https://image.tmdb.org/t/p/original/npOnzAbLh6VOIu3naU5QaEcTepo.jpg",
+        "width": 960,
+        "height": 1440,
+        "sha256": "19b935fadde5dbed2891009c5d110f9cece9b5df0751b0dabd41698364449f44"
+      },
+      "retrieved_on": "2026-12-31",
+      "file": "castle.jpg",
+      "source": {
+        "width": 1200,
+        "height": 1756,
+        "bytes": 192700,
+        "sha256": "a24573b261d9e72152db0b7224b9a02606fba5bf5668c5142bb7fa9fb494efcb"
+      },
+      "output": {
+        "width": 1200,
+        "height": 1756,
+        "bytes": 192700,
+        "sha256": "a24573b261d9e72152db0b7224b9a02606fba5bf5668c5142bb7fa9fb494efcb"
+      },
+      "processing": "Original JPEG copied byte-for-byte; no resize, crop, padding, or recompression.",
+      "visual_review": "All ten source images were read together as a labelled contact sheet; visible film titles and artwork correspond to the requested films. Full portrait bounds are retained.",
+      "asset_type": "movie_poster",
+      "collection": "ghibli",
+      "status": "available"
+    },
+    {
+      "id": "spirited",
+      "film": "Spirited Away",
+      "year": 2001,
+      "provider": "TMDB (poster identified via Studio Ghibli API)",
+      "source_page_url": "https://ghibliapi.vercel.app/films/dc2e6bd1-8156-4886-adff-b39e6043af0c",
+      "catalog_url": "https://ghibliapi.vercel.app/films",
+      "catalog_image_url": "https://image.tmdb.org/t/p/w600_and_h900_bestv2/39wmItIWsg5sZMyRUHLkWBcuVCM.jpg",
+      "source_url": "https://image.tmdb.org/t/p/original/39wmItIWsg5sZMyRUHLkWBcuVCM.jpg",
+      "selection_note": "The filename matches the catalog image; the /original/ size is used instead of the catalog thumbnail.",
+      "retrieved_on": "2026-12-31",
+      "file": "spirited.jpg",
+      "source": {
+        "width": 2000,
+        "height": 3000,
+        "bytes": 321104,
+        "sha256": "a7e620806d15ac52665d61a1497ac152ba1f322da5ddd73f9c45ab945ac5d275"
+      },
+      "output": {
+        "width": 1200,
+        "height": 1800,
+        "bytes": 253208,
+        "sha256": "f5a6e744ff1e1e2f5f4c553f2e7539ad3b93fabdb702b53d6c1abdbe2ae689b6"
+      },
+      "processing": "Uniform downscale to 1200 px width, no crop or padding; JPEG quality 90, progressive, 4:2:0; metadata stripped.",
+      "visual_review": "All ten source images were read together as a labelled contact sheet; visible film titles and artwork correspond to the requested films. Full portrait bounds are retained.",
+      "asset_type": "movie_poster",
+      "collection": "ghibli",
+      "status": "available"
+    },
+    {
+      "id": "howl",
+      "film": "Howl's Moving Castle",
+      "year": 2004,
+      "provider": "GKIDS (official film distributor)",
+      "source_page_url": "https://gkids.com/films/howls-moving-castle/",
+      "source_url": "https://gkids.com/wp-content/uploads/2025/11/GHIBLI_HOWL_Poster_27x402.jpg",
+      "selection_note": "The API-linked TMDB original could not be retrieved due to repeated TLS connection resets (curl 35); the official distributor poster was used.",
+      "unavailable_api_original": {
+        "catalog_url": "https://ghibliapi.vercel.app/films/cd3d059c-09f4-4ff3-8d63-bc765a5184fa",
+        "source_url": "https://image.tmdb.org/t/p/original/TkTPELv4kC3u1lkloush8skOjE.jpg",
+        "failure": "curl 35: TLS connection reset by peer"
+      },
+      "retrieved_on": "2026-12-31",
+      "file": "howl.jpg",
+      "source": {
+        "width": 1200,
+        "height": 1756,
+        "bytes": 520004,
+        "sha256": "e707f8c99aa30a422d8f309676a837011f8c0c8fe4340b21fff91f8f478b0f74"
+      },
+      "output": {
+        "width": 1200,
+        "height": 1756,
+        "bytes": 520004,
+        "sha256": "e707f8c99aa30a422d8f309676a837011f8c0c8fe4340b21fff91f8f478b0f74"
+      },
+      "processing": "Original JPEG copied byte-for-byte; no resize, crop, padding, or recompression.",
+      "visual_review": "All ten source images were read together as a labelled contact sheet; visible film titles and artwork correspond to the requested films. Full portrait bounds are retained.",
+      "asset_type": "movie_poster",
+      "collection": "ghibli",
+      "status": "available"
+    },
+    {
+      "id": "totoro",
+      "film": "My Neighbor Totoro",
+      "year": 1988,
+      "provider": "TMDB (poster identified via Studio Ghibli API)",
+      "source_page_url": "https://ghibliapi.vercel.app/films/58611129-2dbc-4a81-a72f-77ddfc1b1b49",
+      "catalog_url": "https://ghibliapi.vercel.app/films",
+      "catalog_image_url": "https://image.tmdb.org/t/p/w600_and_h900_bestv2/rtGDOeG9LzoerkDGZF9dnVeLppL.jpg",
+      "source_url": "https://image.tmdb.org/t/p/original/rtGDOeG9LzoerkDGZF9dnVeLppL.jpg",
+      "selection_note": "The filename matches the catalog image; the /original/ size is used instead of the catalog thumbnail.",
+      "retrieved_on": "2026-12-31",
+      "file": "totoro.jpg",
+      "source": {
+        "width": 2000,
+        "height": 3000,
+        "bytes": 1405201,
+        "sha256": "6c70a92c47f962b5638679b952359af7a24c98918b0e035c90091ebc2b0c85e6"
+      },
+      "output": {
+        "width": 1200,
+        "height": 1800,
+        "bytes": 732950,
+        "sha256": "3776447ab56cb4d3758e686db4e4af295a69be185b790c96c5dd07412d89c875"
+      },
+      "processing": "Uniform downscale to 1200 px width, no crop or padding; JPEG quality 90, progressive, 4:2:0; metadata stripped.",
+      "visual_review": "All ten source images were read together as a labelled contact sheet; visible film titles and artwork correspond to the requested films. Full portrait bounds are retained.",
+      "asset_type": "movie_poster",
+      "collection": "ghibli",
+      "status": "available"
+    },
+    {
+      "id": "kiki",
+      "film": "Kiki's Delivery Service",
+      "year": 1989,
+      "provider": "TMDB (poster identified via Studio Ghibli API)",
+      "source_page_url": "https://ghibliapi.vercel.app/films/ea660b10-85c4-4ae3-8a5f-41cea3648e3e",
+      "catalog_url": "https://ghibliapi.vercel.app/films",
+      "catalog_image_url": "https://image.tmdb.org/t/p/w600_and_h900_bestv2/7nO5DUMnGUuXrA4r2h6ESOKQRrx.jpg",
+      "source_url": "https://image.tmdb.org/t/p/original/7nO5DUMnGUuXrA4r2h6ESOKQRrx.jpg",
+      "selection_note": "The filename matches the catalog image; the /original/ size is used instead of the catalog thumbnail.",
+      "retrieved_on": "2026-12-31",
+      "file": "kiki.jpg",
+      "source": {
+        "width": 2000,
+        "height": 3000,
+        "bytes": 919384,
+        "sha256": "c32db194dd27f421a7cb54cbd1e7b7418b52ba25c693f7c9581ecd9ee1dd3564"
+      },
+      "output": {
+        "width": 1200,
+        "height": 1800,
+        "bytes": 414756,
+        "sha256": "2040f8cfed1fabdee62f99692d89940cb67a8cf6386f4e8c111a63e321bccbae"
+      },
+      "processing": "Uniform downscale to 1200 px width, no crop or padding; JPEG quality 90, progressive, 4:2:0; metadata stripped.",
+      "visual_review": "All ten source images were read together as a labelled contact sheet; visible film titles and artwork correspond to the requested films. Full portrait bounds are retained.",
+      "asset_type": "movie_poster",
+      "collection": "ghibli",
+      "status": "available"
+    },
+    {
+      "id": "mononoke",
+      "film": "Princess Mononoke",
+      "year": 1997,
+      "provider": "GKIDS (official film distributor)",
+      "source_page_url": "https://gkids.com/films/princess-mononoke/",
+      "source_url": "https://gkids.com/wp-content/uploads/2025/04/MONONOKE4K_4KPoster_2025-03-18-min.jpg",
+      "selection_note": "The API-linked TMDB original is 800 × 1200; the official distributor poster provides 1000 × 1463. This is the 2025 4K-restoration rerelease poster for the 1997 film; printed “4K” describes the film release, not the image pixel resolution.",
+      "not_selected_api_original": {
+        "catalog_url": "https://ghibliapi.vercel.app/films/0440483e-ca0e-4120-8c50-4c8cd9b965d6",
+        "source_url": "https://image.tmdb.org/t/p/original/jHWmNr7m544fJ8eItsfNk8fs2Ed.jpg",
+        "width": 800,
+        "height": 1200,
+        "sha256": "3af112ba0e8d459c433d05f39c4e4465574d4ec90182feba2bb94b3eaa29fee7"
+      },
+      "retrieved_on": "2026-12-31",
+      "file": "mononoke.jpg",
+      "source": {
+        "width": 1000,
+        "height": 1463,
+        "bytes": 395531,
+        "sha256": "5acd52f2b9dcac06162d704aeadeb143875fc72da8fb44613f10fcc89e8929b9"
+      },
+      "output": {
+        "width": 1000,
+        "height": 1463,
+        "bytes": 395531,
+        "sha256": "5acd52f2b9dcac06162d704aeadeb143875fc72da8fb44613f10fcc89e8929b9"
+      },
+      "processing": "Original JPEG copied byte-for-byte; no resize, crop, padding, or recompression.",
+      "visual_review": "All ten source images were read together as a labelled contact sheet; visible film titles and artwork correspond to the requested films. Full portrait bounds are retained.",
+      "asset_type": "movie_poster",
+      "collection": "ghibli",
+      "status": "available"
+    },
+    {
+      "id": "nausicaa",
+      "film": "Nausicaä of the Valley of the Wind",
+      "year": 1984,
+      "provider": "GKIDS (official film distributor)",
+      "source_page_url": "https://gkids.com/films/nausicaa-of-the-valley-of-the-wind/",
+      "source_url": "https://gkids.com/wp-content/uploads/2025/11/GHIBLI_NSCAA_Poster_27x40_Web.jpg",
+      "selection_note": "The film is absent from the fetched Studio Ghibli API catalog; the official distributor poster was used.",
+      "retrieved_on": "2026-12-31",
+      "file": "nausicaa.jpg",
+      "source": {
+        "width": 1200,
+        "height": 1756,
+        "bytes": 289702,
+        "sha256": "458d48bd5fddaddce4f6725dd05021c0983e8e482e01798a2a7a302e91d17d8f"
+      },
+      "output": {
+        "width": 1200,
+        "height": 1756,
+        "bytes": 289702,
+        "sha256": "458d48bd5fddaddce4f6725dd05021c0983e8e482e01798a2a7a302e91d17d8f"
+      },
+      "processing": "Original JPEG copied byte-for-byte; no resize, crop, padding, or recompression.",
+      "visual_review": "All ten source images were read together as a labelled contact sheet; visible film titles and artwork correspond to the requested films. Full portrait bounds are retained.",
+      "asset_type": "movie_poster",
+      "collection": "ghibli",
+      "status": "available"
+    },
+    {
+      "id": "porco",
+      "film": "Porco Rosso",
+      "year": 1992,
+      "provider": "TMDB (poster identified via Studio Ghibli API)",
+      "source_page_url": "https://ghibliapi.vercel.app/films/ebbb6b7c-945c-41ee-a792-de0e43191bd8",
+      "catalog_url": "https://ghibliapi.vercel.app/films",
+      "catalog_image_url": "https://image.tmdb.org/t/p/w600_and_h900_bestv2/byKAndF6KQSDpGxp1mTr23jPbYp.jpg",
+      "source_url": "https://image.tmdb.org/t/p/original/byKAndF6KQSDpGxp1mTr23jPbYp.jpg",
+      "selection_note": "The filename matches the catalog image; the /original/ size is used instead of the catalog thumbnail.",
+      "retrieved_on": "2026-12-31",
+      "file": "porco.jpg",
+      "source": {
+        "width": 2000,
+        "height": 3000,
+        "bytes": 1319126,
+        "sha256": "0c60d553296697010cd693c31e8dc4f67b1ba69263d5bcdbfa2a833fcd8ecac0"
+      },
+      "output": {
+        "width": 1200,
+        "height": 1800,
+        "bytes": 597789,
+        "sha256": "5ba83dc3352a20552af685fae30439a39f7ed4d4f75e78285ad23fafd5b6873d"
+      },
+      "processing": "Uniform downscale to 1200 px width, no crop or padding; JPEG quality 90, progressive, 4:2:0; metadata stripped.",
+      "visual_review": "All ten source images were read together as a labelled contact sheet; visible film titles and artwork correspond to the requested films. Full portrait bounds are retained.",
+      "asset_type": "movie_poster",
+      "collection": "ghibli",
+      "status": "available"
+    },
+    {
+      "id": "whisper",
+      "film": "Whisper of the Heart",
+      "year": 1995,
+      "provider": "TMDB (poster identified via Studio Ghibli API)",
+      "source_page_url": "https://ghibliapi.vercel.app/films/ff24da26-a969-4f0e-ba1e-a122ead6c6e3",
+      "catalog_url": "https://ghibliapi.vercel.app/films",
+      "catalog_image_url": "https://image.tmdb.org/t/p/w600_and_h900_bestv2/5E3Hvbu0bg38ouYf6chGftVGqZ7.jpg",
+      "source_url": "https://image.tmdb.org/t/p/original/5E3Hvbu0bg38ouYf6chGftVGqZ7.jpg",
+      "selection_note": "The filename matches the catalog image; the /original/ size is used instead of the catalog thumbnail.",
+      "retrieved_on": "2026-12-31",
+      "file": "whisper.jpg",
+      "source": {
+        "width": 2000,
+        "height": 3000,
+        "bytes": 1410377,
+        "sha256": "edd9f433ee51650429cf179e92d7cb1a6eba205b8766429ad41301b281e5e4af"
+      },
+      "output": {
+        "width": 1200,
+        "height": 1800,
+        "bytes": 655069,
+        "sha256": "971226d0407733d544b0a02448cf26a28461bca0629b21fb7cfeb4d9f4c3100f"
+      },
+      "processing": "Uniform downscale to 1200 px width, no crop or padding; JPEG quality 90, progressive, 4:2:0; metadata stripped.",
+      "visual_review": "All ten source images were read together as a labelled contact sheet; visible film titles and artwork correspond to the requested films. Full portrait bounds are retained.",
+      "asset_type": "movie_poster",
+      "collection": "ghibli",
+      "status": "available"
+    },
+    {
+      "id": "ocean",
+      "film": "Ocean Waves",
+      "year": 1993,
+      "provider": "GKIDS (official film distributor)",
+      "source_page_url": "https://gkids.com/films/ocean-waves/",
+      "source_url": "https://gkids.com/wp-content/uploads/2025/11/GHIBLI_OWAV_Poster_27x40_01.jpg",
+      "selection_note": "The film is absent from the fetched Studio Ghibli API catalog; the official distributor poster was used. The film year is 1993, not the later international/home-video release year.",
+      "retrieved_on": "2026-12-31",
+      "file": "ocean.jpg",
+      "source": {
+        "width": 1200,
+        "height": 1756,
+        "bytes": 426800,
+        "sha256": "9ccfb480df5f0cd8ef87f77325e2a07dcceb3bc04e57157627361b5fad379e71"
+      },
+      "output": {
+        "width": 1200,
+        "height": 1756,
+        "bytes": 426800,
+        "sha256": "9ccfb480df5f0cd8ef87f77325e2a07dcceb3bc04e57157627361b5fad379e71"
+      },
+      "processing": "Original JPEG copied byte-for-byte; no resize, crop, padding, or recompression.",
+      "visual_review": "All ten source images were read together as a labelled contact sheet; visible film titles and artwork correspond to the requested films. Full portrait bounds are retained.",
+      "asset_type": "movie_poster",
+      "collection": "ghibli",
+      "status": "available"
+    },
+    {
+      "film": "Grave of the Fireflies",
+      "year": 1988,
+      "source_url": "https://image.tmdb.org/t/p/original/qG3RYlIVpTYclR9TYIsy8p7m7AT.jpg",
+      "catalog_url": "https://ghibliapi.vercel.app/films",
+      "catalog_image_url": "https://image.tmdb.org/t/p/w600_and_h900_bestv2/qG3RYlIVpTYclR9TYIsy8p7m7AT.jpg",
+      "provider": "TMDB (poster identified via Studio Ghibli API)",
+      "source_page_url": "https://ghibliapi.vercel.app/films/12cfb892-aac0-4c5b-94af-521852e46d6a",
+      "selection_note": "The filename matches the catalog image; the /original/ size is used instead of the catalog thumbnail.",
+      "id": "fireflies",
+      "asset_type": "movie_poster",
+      "collection": "ghibli",
+      "retrieved_on": "2026-12-31",
+      "status": "available",
+      "file": "fireflies.jpg",
+      "processing": "Uniform downscale to 1200 px width, no crop or padding; JPEG quality 90, progressive, 4:2:0; metadata stripped.",
+      "source": {
+        "width": 1500,
+        "height": 2250,
+        "bytes": 314174,
+        "sha256": "f1c4f6644df32a1936463abed3b9a398c28d9600bac8eedab32b4b29b93a4ffe"
+      },
+      "output": {
+        "width": 1200,
+        "height": 1800,
+        "bytes": 281520,
+        "sha256": "cf3affe1550d68d5fa3e5fbbcc4254a1e88a39cc6c60e005d646cc6201174433"
+      },
+      "visual_review": "The full final JPEG was inspected in a labelled contact sheet; visible title and imagery match the requested film. Complete portrait bounds were retained."
+    },
+    {
+      "film": "Only Yesterday",
+      "year": 1991,
+      "provider": "GKIDS (official film distributor)",
+      "source_page_url": "https://gkids.com/films/only-yesterday/",
+      "source_url": "https://gkids.com/wp-content/uploads/2025/11/GHIBLI_ONYE_Poster_WEB.jpg",
+      "selection_note": "The API-linked TMDB original was 500 × 750, below the minimum width; the full official distributor poster is used.",
+      "id": "yesterday",
+      "asset_type": "movie_poster",
+      "collection": "ghibli",
+      "retrieved_on": "2026-12-31",
+      "status": "available",
+      "file": "yesterday.jpg",
+      "api_original_attempt": {
+        "source_url": "https://image.tmdb.org/t/p/original/xjJU6rwzLX7Jk8HFQfVW6H5guMC.jpg",
+        "catalog_film_url": "https://ghibliapi.vercel.app/films/4e236f34-b981-41c3-8c65-f8c9000b94e7",
+        "width": 500,
+        "height": 750,
+        "bytes": 48171,
+        "sha256": "397e45f693e17076d330ab55cc036609a8b633ceace364fce2726f8f897f5b01"
+      },
+      "processing": "Original JPEG copied byte-for-byte; no resize, crop, padding, or recompression.",
+      "source": {
+        "width": 1200,
+        "height": 1756,
+        "bytes": 353668,
+        "sha256": "e7876c2b57be1ee9be53ddd65afb2617f164465a8d3bc96227dd02722cc89c4c"
+      },
+      "output": {
+        "width": 1200,
+        "height": 1756,
+        "bytes": 353668,
+        "sha256": "e7876c2b57be1ee9be53ddd65afb2617f164465a8d3bc96227dd02722cc89c4c"
+      },
+      "visual_review": "The full final JPEG was inspected in a labelled contact sheet; visible title and imagery match the requested film. Complete portrait bounds were retained."
+    },
+    {
+      "film": "Pom Poko",
+      "year": 1994,
+      "source_url": "https://image.tmdb.org/t/p/original/kowo9E1e1JcWLXj9cCvAOFZcy5n.jpg",
+      "catalog_url": "https://ghibliapi.vercel.app/films",
+      "catalog_image_url": "https://image.tmdb.org/t/p/w600_and_h900_bestv2/kowo9E1e1JcWLXj9cCvAOFZcy5n.jpg",
+      "provider": "TMDB (poster identified via Studio Ghibli API)",
+      "source_page_url": "https://ghibliapi.vercel.app/films/1b67aa9a-2e4a-45af-ac98-64d6ad15b16c",
+      "selection_note": "The filename matches the catalog image; the /original/ size is used instead of the catalog thumbnail.",
+      "id": "pompoko",
+      "asset_type": "movie_poster",
+      "collection": "ghibli",
+      "retrieved_on": "2026-12-31",
+      "status": "available",
+      "file": "pompoko.jpg",
+      "processing": "Uniform downscale to 1200 px width, no crop or padding; JPEG quality 90, progressive, 4:2:0; metadata stripped.",
+      "source": {
+        "width": 2000,
+        "height": 3000,
+        "bytes": 771214,
+        "sha256": "c44234fa78c24885c4da3d26100f3e25b9f678fa929c5d27f063f5a03d56595e"
+      },
+      "output": {
+        "width": 1200,
+        "height": 1800,
+        "bytes": 426059,
+        "sha256": "4fd7b2672c5dd267347ccfe3fa7245d3e3259208d9362dd0f8212b70aa27045b"
+      },
+      "visual_review": "The full final JPEG was inspected in a labelled contact sheet; visible title and imagery match the requested film. Complete portrait bounds were retained."
+    },
+    {
+      "film": "My Neighbors the Yamadas",
+      "year": 1999,
+      "source_url": "https://image.tmdb.org/t/p/original/wTGuHmMIBBgKakY80J1D52VvQKI.jpg",
+      "catalog_url": "https://ghibliapi.vercel.app/films",
+      "catalog_image_url": "https://image.tmdb.org/t/p/w600_and_h900_bestv2/wTGuHmMIBBgKakY80J1D52VvQKI.jpg",
+      "provider": "TMDB (poster identified via Studio Ghibli API)",
+      "source_page_url": "https://ghibliapi.vercel.app/films/45204234-adfd-45cb-a505-a8e7a676b114",
+      "selection_note": "The filename matches the catalog image; the /original/ size is used instead of the catalog thumbnail.",
+      "id": "yamadas",
+      "asset_type": "movie_poster",
+      "collection": "ghibli",
+      "retrieved_on": "2026-12-31",
+      "status": "available",
+      "file": "yamadas.jpg",
+      "processing": "Uniform downscale to 1200 px width, no crop or padding; JPEG quality 90, progressive, 4:2:0; metadata stripped.",
+      "source": {
+        "width": 2000,
+        "height": 3000,
+        "bytes": 457661,
+        "sha256": "d1dacdd32bb40b9e65522eb77b3b2788c6d3cec99f0dc15f62567032a968489a"
+      },
+      "output": {
+        "width": 1200,
+        "height": 1800,
+        "bytes": 238263,
+        "sha256": "ed3f09a04abf659722f55822cc35d70a50b894aceb161996801a6d9baa47e685"
+      },
+      "visual_review": "The full final JPEG was inspected in a labelled contact sheet; visible title and imagery match the requested film. Complete portrait bounds were retained."
+    },
+    {
+      "film": "The Cat Returns",
+      "year": 2002,
+      "provider": "GKIDS (official film distributor)",
+      "source_page_url": "https://gkids.com/films/the-cat-returns/",
+      "source_url": "https://gkids.com/wp-content/uploads/2025/11/GHIBLI_TCR_Poster_27x40_Web_01.jpg",
+      "selection_note": "The API-linked TMDB original suffered TLS connection resets; the full official distributor poster is used.",
+      "id": "cat_returns",
+      "asset_type": "movie_poster",
+      "collection": "ghibli",
+      "retrieved_on": "2026-12-31",
+      "status": "available",
+      "file": "cat_returns.jpg",
+      "api_original_attempt": {
+        "source_url": "https://image.tmdb.org/t/p/original/avPMO5cnaGHgLaNiAIhy33WoQLm.jpg",
+        "catalog_film_url": "https://ghibliapi.vercel.app/films/90b72513-afd4-4570-84de-a56c312fdf81",
+        "failure": "curl: (35) Recv failure: Connection reset by peer\ncurl: (35) Recv failure: Connection reset by peer"
+      },
+      "processing": "Original JPEG copied byte-for-byte; no resize, crop, padding, or recompression.",
+      "source": {
+        "width": 1200,
+        "height": 1756,
+        "bytes": 251757,
+        "sha256": "882815c562cfb73ef44c0c474aa9efc9f761addc4c8c90d6698d636b616c5019"
+      },
+      "output": {
+        "width": 1200,
+        "height": 1756,
+        "bytes": 251757,
+        "sha256": "882815c562cfb73ef44c0c474aa9efc9f761addc4c8c90d6698d636b616c5019"
+      },
+      "visual_review": "The full final JPEG was inspected in a labelled contact sheet; visible title and imagery match the requested film. Complete portrait bounds were retained."
+    },
+    {
+      "film": "Tales from Earthsea",
+      "year": 2006,
+      "source_url": "https://image.tmdb.org/t/p/original/67yYwCPq7NbxSF6BIIXCMD34sY0.jpg",
+      "catalog_url": "https://ghibliapi.vercel.app/films",
+      "catalog_image_url": "https://image.tmdb.org/t/p/w600_and_h900_bestv2/67yYwCPq7NbxSF6BIIXCMD34sY0.jpg",
+      "provider": "TMDB (poster identified via Studio Ghibli API)",
+      "source_page_url": "https://ghibliapi.vercel.app/films/112c1e67-726f-40b1-ac17-6974127bb9b9",
+      "selection_note": "The filename matches the catalog image; the /original/ size is used instead of the catalog thumbnail.",
+      "id": "earthsea",
+      "asset_type": "movie_poster",
+      "collection": "ghibli",
+      "retrieved_on": "2026-12-31",
+      "status": "available",
+      "file": "earthsea.jpg",
+      "processing": "Uniform downscale to 1200 px width, no crop or padding; JPEG quality 90, progressive, 4:2:0; metadata stripped.",
+      "source": {
+        "width": 2000,
+        "height": 3000,
+        "bytes": 1188323,
+        "sha256": "6a0ea50e25bc301c42e079d1d630a084485c137c2f3445cf84d6311095119bd5"
+      },
+      "output": {
+        "width": 1200,
+        "height": 1800,
+        "bytes": 527509,
+        "sha256": "39c01d6d436bb75a178f43018dcc1f3734455febd3da29530cc0edd8d50286eb"
+      },
+      "visual_review": "The full final JPEG was inspected in a labelled contact sheet; visible title and imagery match the requested film. Complete portrait bounds were retained."
+    },
+    {
+      "film": "Ponyo",
+      "year": 2008,
+      "provider": "GKIDS (official film distributor)",
+      "source_page_url": "https://gkids.com/films/ponyo/",
+      "source_url": "https://gkids.com/wp-content/uploads/2025/11/GHIBLI_Ponyo_Poster_27x40_Web.jpg",
+      "selection_note": "The API-linked TMDB original suffered TLS connection resets; the full official distributor poster is used.",
+      "id": "ponyo",
+      "asset_type": "movie_poster",
+      "collection": "ghibli",
+      "retrieved_on": "2026-12-31",
+      "status": "available",
+      "file": "ponyo.jpg",
+      "api_original_attempt": {
+        "source_url": "https://image.tmdb.org/t/p/original/mikKSEdk5kLhflWXbp4S5mmHsDo.jpg",
+        "catalog_film_url": "https://ghibliapi.vercel.app/films/758bf02e-3122-46e0-884e-67cf83df1786",
+        "failure": "curl: (35) Recv failure: Connection reset by peer\ncurl: (35) Recv failure: Connection reset by peer"
+      },
+      "processing": "Original JPEG copied byte-for-byte; no resize, crop, padding, or recompression.",
+      "source": {
+        "width": 1200,
+        "height": 1756,
+        "bytes": 219069,
+        "sha256": "a76f3dcf6b35d96ac8ad87e301757862efc5c4de9bd7156132b281d715fe8c3c"
+      },
+      "output": {
+        "width": 1200,
+        "height": 1756,
+        "bytes": 219069,
+        "sha256": "a76f3dcf6b35d96ac8ad87e301757862efc5c4de9bd7156132b281d715fe8c3c"
+      },
+      "visual_review": "The full final JPEG was inspected in a labelled contact sheet; visible title and imagery match the requested film. Complete portrait bounds were retained."
+    },
+    {
+      "film": "Arrietty",
+      "year": 2010,
+      "provider": "GKIDS (official film distributor)",
+      "source_page_url": "https://gkids.com/films/the-secret-world-of-arrietty/",
+      "source_url": "https://gkids.com/wp-content/uploads/2024/05/ARIET_4K-Poster_WEB_Dated.jpg",
+      "selection_note": "The API-linked TMDB original was 800 × 1200, below the minimum width; the full official distributor poster is used. The title on the North American release poster is The Secret World of Arrietty; the original film year is 2010. The printed 4K refers to a film rerelease, not JPEG pixel resolution.",
+      "id": "arrietty",
+      "asset_type": "movie_poster",
+      "collection": "ghibli",
+      "retrieved_on": "2026-12-31",
+      "status": "available",
+      "file": "arrietty.jpg",
+      "api_original_attempt": {
+        "source_url": "https://image.tmdb.org/t/p/original/oc2OB2KDmSRDMelKEAA1n4YRQL0.jpg",
+        "catalog_film_url": "https://ghibliapi.vercel.app/films/2de9426b-914a-4a06-a3a0-5e6d9d3886f6",
+        "width": 800,
+        "height": 1200,
+        "bytes": 189857,
+        "sha256": "92de8ba32e20f42b706c4a278694c3684cd63b5478d88dffa95bb5c93ac149da"
+      },
+      "processing": "Original JPEG copied byte-for-byte; no resize, crop, padding, or recompression.",
+      "source": {
+        "width": 1200,
+        "height": 1750,
+        "bytes": 825082,
+        "sha256": "649187a9a2b0d9b881230f441ec1a7d288f928ca23cf07a8e50e6a643e3c3a0d"
+      },
+      "output": {
+        "width": 1200,
+        "height": 1750,
+        "bytes": 825082,
+        "sha256": "649187a9a2b0d9b881230f441ec1a7d288f928ca23cf07a8e50e6a643e3c3a0d"
+      },
+      "visual_review": "The full final JPEG was inspected in a labelled contact sheet; visible title and imagery match the requested film. Complete portrait bounds were retained."
+    },
+    {
+      "film": "From Up on Poppy Hill",
+      "year": 2011,
+      "source_url": "https://image.tmdb.org/t/p/original/rRLYX4RZIyloHSJwvZKAhphAjiB.jpg",
+      "catalog_url": "https://ghibliapi.vercel.app/films",
+      "catalog_image_url": "https://image.tmdb.org/t/p/w600_and_h900_bestv2/rRLYX4RZIyloHSJwvZKAhphAjiB.jpg",
+      "provider": "TMDB (poster identified via Studio Ghibli API)",
+      "source_page_url": "https://ghibliapi.vercel.app/films/45db04e4-304a-4933-9823-33f389e8d74d",
+      "selection_note": "The filename matches the catalog image; the /original/ size is used instead of the catalog thumbnail.",
+      "id": "poppy",
+      "asset_type": "movie_poster",
+      "collection": "ghibli",
+      "retrieved_on": "2026-12-31",
+      "status": "available",
+      "file": "poppy.jpg",
+      "processing": "Original JPEG copied byte-for-byte; no resize, crop, padding, or recompression.",
+      "source": {
+        "width": 1000,
+        "height": 1500,
+        "bytes": 189243,
+        "sha256": "154dccc663ab507df82c0ad85c39573776f00923183dbe4df5eecbedfa11089c"
+      },
+      "output": {
+        "width": 1000,
+        "height": 1500,
+        "bytes": 189243,
+        "sha256": "154dccc663ab507df82c0ad85c39573776f00923183dbe4df5eecbedfa11089c"
+      },
+      "visual_review": "The full final JPEG was inspected in a labelled contact sheet; visible title and imagery match the requested film. Complete portrait bounds were retained."
+    },
+    {
+      "film": "The Wind Rises",
+      "year": 2013,
+      "source_url": "https://image.tmdb.org/t/p/original/jfwSexzlIzaOgxP9A8bTA6t8YYb.jpg",
+      "catalog_url": "https://ghibliapi.vercel.app/films",
+      "catalog_image_url": "https://image.tmdb.org/t/p/w600_and_h900_bestv2/jfwSexzlIzaOgxP9A8bTA6t8YYb.jpg",
+      "provider": "TMDB (poster identified via Studio Ghibli API)",
+      "source_page_url": "https://ghibliapi.vercel.app/films/67405111-37a5-438f-81cc-4666af60c800",
+      "selection_note": "The filename matches the catalog image; the /original/ size is used instead of the catalog thumbnail.",
+      "id": "wind_rises",
+      "asset_type": "movie_poster",
+      "collection": "ghibli",
+      "retrieved_on": "2026-12-31",
+      "status": "available",
+      "file": "wind_rises.jpg",
+      "processing": "Uniform downscale to 1200 px width, no crop or padding; JPEG quality 90, progressive, 4:2:0; metadata stripped.",
+      "source": {
+        "width": 2000,
+        "height": 3000,
+        "bytes": 938531,
+        "sha256": "5d56046e419014c01ad7cdfedbf092c1e8735cc4d9da692de8e0fe9db0d8c572"
+      },
+      "output": {
+        "width": 1200,
+        "height": 1800,
+        "bytes": 425950,
+        "sha256": "1402a33cb87793d9f36e1a1c0b9c1ed3f6c476d1c9bb1a8c6efe6f8fd3b1b24f"
+      },
+      "visual_review": "The full final JPEG was inspected in a labelled contact sheet; visible title and imagery match the requested film. Complete portrait bounds were retained."
+    },
+    {
+      "film": "The Tale of the Princess Kaguya",
+      "year": 2013,
+      "provider": "GKIDS (official film distributor)",
+      "source_page_url": "https://gkids.com/films/the-tale-of-the-princess-kaguya/",
+      "source_url": "https://gkids.com/wp-content/uploads/2025/11/GHIBLI_KGYA_Poster_27x40_03.jpg",
+      "selection_note": "The API-linked TMDB original suffered TLS connection resets; the full official distributor poster is used.",
+      "id": "kaguya",
+      "asset_type": "movie_poster",
+      "collection": "ghibli",
+      "retrieved_on": "2026-12-31",
+      "status": "available",
+      "file": "kaguya.jpg",
+      "api_original_attempt": {
+        "source_url": "https://image.tmdb.org/t/p/original/mWRQNlWXYYfd2z4FRm99MsgHgiA.jpg",
+        "catalog_film_url": "https://ghibliapi.vercel.app/films/578ae244-7750-4d9f-867b-f3cd3d6fecf4",
+        "failure": "curl: (35) Recv failure: Connection reset by peer\ncurl: (35) Recv failure: Connection reset by peer"
+      },
+      "processing": "Original JPEG copied byte-for-byte; no resize, crop, padding, or recompression.",
+      "source": {
+        "width": 1200,
+        "height": 1756,
+        "bytes": 241802,
+        "sha256": "5bc4a27101652c2f10e10481e8f9b736fe4995ff8ed050b81821cf07e2f1a006"
+      },
+      "output": {
+        "width": 1200,
+        "height": 1756,
+        "bytes": 241802,
+        "sha256": "5bc4a27101652c2f10e10481e8f9b736fe4995ff8ed050b81821cf07e2f1a006"
+      },
+      "visual_review": "The full final JPEG was inspected in a labelled contact sheet; visible title and imagery match the requested film. Complete portrait bounds were retained."
+    },
+    {
+      "film": "When Marnie Was There",
+      "year": 2014,
+      "source_url": "https://image.tmdb.org/t/p/original/vug1dvDI1tSa60Z8qjCuUE7ntkO.jpg",
+      "catalog_url": "https://ghibliapi.vercel.app/films",
+      "catalog_image_url": "https://image.tmdb.org/t/p/w600_and_h900_bestv2/vug1dvDI1tSa60Z8qjCuUE7ntkO.jpg",
+      "provider": "TMDB (poster identified via Studio Ghibli API)",
+      "source_page_url": "https://ghibliapi.vercel.app/films/5fdfb320-2a02-49a7-94ff-5ca418cae602",
+      "selection_note": "The filename matches the catalog image; the /original/ size is used instead of the catalog thumbnail.",
+      "id": "marnie",
+      "asset_type": "movie_poster",
+      "collection": "ghibli",
+      "retrieved_on": "2026-12-31",
+      "status": "available",
+      "file": "marnie.jpg",
+      "processing": "Uniform downscale to 1200 px width, no crop or padding; JPEG quality 90, progressive, 4:2:0; metadata stripped.",
+      "source": {
+        "width": 2000,
+        "height": 3000,
+        "bytes": 667552,
+        "sha256": "b2c6b0d90e8942e65ee63fedbab02fe183d6573af9529c0cfc7b80aee78182db"
+      },
+      "output": {
+        "width": 1200,
+        "height": 1800,
+        "bytes": 442571,
+        "sha256": "f9e7888030dbe92766bd13686344d8294dfe2d161556bd0ee4cea8a0a93921cf"
+      },
+      "visual_review": "The full final JPEG was inspected in a labelled contact sheet; visible title and imagery match the requested film. Complete portrait bounds were retained."
+    },
+    {
+      "film": "The Red Turtle",
+      "year": 2016,
+      "provider": "TMDB (English poster gallery)",
+      "source_page_url": "https://www.themoviedb.org/movie/337703-la-tortue-rouge/images/posters?image_language=en",
+      "source_url": "https://image.tmdb.org/t/p/original/939VdwAFKPHDLWXewWBu7o6oSxE.jpg",
+      "selection_note": "The API-linked original suffered TLS connection resets; a different complete English poster listed in the same film’s public TMDB poster gallery was downloaded at 2000 × 3000.",
+      "id": "red_turtle",
+      "asset_type": "movie_poster",
+      "collection": "ghibli",
+      "retrieved_on": "2026-12-31",
+      "status": "available",
+      "file": "red_turtle.jpg",
+      "api_original_attempt": {
+        "source_url": "https://image.tmdb.org/t/p/original/wOBU3SLjQ9358Km9YWYasPZyebp.jpg",
+        "catalog_film_url": "https://ghibliapi.vercel.app/films/d868e6ec-c44a-405b-8fa6-f7f0f8cfb500",
+        "failure": "curl: (35) Recv failure: Connection reset by peer\ncurl: (35) Recv failure: Connection reset by peer"
+      },
+      "processing": "Uniform downscale to 1200 px width, no crop or padding; JPEG quality 90, progressive, 4:2:0; metadata stripped.",
+      "source": {
+        "width": 2000,
+        "height": 3000,
+        "bytes": 1062346,
+        "sha256": "6dcc4ad00014537d54d1ac1b1e09320d21f6992a8661d260a71bbac89a46c217"
+      },
+      "output": {
+        "width": 1200,
+        "height": 1800,
+        "bytes": 464333,
+        "sha256": "0f47b4530c329c4c96fd8003bffd353d6a49b0926f8b2b7527e9b289bebf9cb2"
+      },
+      "visual_review": "The full final JPEG was inspected in a labelled contact sheet; visible title and imagery match the requested film. Complete portrait bounds were retained."
+    },
+    {
+      "film": "Earwig and the Witch",
+      "year": 2020,
+      "source_url": "https://image.tmdb.org/t/p/original/sJhFtY3eHuvvACaPpxpzdCLQqpQ.jpg",
+      "catalog_url": "https://ghibliapi.vercel.app/films",
+      "catalog_image_url": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/sJhFtY3eHuvvACaPpxpzdCLQqpQ.jpg",
+      "provider": "TMDB (poster identified via Studio Ghibli API)",
+      "source_page_url": "https://ghibliapi.vercel.app/films/790e0028-a31c-4626-a694-86b7a8cada40",
+      "selection_note": "The filename matches the catalog image; the /original/ size is used instead of the catalog thumbnail. The catalog uses 2021 (theatrical release). Studio Ghibli’s official page explicitly identifies the film as 2020 and gives its first NHK broadcast as 2020-12-30; this record uses the original year 2020.",
+      "catalog_year": 2021,
+      "year_verification_url": "https://www.ghibli.jp/works/aya/",
+      "id": "earwig",
+      "asset_type": "movie_poster",
+      "collection": "ghibli",
+      "retrieved_on": "2026-12-31",
+      "status": "available",
+      "file": "earwig.jpg",
+      "processing": "Uniform downscale to 1200 px width, no crop or padding; JPEG quality 90, progressive, 4:2:0; metadata stripped.",
+      "source": {
+        "width": 2000,
+        "height": 3000,
+        "bytes": 1189700,
+        "sha256": "26864ecdaf667297d4af52f289718d3b347f25847edea3ec021785a1d02f4dca"
+      },
+      "output": {
+        "width": 1200,
+        "height": 1800,
+        "bytes": 519993,
+        "sha256": "3ca9c380de3c8ca3d05d504ed5154bd1fd9e014b01a9d364346ac5a8571dde9d"
+      },
+      "visual_review": "The full final JPEG was inspected in a labelled contact sheet; visible title and imagery match the requested film. Complete portrait bounds were retained."
+    },
+    {
+      "film": "The Boy and the Heron",
+      "year": 2023,
+      "provider": "GKIDS (official film distributor)",
+      "source_page_url": "https://gkids.com/films/the-boy-and-the-heron/",
+      "source_url": "https://gkids.com/wp-content/uploads/2024/05/HERON_TheBoyAndTheHeron_Poster.jpg",
+      "selection_note": "The film is absent from the fetched Studio Ghibli API catalog; the official distributor poster is used.",
+      "id": "heron",
+      "asset_type": "movie_poster",
+      "collection": "ghibli",
+      "retrieved_on": "2026-12-31",
+      "status": "available",
+      "file": "heron.jpg",
+      "processing": "Uniform downscale to 1200 px width, no crop or padding; JPEG quality 90, progressive, 4:2:0; metadata stripped.",
+      "source": {
+        "width": 1500,
+        "height": 2194,
+        "bytes": 2476730,
+        "sha256": "9dfb66c1bf2a9bbf718e298325b5f526d824913ab2ad32a7738a5d9801580528"
+      },
+      "output": {
+        "width": 1200,
+        "height": 1755,
+        "bytes": 448555,
+        "sha256": "4005d5e80c6c1e567a63ddb1e88f21569fe4367ecdb35d6111691dec289a6932"
+      },
+      "visual_review": "The full final JPEG was inspected in a labelled contact sheet; visible title and imagery match the requested film. Complete portrait bounds were retained."
+    },
+    {
+      "film": "The End of Evangelion",
+      "year": 1997,
+      "provider": "TMDB (film page)",
+      "source_page_url": "https://www.themoviedb.org/movie/18491",
+      "source_url": "https://media.themoviedb.org/t/p/original/23xbAHURR9uASY1LtGxmjEupsZO.jpg",
+      "selection_note": "The GKIDS poster original was 900 × 1317, below the minimum width; this full TMDB poster is 2000 × 2924. It advertises a 2026 Hong Kong festival rerelease of the 1997 film; 2026 is not the original film year.",
+      "related_track": "Komm, süsser Tod",
+      "id": "evangelion",
+      "asset_type": "movie_poster",
+      "collection": "other",
+      "retrieved_on": "2026-12-31",
+      "status": "available",
+      "file": "evangelion.jpg",
+      "processing": "Uniform downscale to 1200 px width, no crop or padding; JPEG quality 90, progressive, 4:2:0; metadata stripped.",
+      "source": {
+        "width": 2000,
+        "height": 2924,
+        "bytes": 971014,
+        "sha256": "16275601cb4a7f9d99ae02f14830f528fce2ef21cea6863f7ce484bbf2d1059f"
+      },
+      "output": {
+        "width": 1200,
+        "height": 1754,
+        "bytes": 420862,
+        "sha256": "fa321a602c04e7ed6d4f23274b988dfb3b9d025112bad04444867d6f45708e52"
+      },
+      "visual_review": "The full final JPEG was inspected in a labelled contact sheet; visible title and imagery match the requested film. Complete portrait bounds were retained."
+    },
+    {
+      "film": "The Legend of 1900",
+      "year": 1998,
+      "provider": "TMDB (film page)",
+      "source_page_url": "https://www.themoviedb.org/movie/10376-la-leggenda-del-pianista-sull-oceano",
+      "source_url": "https://media.themoviedb.org/t/p/original/bXk1kSDSiVPj06LtpESZK7C8HsL.jpg",
+      "selection_note": "The complete poster is linked from the public page for the 1998 film.",
+      "related_track": "The Crave",
+      "id": "legend1900",
+      "asset_type": "movie_poster",
+      "collection": "other",
+      "retrieved_on": "2026-12-31",
+      "status": "available",
+      "file": "legend1900.jpg",
+      "processing": "Original JPEG copied byte-for-byte; no resize, crop, padding, or recompression.",
+      "source": {
+        "width": 1200,
+        "height": 1800,
+        "bytes": 316058,
+        "sha256": "8c4f917e08a3b29d466e2c58da604277e88bf807e33177a80eb0399f8f20270c"
+      },
+      "output": {
+        "width": 1200,
+        "height": 1800,
+        "bytes": 316058,
+        "sha256": "8c4f917e08a3b29d466e2c58da604277e88bf807e33177a80eb0399f8f20270c"
+      },
+      "visual_review": "The full final JPEG was inspected in a labelled contact sheet; visible title and imagery match the requested film. Complete portrait bounds were retained."
+    },
+    {
+      "film": "Swordsman / 笑傲江湖",
+      "year": 1990,
+      "provider": "TMDB (Chinese poster gallery)",
+      "source_page_url": "https://www.themoviedb.org/movie/18860/images/posters?image_language=zh",
+      "source_url": "https://image.tmdb.org/t/p/original/h6RqEsYNG3e6N6uYui13r822bqL.jpg",
+      "selection_note": "The film page’s default poster was 690 × 1035. This complete 1000 × 1500 Chinese/English poster visibly features the original 1990 cast (including Sam Hui and Cecilia Yip) and the film title 笑傲江湖 / Swordsman.",
+      "related_track": "沧海一声笑",
+      "id": "swordsman",
+      "asset_type": "movie_poster",
+      "collection": "other",
+      "retrieved_on": "2026-12-31",
+      "status": "available",
+      "file": "swordsman.jpg",
+      "processing": "Original JPEG copied byte-for-byte; no resize, crop, padding, or recompression.",
+      "source": {
+        "width": 1000,
+        "height": 1500,
+        "bytes": 252977,
+        "sha256": "41f1ceb5840cd4b45aeca313057ea5aad8b0e34e97c477bf02550be0db61ffec"
+      },
+      "output": {
+        "width": 1000,
+        "height": 1500,
+        "bytes": 252977,
+        "sha256": "41f1ceb5840cd4b45aeca313057ea5aad8b0e34e97c477bf02550be0db61ffec"
+      },
+      "visual_review": "The full final JPEG was inspected in a labelled contact sheet; visible title and imagery match the requested film. Complete portrait bounds were retained."
+    },
+    {
+      "id": "liangzhu",
+      "asset_type": "original_track_cover",
+      "collection": "other",
+      "status": "available",
+      "file": "liangzhu.svg",
+      "represents": "梁祝 · 钢琴版",
+      "created_on": "2026-12-31",
+      "source": "Original vector artwork created for this application; not an official album cover or film poster.",
+      "output": {"width": 1200, "height": 1800, "format": "SVG", "bytes": 3299, "sha256": "a8f4b5e8a81ab78595970daa4d9078175eebd6b365d950cb551fdfcaa820f56b"},
+      "album_search_outcome": "No publicly reachable album cover was found whose track list confirms Richard Clayderman's Butterfly Lovers / Liang Zhu. New Dream of Lovers is a different piece, and New Era does not list the requested track. An original, visibly labelled cover is used instead.",
+      "checked_metadata_urls": [
+        "https://itunes.apple.com/search?term=Richard+Clayderman+Butterfly+Lovers&entity=song&limit=25&country=us",
+        "https://itunes.apple.com/search?term=Richard+Clayderman+Liang+Zhu&entity=song&limit=100&country=hk",
+        "https://itunes.apple.com/search?term=Richard+Clayderman+Chinese+Garden&entity=album&limit=25&country=hk",
+        "https://itunes.apple.com/lookup?id=1452805709&entity=song&country=hk&limit=200"
+      ],
+      "additional_lookup_outcomes": "MusicBrainz returned HTTP 503; public Discogs and AllMusic searches returned HTTP 403 and were not bypassed. No substitute film poster or unrelated pianist album was saved."
+    }
+  ],
+  "requested_asset_count": 29,
+  "ghibli_image_count": 25,
+  "other_movie_image_count": 3,
+  "album_image_count": 0,
+  "original_artwork_count": 1,
+  "missing_count": 0
+}

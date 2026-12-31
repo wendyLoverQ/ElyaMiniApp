@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>琴雨 · Falling Piano</title>
+  <title>吉卜力钢琴室</title>
   <link rel="stylesheet" href="style.css">
   <script src="vendor/vexflow.js" defer></script>
   <script type="module" src="src/app.js"></script>
@@ -13,7 +13,7 @@
     <header class="topbar">
       <div id="drag-handle" class="drag-area" data-elya-hit="drag" data-elya-host-gestures="move scale-wheel" data-title="dragHint">
         <span class="drag-grip" aria-hidden="true">⠿</span>
-        <span data-text="brand">琴雨</span>
+        <span data-text="brand">吉卜力钢琴室</span>
       </div>
       <div class="top-actions" data-elya-hit="interactive">
         <button id="toggle-score" aria-pressed="false" aria-controls="score-section" data-text="score">乐谱</button>
@@ -34,11 +34,12 @@
       <div class="waterfall-wrap" data-elya-hit="drag" data-elya-host-gestures="move scale-wheel" data-title="dragHint"></div>
       <div id="keyboard" class="keyboard" data-elya-hit="interactive" aria-label="可弹奏的钢琴键盘"></div>
       <canvas id="waterfall" aria-label="实时下落音符"></canvas>
+      <div id="range-notice" class="range-notice" data-elya-hit="interactive" hidden><span id="range-message" role="status" aria-live="polite"></span><button id="show-all-keys" data-text="showAllKeys">显示 88 键</button></div>
     </section>
 
     <footer class="transport-section" data-elya-hit="interactive">
       <button id="play" class="play-button" disabled><span id="play-symbol" aria-hidden="true">▶</span><span id="play-label" class="sr-only" data-text="play">自动演奏</span></button>
-      <select id="song-select" data-title="chooseSong"><option value="komm" data-text="komm">来吧，甜蜜的死亡</option><option value="ocean" data-text="ocean">海潮之声</option><option value="liangzhu" data-text="liangzhu">梁祝</option><option value="crave" data-text="crave">The Crave · Bill Edwards</option><option value="canghai" data-text="canghai">沧海一声笑 · 双手钢琴版</option></select>
+      <button id="open-library" class="song-picker" aria-haspopup="dialog" aria-controls="song-library" data-title="chooseSong"><span id="current-song" class="song-picker-title">吉卜力钢琴室</span><span class="song-picker-action" data-text="libraryButton">选曲</span></button>
       <div class="progress-track"><div id="loop-region"></div><input id="progress" type="range" min="0" max="100" step="0.01" value="0" data-title="seek"></div>
       <div class="time"><output id="time-current">0:00</output><span>/</span><output id="time-total">3:47</output></div>
     </footer>
@@ -57,9 +58,21 @@
     <div id="status-notice" class="status-notice" data-elya-hit="interactive" hidden><span id="status" role="status" aria-live="polite"></span></div>
   </main>
 
+  <dialog id="song-library" class="song-library" data-elya-hit="interactive" aria-labelledby="library-title">
+    <header class="library-header"><div class="library-heading"><img id="library-film-cover" class="library-film-cover" alt="" hidden><div><h2 id="library-title" data-text="libraryTitle">曲库</h2><p id="library-count" role="status" aria-live="polite"></p></div></div><button id="close-library" type="button" data-title="close">×</button></header>
+    <div class="library-tools">
+      <label class="library-search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="5.5"></circle><path d="m12 12 5 5"></path></svg><input id="library-search" type="search" data-title="librarySearch" autocomplete="off" spellcheck="false"></label>
+      <div class="library-browsebar"><span id="library-section-label" class="sr-only" data-text="libraryFilmFilter">按影片选曲</span><div id="library-collections" class="library-collections" role="group" data-title="libraryCollections"><button type="button" data-collection="all" aria-pressed="true" data-text="libraryAll">全部</button><button type="button" data-collection="ghibli" aria-pressed="false" data-text="libraryGhibli">吉卜力</button><button type="button" data-collection="other" aria-pressed="false" data-text="libraryOtherWorks">其他作品</button></div><button id="library-back" type="button" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m11 5-5 5 5 5M6 10h10"></path></svg><span data-text="libraryBack">全部影片</span></button><div class="library-browse-actions"><button id="reset-library" type="button" data-text="libraryReset" hidden>清除筛选</button><button id="library-view-all" type="button" data-text="libraryAllTracks">全部曲目</button></div></div>
+    </div>
+    <div id="library-filters" class="film-grid" role="group" data-title="libraryFilmFilter"></div>
+    <ul id="library-list" class="library-list" data-title="libraryTracks" hidden></ul>
+    <p id="library-empty" class="library-empty" data-text="libraryEmpty" hidden></p>
+    <footer id="library-footer" class="library-footer" data-text="libraryGalleryHint"></footer>
+  </dialog>
+
   <dialog id="help-dialog" data-elya-hit="interactive">
     <div class="dialog-heading"><h2 data-text="help">使用说明</h2><button id="close-help" data-title="close">×</button></div>
-    <p data-text="helpPlayback"></p><p data-text="helpKeyboard"></p><p data-text="helpScore"></p><p data-text="helpLoop"></p>
+    <p data-text="helpPlayback"></p><p data-text="helpInstrument"></p><p data-text="helpKeyboard"></p><p data-text="helpGhibli"></p><p data-text="helpScore"></p><p data-text="helpLoop"></p>
     <h3 data-text="sources">曲谱与音源</h3><p data-text="credits"></p><p class="credit-links">musescore.com/user/5048781/scores/3164791<br>aquaralss.blogspot.com<br>github.com/luoshenshi/MidiEngine<br>ragpiano.com/covers/crave.htm<br>everyonepiano.cn/Music-255.html<br>github.com/Tonejs/audio/tree/master/salamander</p>
   </dialog>
 </body>

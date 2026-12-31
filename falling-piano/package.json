@@ -1,7 +1,7 @@
 {
-  "name": "elya-falling-piano",
-  "version": "1.0.18",
+  "name": "elya-ghibli-piano-room",
+  "version": "1.0.30",
   "private": true,
   "type": "module",
-  "scripts": { "check": "node scripts/check.mjs && node scripts/check-timeline.mjs && node scripts/check-note-timing.mjs" }
+  "scripts": { "check": "node scripts/check.mjs && node scripts/check-timeline.mjs && node scripts/check-note-timing.mjs && node scripts/check-note-regressions.mjs && node scripts/check-sample-bank.mjs && node scripts/check-piano.mjs && node scripts/check-library.mjs" }
 }

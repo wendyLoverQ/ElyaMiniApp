@@ -6,6 +6,8 @@ in vec2 vLocal;
 flat in vec2 vHalf;
 flat in vec2 vStyle;
 in float vHeight;
+uniform vec2 viewport;
+uniform float baseline;
 out vec4 fragColor;
 vec3 neon(float height) {
   float t=clamp(height,0.0,1.0);
@@ -42,6 +44,22 @@ void main() {
     core*=edge;halo*=edge;
   }
   float opacity=vStyle.y;
+  if(vStyle.x<.5) {
+    // Notes use style.y for the held fraction. Keep a single rounded outline
+    // across the key-release boundary instead of drawing two disconnected bars.
+    float held=clamp(vStyle.y,0.0,1.0);
+    if(held>=.9999)opacity=1.0;
+    else if(held<=.0001)opacity=.22;
+    else {
+      float boundary=-vHalf.y+held*2.0*vHalf.y;
+      opacity=mix(1.0,.22,smoothstep(boundary-2.0,boundary+2.0,vLocal.y));
+    }
+    float visible=max(1.0,viewport.y-baseline);
+    float y=vHeight*visible;
+    float entrance=min(24.0,visible*.15);
+    float contact=min(10.0,visible*.08);
+    opacity*=smoothstep(0.0,contact,y)*(1.0-smoothstep(visible-entrance,visible,y));
+  }
   float alpha=(core+halo*(1.0-core))*opacity;
   if(alpha<.001)discard;
   vec3 light=mix(color,vec3(1.0),.86);

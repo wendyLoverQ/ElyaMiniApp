@@ -2,6 +2,9 @@ import {Piano,Transport} from './engine.js';
 import {ScoreView} from './notation.js';
 import {KeyboardView,Waterfall,BINDINGS,noteName} from './visuals.js';
 import {setLocale,localize,t} from './i18n.js';
+import {hiddenNoteCount} from './note-events.js';
+import {SONG_IDS} from './song-catalog.js';
+import {SongLibrary} from './library.js';
 
 const $=id=>document.getElementById(id);
 const app=$('app'),piano=new Piano();
@@ -15,14 +18,20 @@ let playRequest=0,audioBusy=false,animation=0,saveTimer=0,saveChain=Promise.reso
 let shiftPedal=false,latchPedal=false,viewHidden=false;
 let notice={key:'connecting',values:{},error:false},stickyError=null;
 let positions={},loops={};
-const held=new Map(),sustained=new Set();
+const held=new Map(),shiftKeys=new Set();
 const transport=new Transport(piano,()=>{
   if(!transport.playing)waterfall.reset();
   if(current){dirty=true;syncControls();}
-});
+},error=>status('assetError',{code:errorCode(error)},true,true));
 const score=new ScoreView($('score-paper'),$('staff'),$('numbers'),$('score-cursor'),error=>{
   $('score-error').textContent=t('scoreError',{code:errorCode(error)});
 });
+const library=new SongLibrary({dialog:$('song-library'),picker:$('open-library'),pickerTitle:$('current-song'),
+  search:$('library-search'),filters:$('library-filters'),list:$('library-list'),count:$('library-count'),
+  empty:$('library-empty'),reset:$('reset-library'),close:$('close-library'),title:$('library-title'),
+  back:$('library-back'),viewAll:$('library-view-all'),sectionLabel:$('library-section-label'),collections:$('library-collections'),
+  filmCover:$('library-film-cover'),footer:$('library-footer'),
+  onSelect:id=>selectSong(id),beforeOpen:()=>{toggleOptions(false);allManualOff();}});
 
 function errorCode(error) {return String(error?.code||error?.message||'UNKNOWN').slice(0,110);}
 function status(key,values={},error=false,sticky=false) {
@@ -73,14 +82,21 @@ function selectSong(id,restoring=false) {
 function rebuildKeyboard() {
   allManualOff();waterfall.reset();keyboard.build(range,base,showNames);dirty=true;
   $('octave-value').textContent=noteName(base);
+  updateRangeNotice();
+}
+
+function updateRangeNotice() {
+  const count=current?hiddenNoteCount(current,keyboard.keys,transport.enabled,transport.loop):0;
+  $('range-notice').hidden=!count;
+  $('range-message').textContent=count?t('rangeNotice',{n:count}):'';
 }
 
 function syncControls() {
   if(!current)return;
-  $('song-select').value=current.id;
-  $('play-label').textContent=audioBusy?t('loading'):transport.playing?t('pause'):t('play');
+  library.syncSelected(current.id);
+  $('play-label').textContent=audioBusy||transport.buffering?t('loading'):transport.playing?t('pause'):t('play');
   $('play-symbol').textContent=transport.playing?'Ⅱ':'▶';$('play').disabled=!ready;
-  $('play').setAttribute('aria-pressed',String(transport.playing));
+  $('play').setAttribute('aria-pressed',String(transport.playing||transport.buffering));
   $('speed').value=String(transport.speed);$('key-range').value=String(range);
   $('volume').value=piano.volume;fill($('volume'));$('reverb').value=piano.reverb;fill($('reverb'));
   $('low-register').setAttribute('aria-pressed',String(transport.enabled[0]));$('high-register').setAttribute('aria-pressed',String(transport.enabled[1]));
@@ -97,25 +113,28 @@ function syncControls() {
   $('toggle-score').setAttribute('aria-pressed',String(scoreVisible));
   const scoreMode=scoreVisible?notation:'hidden';
   if(score.mode!==scoreMode)score.setMode(scoreMode);
+  updateRangeNotice();
 }
 
 async function preparePiano() {
   status('loading');
   await piano.prepare((n,total)=>status('loadingCount',{n,total}));
   if(!piano.context.onstatechange) piano.context.onstatechange=()=>{
-    if(transport.playing&&piano.context.state!=='running') {cancelPlay();status('audioPaused');}
+    if((transport.playing||transport.buffering)&&piano.context.state!=='running') {cancelPlay();status('audioPaused');}
   };
 }
 async function togglePlay() {
   if(!ready||disposed) return;
-  if(transport.playing||audioBusy) {cancelPlay();return;}
+  if(transport.playing||transport.buffering||audioBusy) {cancelPlay();return;}
   const token=++playRequest;
   audioBusy=true;syncControls();
   try {
     await preparePiano();
     if(token!==playRequest||disposed)return;
     if(stickyError?.key==='assetError')stickyError=null;
-    transport.play();status('normal');void save();
+    await transport.play();
+    if(token!==playRequest||disposed)return;
+    status('normal');void save();
   } catch(error) {
     if(token===playRequest)status('assetError',{code:errorCode(error)},true,true);
   } finally {if(token===playRequest){audioBusy=false;syncControls();}}
@@ -126,47 +145,47 @@ function seek(beat) {
   waterfall.reset();transport.seek(beat);dirty=true;void save();
 }
 
-function pedalChanged() {
+function pedalChanged(silent=false) {
   const on=shiftPedal||latchPedal;$('sustain').setAttribute('aria-pressed',String(on));
-  if(!on){for(const voice of sustained)piano.release(voice);sustained.clear();}
+  piano.setPedal(on,{silent});
 }
 async function manualDown(id,pitch,velocity=96) {
   manualUp(id);
   if(!ready||disposed)return;
   const press={pitch,voice:null};held.set(id,press);dirty=true;
+  let prepared;
   try {
-    if(!piano.buffers.length||piano.context?.state!=='running')await preparePiano();
+    if(!piano.ready||piano.context?.state!=='running')await preparePiano();
+    prepared=await piano.prepareNote(pitch,velocity);
     if(held.get(id)!==press||disposed)return;
-    press.voice=piano.play(pitch,velocity);
+    press.voice=piano.play(pitch,velocity,piano.context.currentTime,null,'manual',0,{prepared});
+    if(!press.voice){status('audioPaused');return;}
     waterfall.manualDown(id,pitch,velocity);
     dirty=true;
     if(stickyError?.key==='assetError')stickyError=null;
     status('normal');
   } catch(error) {if(held.get(id)===press)held.delete(id);status('assetError',{code:errorCode(error)},true,true);dirty=true;}
+  finally {prepared?.release();}
 }
 function manualUp(id) {
   const press=held.get(id);if(!press)return;
   held.delete(id);
   waterfall.manualUp(id);
-  if(press.voice){if(shiftPedal||latchPedal)sustained.add(press.voice);else piano.release(press.voice);}
+  if(press.voice)piano.keyUp(press.voice);
   dirty=true;
 }
 function allManualOff() {
-  held.clear();sustained.clear();shiftPedal=false;latchPedal=false;
-  waterfall.clearManual();piano.stop('manual');pedalChanged();dirty=true;
+  held.clear();shiftKeys.clear();shiftPedal=false;latchPedal=false;
+  waterfall.clearManual();piano.stop('manual');pedalChanged(true);dirty=true;
 }
 
 function frame(now) {
   if(disposed||viewHidden)return;
   if(current&&(dirty||transport.playing||waterfall.animating)) {
-    const beat=transport.getBeat(),active=new Map();
-    if(transport.playing) for(const [start,length,pitch,,hand] of current.notes) {
-      if(start>beat)break;
-      if(start+length>beat&&transport.enabled[hand])active.set(pitch,waterfall.colorFor(pitch,hand));
-    }
-    for(const press of held.values())if(press.voice)active.set(press.pitch,waterfall.colorFor(press.pitch));
-    keyboard.paint(active);waterfall.draw(current,beat,transport.enabled,
-      {playing:transport.playing,speed:transport.speed,now:now/1000});
+    const beat=transport.getBeat();
+    const active=waterfall.draw(current,beat,transport.enabled,
+      {playing:transport.playing,speed:transport.speed,now:now/1000,loop:transport.loop});
+    keyboard.paint(active);
     score.update(beat,dirty);
     const page=Math.floor(transport.timeline.barIndex(beat)/2);
     $('measure-label').textContent=t('measure',{a:page*2+1,b:Math.min(page*2+2,score.model.barCount)});
@@ -189,9 +208,9 @@ function bindControls() {
   });
   $('play').addEventListener('click',()=>void togglePlay());
   $('restart').addEventListener('click',()=>seek(transport.loop.enabled?transport.loop.a:0));
-  $('song-select').addEventListener('change',event=>selectSong(event.target.value));
   document.querySelectorAll('[data-notation]').forEach(button=>button.addEventListener('click',()=>{notation=button.dataset.notation;score.setMode(notation);dirty=true;syncControls();void save();}));
   $('key-range').addEventListener('change',event=>{range=Number(event.target.value);rebuildKeyboard();void save();});
+  $('show-all-keys').addEventListener('click',()=>{range=88;rebuildKeyboard();syncControls();void save();});
   $('speed').addEventListener('change',event=>{waterfall.reset();transport.configure({speed:Number(event.target.value)});dirty=true;void save();});
   $('volume').addEventListener('input',event=>{piano.setVolume(Number(event.target.value));fill(event.target);void save();});
   $('reverb').addEventListener('input',event=>{piano.setReverb(Number(event.target.value));fill(event.target);void save();});
@@ -240,17 +259,17 @@ function bindControls() {
   ['pointerup','pointercancel','lostpointercapture'].forEach(name=>$('keyboard').addEventListener(name,event=>manualUp(`pointer:${event.pointerId}`)));
   window.addEventListener('keydown',event=>{
     if(event.code==='Escape')toggleOptions(false);
-    if(!ready||event.repeat||event.metaKey||event.ctrlKey||event.altKey||$('help-dialog').open)return;
+    if(!ready||event.repeat||event.metaKey||event.ctrlKey||event.altKey||$('help-dialog').open||$('song-library').open)return;
     if(event.target.closest('input,select,textarea,[contenteditable]'))return;
     if(event.code==='Space') {event.preventDefault();void togglePlay();return;}
-    if(event.code==='ShiftLeft'||event.code==='ShiftRight'){shiftPedal=true;pedalChanged();return;}
+    if(event.code==='ShiftLeft'||event.code==='ShiftRight'){shiftKeys.add(event.code);shiftPedal=shiftKeys.size>0;pedalChanged();return;}
     if(event.code==='KeyZ'||event.code==='KeyX') {event.preventDefault();base=Math.max(24,Math.min(84,base+(event.code==='KeyX'?12:-12)));rebuildKeyboard();void save();return;}
     const index=BINDINGS.indexOf(event.code);
     if(index>=0){event.preventDefault();void manualDown(event.code,base+index);}
   });
   window.addEventListener('keyup',event=>{
     manualUp(event.code);
-    if(event.code==='ShiftLeft'||event.code==='ShiftRight'){shiftPedal=false;pedalChanged();}
+    if(event.code==='ShiftLeft'||event.code==='ShiftRight'){shiftKeys.delete(event.code);shiftPedal=shiftKeys.size>0;pedalChanged();}
   });
   window.addEventListener('blur',allManualOff);
 }
@@ -285,7 +304,7 @@ function settingsChanged(settings) {
   $('keyboard').classList.toggle('key-names-off',!showNames);
   if(pauseWhenHidden&&viewHidden)cancelPlay();dirty=true;
 }
-function localeChanged(locale) {setLocale(locale);localize();renderStatus();syncControls();dirty=true;}
+function localeChanged(locale) {setLocale(locale);localize();renderStatus();syncControls();library.refresh();dirty=true;}
 function hidden(value,system=false) {
   viewHidden=value;allManualOff();waterfall.reset();
   if(value){
@@ -305,12 +324,12 @@ renderStatus();
 
 async function start() {
   try {
-    const loaded=await Promise.all(['komm','ocean','liangzhu','crave','canghai'].map(async id=>{
+    const loaded=await Promise.all(SONG_IDS.map(async id=>{
       const response=await fetch(`./scores/${id}.json`);
       if(!response.ok)throw new Error(`SCORE_READ_FAILED:${response.status}`);
       return response.json();
     }));
-    songs=Object.fromEntries(loaded.map(song=>[song.id,song]));
+    songs=Object.fromEntries(loaded.map(song=>[song.id,song]));library.setSongs(songs);
   } catch(error) {status('assetError',{code:errorCode(error)},true,true);return;}
   host=window.elyaPet;
   if(!host){status('noHost',{},true,true);app.setAttribute('aria-busy','false');return;}

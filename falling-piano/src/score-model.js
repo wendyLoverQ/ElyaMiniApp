@@ -10,8 +10,10 @@ const VALUES=[
 const FLATS=['c','db','d','eb','e','f','gb','g','ab','a','bb','b'];
 const SHARPS=['c','c#','d','d#','e','f','f#','g','g#','a','a#','b'];
 const NUMBERS=['1','♯1','2','♭3','3','4','♯4','5','♭6','6','♭7','7'];
-const KEY_FIFTHS={Cb:-7,Gb:-6,Db:-5,Ab:-4,Eb:-3,Bb:-2,F:-1,C:0,G:1,D:2,A:3,E:4,B:5,'F#':6,'C#':7};
-const KEY_TONICS={C:60,Db:61,D:62,Eb:63,E:64,F:65,'F#':66,Gb:66,G:67,Ab:68,A:69,Bb:70,B:71,Cb:71,'C#':61};
+const KEY_FIFTHS={Cb:-7,Gb:-6,Db:-5,Ab:-4,Eb:-3,Bb:-2,F:-1,C:0,G:1,D:2,A:3,E:4,B:5,'F#':6,'C#':7,
+  Abm:-7,Ebm:-6,Bbm:-5,Fm:-4,Cm:-3,Gm:-2,Dm:-1,Am:0,Em:1,Bm:2,'F#m':3,'C#m':4,'G#m':5,'D#m':6,'A#m':7};
+const KEY_TONICS={C:60,Db:61,D:62,Eb:63,E:64,F:65,'F#':66,Gb:66,G:67,Ab:68,A:69,Bb:70,B:71,Cb:71,'C#':61,
+  Cm:60,'C#m':61,Dm:62,'D#m':63,Ebm:63,Em:64,Fm:65,'F#m':66,Gm:67,'G#m':68,Abm:68,Am:69,'A#m':70,Bbm:70,Bm:71};
 export function signatureAccidental(letter,key) {
   const fifths=KEY_FIFTHS[key]??0;
   return (fifths<0?'beadgcf':'fcgdaeb').slice(0,Math.abs(fifths)).includes(letter)?(fifths<0?'b':'#'):'';

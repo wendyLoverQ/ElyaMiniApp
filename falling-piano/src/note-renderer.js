@@ -78,7 +78,12 @@ export class NoteRenderer {
     const vertices=[];
     appendSprite(vertices,{cx:width/2,cy:frame.baseline+.65,halfWidth:width/2,halfHeight:.7,
       kind:3,opacity:impacts.size?.6:.2,padding:5},frame);
-    for(const note of notes)appendSprite(vertices,noteBounds(note,keys.get(note.pitch),frame),frame);
+    for(const note of notes) {
+      const key=keys.get(note.pitch),keyEnd=note.keyEnd??note.end;
+      const heldFraction=Math.max(0,Math.min(1,(keyEnd-note.start)/(note.end-note.start)));
+      // One continuous outline; the shader fades only the pedal tail, without a cut or second cap.
+      appendSprite(vertices,{...noteBounds(note,key,frame),heldFraction},frame);
+    }
     for(const particle of particles) {
       const key=keys.get(particle.pitch);
       appendSprite(vertices,{cx:(key.left+key.width*(.5+particle.offset))*width+particle.dx,

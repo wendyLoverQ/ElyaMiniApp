@@ -1,7 +1,7 @@
 {
   "type": "web-pet",
-  "title": "琴雨 · Falling Piano",
-  "version": "1.0.18",
+  "title": "吉卜力钢琴室",
+  "version": "1.0.30",
   "entry": "index.html",
   "width": 1100,
   "height": 620,
@@ -52,6 +52,21 @@
     }
   ],
   "operationGuide": [
+    {
+      "zh-CN": "已收录 25 部吉卜力长片封面，其中 19 部有可演奏曲目；另有四首其他作品的独立封面。支持全部、吉卜力和其他作品分类；缺谱卡片标为待补。《梁祝》使用原创封面。",
+      "zh-TW": "已收錄 25 部吉卜力長片封面，其中 19 部有可演奏曲目；另有四首其他作品的獨立封面。支援全部、吉卜力與其他作品分類；缺譜卡片標為待補。《梁祝》使用原創封面。",
+      "en": "25 Ghibli film covers, 19 with music, plus four other works. Filter by collection; missing scores are labeled. Butterfly Lovers has original artwork."
+    },
+    {
+      "zh-CN": "钢琴音源升级为 Salamander V3：16 力度层、480 主音及真实释音、共鸣、踏板采样。按片段加载，曲末保留自然尾音；所有声音资源随包离线提供。",
+      "zh-TW": "鋼琴音源升級為 Salamander V3：16 力度層、480 主音與真實釋音、共鳴、踏板採樣。按片段載入，曲末保留自然尾音；所有聲音資源隨包離線提供。",
+      "en": "Salamander V3: 16 velocity layers, 480 main notes and real release/pedal samples. Offline, on-demand loading and natural endings."
+    },
+    {
+      "zh-CN": "吉卜力分组 31 首，全曲库 35 首。新增《甜蜜的家》和肖邦《夜曲 Op.9 No.1》，均已核对片中使用依据，并标为独立钢琴版本。《夜曲》保留原 MIDI 固定力度。尚未导入不等于没有琴谱，详细状态见 SCORE_SOURCES.md。",
+      "zh-TW": "吉卜力分組 31 首，全曲庫 35 首。新增《甜蜜的家》與蕭邦《夜曲 Op.9 No.1》，皆已核對片中使用依據，並標為獨立鋼琴版本。《夜曲》保留來源 MIDI 固定力度。尚未匯入不等於沒有琴譜，詳細狀態見 SCORE_SOURCES.md。",
+      "en": "31 Ghibli-group pieces, 35 total. Home, Sweet Home and Chopin Op.9 No.1 are film-used music in separate piano editions. See SCORE_SOURCES.md."
+    },
     {
       "zh-CN": "空心霓虹音符采用细亮轮廓、透明内芯与冰蓝到紫红渐变，触键时出现细小火花。背景透明；音符随演奏时钟下落。系统开启减少动态效果时关闭火花。",
       "zh-TW": "空心霓虹音符採用細亮輪廓、透明內芯與冰藍到紫紅漸變，觸鍵時出現細小火花。背景透明；音符隨演奏時鐘下落。系統開啟減少動態效果時關閉火花。",

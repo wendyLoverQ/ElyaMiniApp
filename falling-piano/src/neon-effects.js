@@ -18,17 +18,18 @@ export function noteBounds(note,key,{seconds,keyboardHeight,screenSeconds,width,
 
 // TRAE / GPT-6 / 模型 ID 无法确认: clip the quad, not the note bounds; long notes
 // retain offscreen end caps and never gain a false cap at the keyboard edge.
-export function appendSprite(vertices,{cx,cy,halfWidth,halfHeight,padding=14,kind=0,opacity=1},frame) {
+export function appendSprite(vertices,{cx,cy,halfWidth,halfHeight,padding=14,kind=0,opacity=1,heldFraction},frame) {
   const left=Math.max(0,cx-halfWidth-padding),right=Math.min(frame.width,cx+halfWidth+padding);
   const bottom=Math.max(frame.baseline,cy-halfHeight-padding),top=Math.min(frame.height,cy+halfHeight+padding);
   if(right<=left||top<=bottom||halfWidth<=0||halfHeight<=0)return;
   for(const [x,y] of [[left,bottom],[right,bottom],[left,top],[left,top],[right,bottom],[right,top]])
-    vertices.push(x,y,x-cx,y-cy,halfWidth,halfHeight,kind,opacity);
+    vertices.push(x,y,x-cx,y-cy,halfWidth,halfHeight,kind,kind===0&&heldFraction!==undefined?heldFraction:opacity);
 }
 
 export class NeonEffects {
   constructor() {this.manual=new Map();this.epoch=null;this.lastSeconds=null;this.playing=false;this.serial=0;}
-  reset() {this.epoch=null;this.lastSeconds=null;this.playing=false;this.manual.clear();}
+  resetAutomatic() {this.epoch=null;this.lastSeconds=null;this.playing=false;}
+  reset() {this.resetAutomatic();this.manual.clear();}
   clearManual() {this.manual.clear();}
   get animating() {return this.manual.size>0;}
   manualDown(id,pitch,velocity,now) {
@@ -67,9 +68,9 @@ export class NeonEffects {
     };
     if(playing)for(const event of events) {
       if(!keys.has(event.pitch)||event.start>seconds)continue;
-      const age=(seconds-event.start)/speed;
-      if(event.end>seconds)impact(event.pitch,event.velocity,age);
-      emit(event.pitch,event.velocity,event.start/speed,event.end/speed,seconds/speed,this.epoch/speed,event.id*53);
+      const age=(seconds-event.start)/speed,keyEnd=event.keyEnd??event.end;
+      if(keyEnd>seconds)impact(event.pitch,event.velocity,age);
+      emit(event.pitch,event.velocity,event.start/speed,keyEnd/speed,seconds/speed,this.epoch/speed,event.id*53);
     }
     for(const [id,press] of this.manual) {
       if(now-press.end>=SPARK_LIFETIME){this.manual.delete(id);continue;}

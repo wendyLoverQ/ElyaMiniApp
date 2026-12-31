@@ -1,5 +1,6 @@
 import {buildScore,spelling,numbered,signatureAccidental,TICKS} from './score-model.js';
 import {timelineFor} from './timeline.js';
+import {keyEndBeat} from './note-events.js';
 
 const COLORS=['#426a7b','#886b43'];
 const ROW_HEIGHT=300;
@@ -54,7 +55,7 @@ export class ScoreView {
     this.activeRow=row;
     this.renderVisible();
     for(const item of this.rows.values())for(const group of item.groups||[]) {
-      const active=group.ids.some(id=>{const n=this.song.notes[id];return beat>=n[0]&&beat<n[0]+n[1];});
+      const active=group.ids.some(id=>beat>=this.song.notes[id][0]&&beat<keyEndBeat(this.song,id));
       group.node?.setAttribute('opacity',active?'1':'0.7');
     }
   }
