@@ -549,7 +549,8 @@ Elya public Mini App authoring contract:
 https://github.com/wendyLoverQ/elya-mini-app-skill
 Revision: `c24d043e42261ad105cb75d1c53bb40c7d482c34`.
 
-The package preview uses the sourced Totoro poster as its sole focal image,
-cropped to the character artwork and titled Ghibli Piano Room.
-`scripts/prepare_assets.py` regenerates it; poster credits and rights remain in
-`covers/SOURCES.md`. It replaces the earlier keyboard illustration and collage.
+The package preview is the unaltered official Studio Ghibli logo downloaded
+from https://www.ghibli.jp/img/totoro.png, as linked on https://www.ghibli.jp/.
+`covers/ghibli-official.png` and `preview.png` are byte-identical (1200 × 800 PNG).
+Source and SHA-256 are recorded in `covers/LOGO_SOURCE.json`; the logo remains
+Studio Ghibli's property. This Mini App is not an official studio release.

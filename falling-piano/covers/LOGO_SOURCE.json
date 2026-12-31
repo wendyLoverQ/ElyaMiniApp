@@ -1,0 +1,15 @@
+{
+  "title": "Studio Ghibli official website logo",
+  "sourcePage": "https://www.ghibli.jp/",
+  "sourceImage": "https://www.ghibli.jp/img/totoro.png",
+  "retrievedOn": "2026-12-31",
+  "file": "ghibli-official.png",
+  "appPreview": "../preview.png",
+  "width": 1200,
+  "height": 800,
+  "format": "PNG",
+  "bytes": 45480,
+  "sha256": "5a69cffae2f8c86497ff3b20c2718c1ed58f27e85b883098fb8e6ef1509e66fe",
+  "modifications": "None; the application preview is a byte-for-byte copy.",
+  "rights": "Logo and associated marks belong to Studio Ghibli. This Mini App is not an official studio release."
+}

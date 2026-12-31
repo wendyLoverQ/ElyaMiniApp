@@ -19,7 +19,7 @@
 
 ## Mini App 封面
 
-`../preview.png` 使用 `totoro.jpg` 的龙猫主体裁切，加上「吉卜力钢琴室」标题，作为 Elya 列表里的 Mini App 封面。原海报文件和来源记录不变；裁切与标题合成不改变原素材的权利归属。`scripts/prepare_assets.py` 的 `prepare_cover()` 可重建该 1024 × 1024 图片。
+`../preview.png` 直接使用吉卜力官网的工作室 Logo：https://www.ghibli.jp/img/totoro.png 。本地原文件为 `ghibli-official.png`，1200 × 800，45,480 字节；预览文件与原图逐字节一致，不裁切、拼贴、改色或添加标题。下载日期为 2026-12-31，SHA-256 为 `5a69cffae2f8c86497ff3b20c2718c1ed58f27e85b883098fb8e6ef1509e66fe`，详见 `LOGO_SOURCE.json`。Logo 权利归吉卜力工作室所有；本应用不是工作室官方发布。
 
 ## 文件清单
 

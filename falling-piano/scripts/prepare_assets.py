@@ -1,13 +1,14 @@
 """TRAE / GPT-6 / 模型 ID 无法确认: rebuild score events, samples and cover.
 
-Run with Python containing mido and Pillow. The complete MSCZ / MIDI inputs
+Run with Python containing mido. The complete MSCZ / MIDI inputs
 and published reference sheets are recorded in ATTRIBUTION.md. Only the three
 resolved piano sources are rebuilt; Komm and Liangzhu replacements are pending.
 No rendered song audio is produced: only individual instrument samples.
 """
 from pathlib import Path
 import json
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+import hashlib
+import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -22,36 +23,11 @@ def prepare_samples():
 
 
 def prepare_cover():
-    # Package icon: sourced Ghibli artwork with a readable product title.
-    # Original poster credits and licences remain in covers/SOURCES.md.
-    size = 1024
-    with Image.open(ROOT / 'covers' / 'totoro.jpg') as source:
-        # Totoro is the sole focal image; exclude the original poster headline.
-        art = source.convert('RGB').crop((0, round(source.height*.34), source.width, source.height))
-        image = ImageOps.fit(art, (size, size), method=Image.Resampling.LANCZOS).convert('RGBA')
-    overlay = Image.new('RGBA', image.size)
-    shade = ImageDraw.Draw(overlay)
-    for y in range(660, size):
-        opacity = round(248 * min(1, (y - 660) / 310) ** 1.2)
-        shade.line((0, y, size, y), fill=(18, 33, 38, opacity))
-    image = Image.alpha_composite(image, overlay)
-    draw = ImageDraw.Draw(image)
-    font_paths = [
-        '/System/Library/Fonts/Supplemental/Songti.ttc',
-        '/System/Library/Fonts/STHeiti Medium.ttc',
-        '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
-    ]
-    font_path = next((path for path in font_paths if Path(path).is_file()), None)
-    if font_path is None:
-        raise RuntimeError('A CJK font is required to render the app title')
-    font = ImageFont.truetype(font_path, 84)
-    draw.text((512, 862), '吉卜力钢琴室', anchor='mm', fill='#f4efe2', font=font)
-    try:
-        subtitle_font = ImageFont.truetype('/System/Library/Fonts/Supplemental/Avenir Next.ttc', 28)
-    except OSError:
-        subtitle_font = ImageFont.load_default(size=28)
-    draw.text((512, 944), 'Ghibli Piano Room', anchor='mm', fill='#c3d1c9', font=subtitle_font)
-    image.convert('RGB').save(ROOT / 'preview.png')
+    # Use the official website asset byte-for-byte, without redesigning it.
+    source = ROOT / 'covers' / 'ghibli-official.png'
+    expected = '5a69cffae2f8c86497ff3b20c2718c1ed58f27e85b883098fb8e6ef1509e66fe'
+    assert hashlib.sha256(source.read_bytes()).hexdigest() == expected
+    shutil.copyfile(source, ROOT / 'preview.png')
 
 
 if __name__ == '__main__':
