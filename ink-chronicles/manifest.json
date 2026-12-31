@@ -1,7 +1,7 @@
 {
   "type": "web-pet",
   "title": "纸上春秋 · 靖康之变",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "entry": "index.html",
   "width": 960,
   "height": 600,

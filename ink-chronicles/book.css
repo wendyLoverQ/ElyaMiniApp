@@ -1,5 +1,6 @@
 * { box-sizing:border-box }
-body {
+body { margin:0 }
+.sheet {
   margin:0; width:100vw; height:100vh; padding:0 5vw;
   display:grid; grid-template-rows:14% 73% 13%;
   font-family:"Songti SC",SimSun,serif; color:#292217; user-select:none;
