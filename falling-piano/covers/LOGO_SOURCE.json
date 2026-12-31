@@ -10,6 +10,10 @@
   "format": "PNG",
   "bytes": 45480,
   "sha256": "5a69cffae2f8c86497ff3b20c2718c1ed58f27e85b883098fb8e6ef1509e66fe",
-  "modifications": "None; the application preview is a byte-for-byte copy.",
+  "background": "#109CEB",
+  "backgroundSource": "https://www.ghibli.jp/css/cover.css (#slide-ghibli)",
+  "previewBytes": 45368,
+  "previewSha256": "6f9192f18cd598c17bb96b424a7db7bdae1ac1f38dadbc814d183db23f246286",
+  "modifications": "The original transparent PNG is unchanged. The app preview composites it over the official website's #109CEB background, with no crop, resize, text changes or logo recoloring.",
   "rights": "Logo and associated marks belong to Studio Ghibli. This Mini App is not an official studio release."
 }

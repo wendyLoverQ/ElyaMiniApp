@@ -19,7 +19,9 @@
 
 ## Mini App 封面
 
-`../preview.png` 直接使用吉卜力官网的工作室 Logo：https://www.ghibli.jp/img/totoro.png 。本地原文件为 `ghibli-official.png`，1200 × 800，45,480 字节；预览文件与原图逐字节一致，不裁切、拼贴、改色或添加标题。下载日期为 2026-12-31，SHA-256 为 `5a69cffae2f8c86497ff3b20c2718c1ed58f27e85b883098fb8e6ef1509e66fe`，详见 `LOGO_SOURCE.json`。Logo 权利归吉卜力工作室所有；本应用不是工作室官方发布。
+原 Logo 来自吉卜力官网：https://www.ghibli.jp/img/totoro.png 。本地 `ghibli-official.png` 原样保存，1200 × 800，45,480 字节，SHA-256 为 `5a69cffae2f8c86497ff3b20c2718c1ed58f27e85b883098fb8e6ef1509e66fe`。它是透明层，不能脱离网页背景直接当作完整封面。
+
+`../preview.png` 按官网 https://www.ghibli.jp/css/cover.css 的 `#slide-ghibli` 样式，将该透明层置于原定的 `#109CEB` 蓝底上；Logo 不裁切、缩放、改色或添加标题。预览为 1200 × 800 RGB PNG，45,368 字节，SHA-256 为 `6f9192f18cd598c17bb96b424a7db7bdae1ac1f38dadbc814d183db23f246286`。详见 `LOGO_SOURCE.json`。Logo 权利归吉卜力工作室所有；本应用不是工作室官方发布。
 
 ## 文件清单
 

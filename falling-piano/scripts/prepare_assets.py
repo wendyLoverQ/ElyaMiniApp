@@ -1,6 +1,6 @@
 """TRAE / GPT-6 / 模型 ID 无法确认: rebuild score events, samples and cover.
 
-Run with Python containing mido. The complete MSCZ / MIDI inputs
+Run with Python containing mido and Pillow. The complete MSCZ / MIDI inputs
 and published reference sheets are recorded in ATTRIBUTION.md. Only the three
 resolved piano sources are rebuilt; Komm and Liangzhu replacements are pending.
 No rendered song audio is produced: only individual instrument samples.
@@ -8,7 +8,7 @@ No rendered song audio is produced: only individual instrument samples.
 from pathlib import Path
 import json
 import hashlib
-import shutil
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -23,11 +23,15 @@ def prepare_samples():
 
 
 def prepare_cover():
-    # Use the official website asset byte-for-byte, without redesigning it.
+    # Preserve the official logo layer and its actual website background.
+    # https://www.ghibli.jp/css/cover.css defines #slide-ghibli as #109CEB.
     source = ROOT / 'covers' / 'ghibli-official.png'
     expected = '5a69cffae2f8c86497ff3b20c2718c1ed58f27e85b883098fb8e6ef1509e66fe'
     assert hashlib.sha256(source.read_bytes()).hexdigest() == expected
-    shutil.copyfile(source, ROOT / 'preview.png')
+    with Image.open(source) as logo:
+        foreground = logo.convert('RGBA')
+        background = Image.new('RGBA', foreground.size, '#109CEB')
+        Image.alpha_composite(background, foreground).convert('RGB').save(ROOT / 'preview.png')
 
 
 if __name__ == '__main__':

@@ -549,8 +549,11 @@ Elya public Mini App authoring contract:
 https://github.com/wendyLoverQ/elya-mini-app-skill
 Revision: `c24d043e42261ad105cb75d1c53bb40c7d482c34`.
 
-The package preview is the unaltered official Studio Ghibli logo downloaded
-from https://www.ghibli.jp/img/totoro.png, as linked on https://www.ghibli.jp/.
-`covers/ghibli-official.png` and `preview.png` are byte-identical (1200 × 800 PNG).
-Source and SHA-256 are recorded in `covers/LOGO_SOURCE.json`; the logo remains
-Studio Ghibli's property. This Mini App is not an official studio release.
+The official logo layer is preserved unchanged from
+https://www.ghibli.jp/img/totoro.png, as linked on https://www.ghibli.jp/.
+The website's https://www.ghibli.jp/css/cover.css specifies the #slide-ghibli
+background as #109CEB. The package preview restores that background behind the
+transparent layer, without cropping, resizing, recoloring or changing its text.
+The source PNG and opaque preview are both 1200 × 800; separate hashes are in
+`covers/LOGO_SOURCE.json`. The logo remains Studio Ghibli's property; this Mini App
+is not an official studio release.

@@ -20,7 +20,10 @@ for(const path of [manifest.entry,manifest.preview,'vendor/vexflow.js']) assert.
 const preview=await readFile(resolve(root,manifest.preview));
 assert.equal(preview.subarray(1,4).toString(),'PNG');
 assert.equal(preview.readUInt32BE(16),1200);assert.equal(preview.readUInt32BE(20),800);
-assert.deepEqual(preview,await readFile(resolve(root,'covers/ghibli-official.png')),'Use the official logo without alteration');
+const logoSource=await json('covers/LOGO_SOURCE.json');
+assert.equal(createHash('sha256').update(await readFile(resolve(root,'covers/ghibli-official.png'))).digest('hex'),logoSource.sha256);
+assert.equal(createHash('sha256').update(preview).digest('hex'),logoSource.previewSha256);
+assert.equal(logoSource.background,'#109CEB','Use the background specified by the official website');
 const html=await read(manifest.entry);
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 assert.equal(new Set(ids).size,ids.length,'Unique HTML IDs');

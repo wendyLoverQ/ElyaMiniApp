@@ -1,9 +1,9 @@
 # 吉卜力钢琴室
 
-Elya 钢琴 Mini App，版本 1.0.31。运行入口为 `index.html`。已有资源通过当前运行
+Elya 钢琴 Mini App，版本 1.0.32。运行入口为 `index.html`。已有资源通过当前运行
 Elya 的 bundled CLI `update skin` 原位更新，封面选择 `coverMode: "package"`。
 
-1.0.31 的 Mini App 封面直接使用 [吉卜力官网 Logo 原图](https://www.ghibli.jp/img/totoro.png)，保留 1200 × 800 原始 PNG，不裁切、拼贴或添加标题。图片来源与哈希见 `covers/LOGO_SOURCE.json`。
+1.0.32 的 Mini App 封面按吉卜力官网的完整显示方式呈现：[原始透明 Logo](https://www.ghibli.jp/img/totoro.png) 配 [官网样式](https://www.ghibli.jp/css/cover.css) 指定的 `#109CEB` 蓝底。原 Logo 保持 1200 × 800，不裁切、改色或添加标题；修正此前直接使用透明层导致的错误显示。来源与哈希见 `covers/LOGO_SOURCE.json`。
 
 1.0.28 将应用更名为「吉卜力钢琴室」，同步窗口标题、三种语言的品牌文字；资源 ID、目录、存档键和曲库保持不变。
 
