@@ -1,0 +1,67 @@
+{
+  "repository": "https://github.com/arduano/Zenith-MIDI",
+  "revision": "36f8ba3c06a6b26b9616f31a6d973d0d676e2747",
+  "license": "DBAD 1.1",
+  "files": [
+    {
+      "file": "upstream/LICENSE",
+      "upstream": "LICENSE",
+      "sha256": "40780512d3a17d717760ae476561415dc3180aca443bf4c03f99d996648fb478"
+    },
+    {
+      "file": "upstream/TexturedRender/Render.cs",
+      "upstream": "TexturedRender/Render.cs",
+      "sha256": "075af8ac5bde292b14c2060ff0d75cff86f21d0cfd5fc24dfb21d548345acf54"
+    },
+    {
+      "file": "upstream/TexturedRender/Pack.cs",
+      "upstream": "TexturedRender/Pack.cs",
+      "sha256": "458cd81327c9b36388e3fc21ae02c5ce9860ce4dbd6bde9585e3ccfd67115e21"
+    },
+    {
+      "file": "upstream/TexturedRender/Settings.cs",
+      "upstream": "TexturedRender/Settings.cs",
+      "sha256": "8989b689a14d3727df0d20355f078d2eb92f2f387fc432afa63052ee22659771"
+    },
+    {
+      "file": "upstream/TexturedRender/SettingsCtrl.xaml.cs",
+      "upstream": "TexturedRender/SettingsCtrl.xaml.cs",
+      "sha256": "44fa2ba2c5e195e3b03f1ce93fbd4cfce5d57f0cb0696ca78627c965d093f19e"
+    },
+    {
+      "file": "upstream/TexturedRender/SettingsCtrl.xaml",
+      "upstream": "TexturedRender/SettingsCtrl.xaml",
+      "sha256": "0eb9c243065afc0a41a9da203354195b0677f2c7241a341026f5c5acd71a2bab"
+    },
+    {
+      "file": "upstream/TexturedRender/README.md",
+      "upstream": "TexturedRender/README.md",
+      "sha256": "1bf6f2487620325ec7d178d5b156792bb2446c3e745a25ce5c76525a22b71ee9"
+    },
+    {
+      "file": "upstream/TexturedRender/Resources/pack.json",
+      "upstream": "TexturedRender/Resources/pack.json",
+      "sha256": "d6774926cad42c9a0b9ce06e53bfa55883d21b4224acdff48122b39d51059349"
+    },
+    {
+      "file": "upstream/TexturedRender/Resources/note.png",
+      "upstream": "TexturedRender/Resources/note.png",
+      "sha256": "48fbdd3c40b62091dd9026c8c8675574ffe51ea0f304888fbf79fea96ee7ed4d"
+    },
+    {
+      "file": "upstream/TexturedRender/Resources/noteEdge.png",
+      "upstream": "TexturedRender/Resources/noteEdge.png",
+      "sha256": "e96a75cd5baeebe56a3ac2ee82f6547b1f35607600f37535cf3b70143af75972"
+    },
+    {
+      "file": "upstream/BMEngine/NoteColorPalettePick.xaml.cs",
+      "upstream": "BMEngine/NoteColorPalettePick.xaml.cs",
+      "sha256": "19be31d20d917e1626c40023028315100d2750ac4f862ee1a493d241f71b2738"
+    },
+    {
+      "file": "upstream/BMEngine/NoteColorPalettePick.xaml",
+      "upstream": "BMEngine/NoteColorPalettePick.xaml",
+      "sha256": "b735c52cfc5e77efd2c003fb3dd63e9de9b18e52c6dbe1c135a8aa3ebfb9062d"
+    }
+  ]
+}

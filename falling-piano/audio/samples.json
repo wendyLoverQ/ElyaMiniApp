@@ -1,0 +1,122 @@
+[
+  {
+    "pitch": 21,
+    "file": "audio/A0.mp3"
+  },
+  {
+    "pitch": 24,
+    "file": "audio/C1.mp3"
+  },
+  {
+    "pitch": 27,
+    "file": "audio/Ds1.mp3"
+  },
+  {
+    "pitch": 30,
+    "file": "audio/Fs1.mp3"
+  },
+  {
+    "pitch": 33,
+    "file": "audio/A1.mp3"
+  },
+  {
+    "pitch": 36,
+    "file": "audio/C2.mp3"
+  },
+  {
+    "pitch": 39,
+    "file": "audio/Ds2.mp3"
+  },
+  {
+    "pitch": 42,
+    "file": "audio/Fs2.mp3"
+  },
+  {
+    "pitch": 45,
+    "file": "audio/A2.mp3"
+  },
+  {
+    "pitch": 48,
+    "file": "audio/C3.mp3"
+  },
+  {
+    "pitch": 51,
+    "file": "audio/Ds3.mp3"
+  },
+  {
+    "pitch": 54,
+    "file": "audio/Fs3.mp3"
+  },
+  {
+    "pitch": 57,
+    "file": "audio/A3.mp3"
+  },
+  {
+    "pitch": 60,
+    "file": "audio/C4.mp3"
+  },
+  {
+    "pitch": 63,
+    "file": "audio/Ds4.mp3"
+  },
+  {
+    "pitch": 66,
+    "file": "audio/Fs4.mp3"
+  },
+  {
+    "pitch": 69,
+    "file": "audio/A4.mp3"
+  },
+  {
+    "pitch": 72,
+    "file": "audio/C5.mp3"
+  },
+  {
+    "pitch": 75,
+    "file": "audio/Ds5.mp3"
+  },
+  {
+    "pitch": 78,
+    "file": "audio/Fs5.mp3"
+  },
+  {
+    "pitch": 81,
+    "file": "audio/A5.mp3"
+  },
+  {
+    "pitch": 84,
+    "file": "audio/C6.mp3"
+  },
+  {
+    "pitch": 87,
+    "file": "audio/Ds6.mp3"
+  },
+  {
+    "pitch": 90,
+    "file": "audio/Fs6.mp3"
+  },
+  {
+    "pitch": 93,
+    "file": "audio/A6.mp3"
+  },
+  {
+    "pitch": 96,
+    "file": "audio/C7.mp3"
+  },
+  {
+    "pitch": 99,
+    "file": "audio/Ds7.mp3"
+  },
+  {
+    "pitch": 102,
+    "file": "audio/Fs7.mp3"
+  },
+  {
+    "pitch": 105,
+    "file": "audio/A7.mp3"
+  },
+  {
+    "pitch": 108,
+    "file": "audio/C8.mp3"
+  }
+]

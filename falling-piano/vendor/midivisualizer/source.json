@@ -1,0 +1,72 @@
+{
+  "repository": "kosua20/MIDIVisualizer",
+  "revision": "1c942137679bc1846fd278d1e57ff91c71e94b72",
+  "license": "MIT",
+  "files": [
+    {
+      "path": "resources/shaders/notes.vert",
+      "file": "upstream/notes.vert",
+      "sha256": "08cc2f0978ce55ca1f859f31a078ad805b6a4f5a157870e3d14e45723882d78f"
+    },
+    {
+      "path": "resources/shaders/notes.frag",
+      "file": "upstream/notes.frag",
+      "sha256": "0405cd12af3c431ac76e46fbdd47fc10e84fcaeb4c3270c3840f768befe373f9"
+    },
+    {
+      "path": "resources/shaders/flashes.vert",
+      "file": "upstream/flashes.vert",
+      "sha256": "0ff0b1dda5ef463282eafd1e6bc1982e0db3bac3e6bdbb22324e3ad52d6e7d95"
+    },
+    {
+      "path": "resources/shaders/flashes.frag",
+      "file": "upstream/flashes.frag",
+      "sha256": "63ca1b1df7c514b5542c3f429a3593e02bb7a72093af1ba668c3b33f7ff4baae"
+    },
+    {
+      "path": "resources/shaders/particles.vert",
+      "file": "upstream/particles.vert",
+      "sha256": "8c488667e1c9ecad8517de5a9527e0406a8d4d676148801e4c7c3a1a5fc5e9f9"
+    },
+    {
+      "path": "resources/shaders/particles.frag",
+      "file": "upstream/particles.frag",
+      "sha256": "81daa7ee4919f10edc5a964344a56bc55f8a1d557abe623d047a58d91f07e576"
+    },
+    {
+      "path": "resources/shaders/particlesblur.vert",
+      "file": "upstream/particlesblur.vert",
+      "sha256": "a54bf30f17bef5e4bdb37a93552e838c96b54ebb7fb20cbdbed711aa69017d63"
+    },
+    {
+      "path": "resources/shaders/particlesblur.frag",
+      "file": "upstream/particlesblur.frag",
+      "sha256": "7c5a0d1ade9dda7940d229ebbf6258038e487b96a104d6002a0d96515952fb33"
+    },
+    {
+      "path": "resources/shaders/screenquad.vert",
+      "file": "upstream/screenquad.vert",
+      "sha256": "a54bf30f17bef5e4bdb37a93552e838c96b54ebb7fb20cbdbed711aa69017d63"
+    },
+    {
+      "path": "resources/shaders/screenquad.frag",
+      "file": "upstream/screenquad.frag",
+      "sha256": "a58bd4ef285c18db771a29d0814159920c6f8ea4fc2fe6be6ed0b39ec2fdb613"
+    },
+    {
+      "path": "resources/flash.png",
+      "file": "flash.png",
+      "sha256": "0adf28c9989f1c1ffcd910bd245abe4ef05d17e8ce6f3b2cd416857d27492645"
+    },
+    {
+      "path": "resources/particles.png",
+      "file": "particles.png",
+      "sha256": "2b3f441b139a098cfaaaf74cb82fd695e3424f062786094f91ec9eaa1766fe6f"
+    },
+    {
+      "path": "resources/noise.png",
+      "file": "noise.png",
+      "sha256": "bfecb85177694d9a7077078411675bde3f3733fc575da1c8db0c037e2862a94b"
+    }
+  ]
+}

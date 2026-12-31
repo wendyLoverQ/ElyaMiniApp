@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>琴雨 · Falling Piano</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/vexflow.js" defer></script>
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+  <main id="app" class="piano-app" aria-busy="true">
+    <header class="topbar">
+      <div id="drag-handle" class="drag-area" data-elya-hit="drag" data-elya-host-gestures="move scale-wheel" data-title="dragHint">
+        <span class="drag-grip" aria-hidden="true">⠿</span>
+        <span data-text="brand">琴雨</span>
+      </div>
+      <div class="top-actions" data-elya-hit="interactive">
+        <button id="toggle-score" aria-pressed="false" aria-controls="score-section" data-text="score">乐谱</button>
+        <button id="toggle-options" aria-expanded="false" aria-controls="options-panel" data-text="options">设置</button>
+      </div>
+    </header>
+
+    <section id="score-section" class="score-section" data-elya-hit="interactive" hidden>
+      <div class="score-toolbar">
+        <div class="segmented"><button data-notation="staff" class="selected" data-text="staff">五线谱</button><button data-notation="numbers" data-text="numbers">简谱</button></div>
+        <span data-text="scoreHint">钢琴改编谱 · 滚动浏览</span>
+        <div class="score-navigation"><button id="previous-page" data-title="previousPage">‹</button><span id="measure-label"></span><button id="next-page" data-title="nextPage">›</button></div>
+      </div>
+      <div id="score-paper" class="score-paper" role="region" tabindex="0" aria-label="完整曲谱，可滚动浏览"><div id="score-content"><div id="staff"></div><div id="numbers"></div><div id="score-cursor"></div></div><div id="score-error" hidden></div></div>
+    </section>
+
+    <section class="instrument">
+      <div class="waterfall-wrap" data-elya-hit="drag" data-elya-host-gestures="move scale-wheel" data-title="dragHint"></div>
+      <div id="keyboard" class="keyboard" data-elya-hit="interactive" aria-label="可弹奏的钢琴键盘"></div>
+      <canvas id="waterfall" aria-label="实时下落音符"></canvas>
+    </section>
+
+    <footer class="transport-section" data-elya-hit="interactive">
+      <button id="play" class="play-button" disabled><span id="play-symbol" aria-hidden="true">▶</span><span id="play-label" class="sr-only" data-text="play">自动演奏</span></button>
+      <select id="song-select" data-title="chooseSong"><option value="komm" data-text="komm">来吧，甜蜜的死亡</option><option value="ocean" data-text="ocean">海潮之声</option><option value="liangzhu" data-text="liangzhu">梁祝</option><option value="crave" data-text="crave">The Crave · Bill Edwards</option><option value="canghai" data-text="canghai">沧海一声笑 · 双手钢琴版</option></select>
+      <div class="progress-track"><div id="loop-region"></div><input id="progress" type="range" min="0" max="100" step="0.01" value="0" data-title="seek"></div>
+      <div class="time"><output id="time-current">0:00</output><span>/</span><output id="time-total">3:47</output></div>
+    </footer>
+
+    <aside id="options-panel" class="options-panel" data-elya-hit="interactive" hidden>
+      <div class="option-row"><label for="speed" data-text="speed">速度</label><select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.50×</option><option value="0.75">0.75×</option><option value="1" selected>1.00×</option><option value="1.25">1.25×</option><option value="1.5">1.50×</option></select></div>
+      <div class="option-row"><label for="key-range" data-text="keyRange">琴键显示范围</label><select id="key-range"><option value="88" data-text="keys88">88 键全琴</option><option value="61" data-text="keys61">61 键视图</option></select></div>
+      <div class="option-row"><label for="volume" data-text="volume">音量</label><input id="volume" type="range" min="0" max="1" step="0.01" value="0.7"></div>
+      <div class="option-row"><label for="reverb" data-text="reverb">空间</label><input id="reverb" type="range" min="0" max="0.6" step="0.01" value="0.2"></div>
+      <div class="option-row option-buttons"><button id="low-register" aria-pressed="true" data-text="lowRegister">低音部</button><button id="high-register" aria-pressed="true" data-text="highRegister">高音部</button></div>
+      <div class="option-row loop-controls"><button id="set-a" data-title="setA">A <span>1</span></button><button id="set-b" data-title="setB">B <span>4</span></button><button id="loop" aria-pressed="false" data-text="loop">循环</button></div>
+      <div class="option-row option-buttons"><button id="metronome" aria-pressed="false" data-text="metronome">节拍器</button><button id="sustain" aria-pressed="false" data-title="sustain"><span data-text="sustain">延音</span><kbd>Shift</kbd></button></div>
+      <div class="option-row option-buttons"><button id="restart" data-text="restart">回到开头</button><button id="help" data-text="help">使用说明</button></div>
+      <p class="keyboard-hint"><kbd>A</kbd>–<kbd>;</kbd> <span data-text="playKeys">弹奏</span> · <kbd>Z/X</kbd> <span data-text="octave">八度</span> <span id="octave-value">C4</span></p>
+    </aside>
+    <div id="status-notice" class="status-notice" data-elya-hit="interactive" hidden><span id="status" role="status" aria-live="polite"></span></div>
+  </main>
+
+  <dialog id="help-dialog" data-elya-hit="interactive">
+    <div class="dialog-heading"><h2 data-text="help">使用说明</h2><button id="close-help" data-title="close">×</button></div>
+    <p data-text="helpPlayback"></p><p data-text="helpKeyboard"></p><p data-text="helpScore"></p><p data-text="helpLoop"></p>
+    <h3 data-text="sources">曲谱与音源</h3><p data-text="credits"></p><p class="credit-links">musescore.com/user/5048781/scores/3164791<br>aquaralss.blogspot.com<br>github.com/luoshenshi/MidiEngine<br>ragpiano.com/covers/crave.htm<br>everyonepiano.cn/Music-255.html<br>github.com/Tonejs/audio/tree/master/salamander</p>
+  </dialog>
+</body>
+</html>

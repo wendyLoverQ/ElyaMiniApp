@@ -1,0 +1,93 @@
+{
+  "type": "web-pet",
+  "title": "琴雨 · Falling Piano",
+  "version": "1.0.18",
+  "entry": "index.html",
+  "width": 1100,
+  "height": 620,
+  "preview": "preview.png",
+  "storageScope": "resource",
+  "permissions": [],
+  "presentation": {
+    "viewport": {
+      "preferredWidth": 1100,
+      "preferredHeight": 620,
+      "minWidth": 760,
+      "minHeight": 420,
+      "maxWidth": 1920,
+      "maxHeight": 1200,
+      "resize": "both",
+      "aspectRatio": "free"
+    },
+    "visualScale": {
+      "owner": "host",
+      "default": 1,
+      "min": 0.65,
+      "max": 1.5,
+      "gestures": [
+        "scale-wheel"
+      ]
+    }
+  },
+  "settings": [
+    {
+      "key": "showKeyNames",
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "zh-CN": "显示琴键音名",
+        "zh-TW": "顯示琴鍵音名",
+        "en": "Show key names"
+      }
+    },
+    {
+      "key": "pauseWhenHidden",
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "zh-CN": "隐藏窗口时暂停演奏",
+        "zh-TW": "隱藏視窗時暫停演奏",
+        "en": "Pause when the window is hidden"
+      }
+    }
+  ],
+  "operationGuide": [
+    {
+      "zh-CN": "空心霓虹音符采用细亮轮廓、透明内芯与冰蓝到紫红渐变，触键时出现细小火花。背景透明；音符随演奏时钟下落。系统开启减少动态效果时关闭火花。",
+      "zh-TW": "空心霓虹音符採用細亮輪廓、透明內芯與冰藍到紫紅漸變，觸鍵時出現細小火花。背景透明；音符隨演奏時鐘下落。系統開啟減少動態效果時關閉火花。",
+      "en": "Hollow neon outlines, cyan-to-violet glow and fine strike sparks. Transparent background, piano-clock timing. Reduce Motion disables sparks."
+    },
+    {
+      "zh-CN": "本次已更新《海潮之声》Aquaral 原谱、《The Crave》人人钢琴 1794 版和《沧海一声笑》林文信／mac6868 版。《来吧，甜蜜的死亡》和《梁祝》仍是旧谱，目标版本尚待替换。原谱和配套演奏文件已随包保存。",
+      "zh-TW": "本次已更新《海潮之聲》Aquaral 原譜、《The Crave》人人鋼琴 1794 版與《滄海一聲笑》林文信／mac6868 版。《來吧，甜蜜的死亡》和《梁祝》仍是舊譜，目標版本尚待替換。原譜和配套演奏檔已隨包保存。",
+      "en": "Updated: Aquaral Ocean Waves, EOP 1794 The Crave, and Lin Wenxin A Laugh in the Sea. Komm and Butterfly Lovers still await replacement."
+    },
+    {
+      "zh-CN": "支持 88 键与 61 键视图、0.25–1.5 倍速、拖动进度、左右手静音、节拍器与 A/B 循环。《The Crave》已使用源文件的左右手分配。",
+      "zh-TW": "支援 88 鍵與 61 鍵視圖、0.25–1.5 倍速、拖動進度、左右手靜音、節拍器與 A/B 循環。《The Crave》已使用來源的左右手分配。",
+      "en": "88/61 keys, speed, seeking, hand muting, metronome and A/B loops. The Crave retains its source hands."
+    },
+    {
+      "zh-CN": "《沧海一声笑》采用人人钢琴双手版，770 音、约 2:40，完整保留源文件的前奏、反复与结尾，以及左右手、力度和时序；同步谱面近似量化。",
+      "zh-TW": "《滄海一聲笑》採用人人鋼琴雙手版，770 音、約 2:40，完整保留來源的前奏、反覆與結尾，以及左右手、力度與時序；同步譜面近似量化。",
+      "en": "A Laugh in the Sea: Everyone Piano, 770 notes, 2:40. Source hands, timing, introduction, repeat and ending retained; notation is approximate."
+    },
+    {
+      "zh-CN": "支持 88 键全琴与 61 键视图、0.25–1.5 倍速、拖动进度、声部分别静音、节拍器和 A/B 分段循环。《The Crave》按中央 C 划分低音部与高音部，源文件没有原始左右手分轨。",
+      "zh-TW": "支援 88 鍵與 61 鍵視圖、0.25–1.5 倍速、拖動進度、聲部分別靜音、節拍器與 A/B 循環。《The Crave》按中央 C 劃分低音部與高音部，來源沒有原始左右手分軌。",
+      "en": "88/61 keys, speed, seeking, part muting, metronome and A/B loops. The Crave uses lower/upper registers split at middle C, not original hand assignments."
+    },
+    {
+      "zh-CN": "展开乐谱后可滚动查看完整钢琴改编谱，切换五线谱或简谱，点击谱面跳转。已补齐调号、左右手、休止符和连音；演奏节奏近似记谱。这是钢琴改编版，不是影视原声完整配器。",
+      "en": "Scroll the piano arrangement with keys, hands, rests and ties; click to seek. Notation is quantized. These arrangements differ from the original soundtrack."
+    },
+    {
+      "zh-CN": "点击或滑过琴键可弹奏。电脑键盘 A W S E D F T G Y H U J K O L P ; 对应半音琴键；Z/X 切换八度，Shift 延音，空格播放/暂停。窗口需先获得焦点。",
+      "en": "Focus the window. A W S E D F T G Y H U J K O L P ; play chromatic keys; Z/X shift octaves, Shift sustains, Space plays/pauses. Mouse and touch work too."
+    },
+    {
+      "zh-CN": "设置、曲目、循环区间和进度通过 Elya 保存；重开后保持暂停。拖动顶栏移动整个窗口。",
+      "en": "Elya saves settings, the selected score, loop region and position. Reopening stays paused. Drag the title bar to move the window."
+    }
+  ]
+}

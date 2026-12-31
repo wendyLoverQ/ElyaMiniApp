@@ -1,0 +1,7 @@
+{
+  "name": "elya-falling-piano",
+  "version": "1.0.18",
+  "private": true,
+  "type": "module",
+  "scripts": { "check": "node scripts/check.mjs && node scripts/check-timeline.mjs && node scripts/check-note-timing.mjs" }
+}

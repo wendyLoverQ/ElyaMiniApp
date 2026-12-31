@@ -1,0 +1,91 @@
+{
+  "scoreSha256": "7174a843de35c20a6b7e61a88b7aede129eba93c8d750ce3cebdbf5f873b7594",
+  "sourceUrl": "https://musescore.com/user/5048781/scores/3164791",
+  "downloadUrl": "https://github.com/guchang233/muse-repo/blob/598b3bd7af96c34faff9a4b82b3c25cfd9e4b2dd/mscz/Komm%20Susser%20Tod%20(COMPLETE).mscz",
+  "referenceAlbum": "KICA-370",
+  "referenceTrack": 11,
+  "referenceDurationSeconds": 466.333333,
+  "referenceSha256": "26da3186a96153bd66c7cb7f7c660e3b01ccb2659a0f1dc1d0104501e939493b",
+  "referenceUrl": "https://downloads.khinsider.com/game-soundtracks/album/the-end-of-evangelion",
+  "method": "Complete score vs original recording CQT chroma cosine DTW. Robust affine fit across 8–445 source seconds; printed ritardando remains intact. No terminal recording-duration anchor.",
+  "affineSeconds": [
+    1.002550100208754,
+    -0.33277556212678966
+  ],
+  "medianResidualSeconds": 0.02839385151202123,
+  "p90ResidualSeconds": 0.07270364876044938,
+  "medianChromaDistance": 0.25813150386415,
+  "p90ChromaDistance": 0.39396431519464314,
+  "sectionOffsets": [
+    [
+      0,
+      -0.279
+    ],
+    [
+      30,
+      -0.186
+    ],
+    [
+      60,
+      -0.186
+    ],
+    [
+      90,
+      -0.093
+    ],
+    [
+      120,
+      0.0
+    ],
+    [
+      150,
+      0.093
+    ],
+    [
+      180,
+      0.186
+    ],
+    [
+      210,
+      0.279
+    ],
+    [
+      240,
+      0.279
+    ],
+    [
+      270,
+      0.372
+    ],
+    [
+      300,
+      0.464
+    ],
+    [
+      330,
+      0.557
+    ],
+    [
+      360,
+      0.65
+    ],
+    [
+      390,
+      0.65
+    ],
+    [
+      420,
+      0.743
+    ],
+    [
+      450,
+      0.836
+    ]
+  ],
+  "scoreSwing": {
+    "unit": "16th",
+    "ratio": 66,
+    "untilBeat": 574,
+    "tuplets": "unswung"
+  }
+}
