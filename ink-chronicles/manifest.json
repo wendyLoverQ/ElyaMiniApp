@@ -1,11 +1,11 @@
 {
   "type": "web-pet",
   "title": "纸上春秋 · 靖康之变",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "entry": "index.html",
   "width": 960,
   "height": 600,
-  "preview": "jingkang/1.png",
+  "preview": "cover.png",
   "permissions": [],
   "storageScope": "resource",
   "presentation": {

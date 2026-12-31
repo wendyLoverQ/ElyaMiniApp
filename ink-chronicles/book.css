@@ -3,8 +3,8 @@ body {
   margin:0; width:100vw; height:100vh; padding:0 5vw;
   display:grid; grid-template-rows:14% 73% 13%;
   font-family:"Songti SC",SimSun,serif; color:#292217; user-select:none;
-  background:radial-gradient(ellipse at 40% 38%,#fff7e4,#f2e4c8 85%,#e8d6b5);
-  border:1px solid #99825c; box-shadow:inset 0 0 0 6px #f5ead2,inset 0 0 0 7px #a68d6155;
+  background:linear-gradient(#fff7e584,#fff3dc70),url("./parchment.png") center / cover no-repeat #f4dfb7;
+  box-shadow:inset 0 0 2vw #6d421533;
 }
 header,footer,nav,#pages,#record:not([hidden]) {display:flex;align-items:center}
 header,main {cursor:grab}
