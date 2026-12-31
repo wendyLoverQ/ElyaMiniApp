@@ -1,0 +1,39 @@
+{
+  "type": "web-pet",
+  "title": "纸上春秋 · 靖康之变",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "width": 960,
+  "height": 600,
+  "preview": "jingkang/1.png",
+  "permissions": [],
+  "storageScope": "resource",
+  "presentation": {
+    "viewport": {
+      "preferredWidth": 960,
+      "preferredHeight": 600,
+      "minWidth": 960,
+      "minHeight": 600,
+      "maxWidth": 960,
+      "maxHeight": 600,
+      "resize": "none",
+      "aspectRatio": "preserve"
+    },
+    "visualScale": {
+      "owner": "host",
+      "default": 1,
+      "min": 0.55,
+      "max": 1.5,
+      "gestures": [
+        "scale-wheel"
+      ]
+    }
+  },
+  "operationGuide": [
+    {
+      "zh-CN": "拖动上沿移动书页。点页码翻页，首页可播放或暂停旁白。",
+      "zh-TW": "拖曳上緣移動書頁。點頁碼翻頁，首頁可播放或暫停旁白。",
+      "en": "Drag the top edge to move. Select a page number to turn pages. Play or pause narration on page one."
+    }
+  ]
+}
