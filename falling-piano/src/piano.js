@@ -30,7 +30,7 @@ export class Piano {
       this.input=ctx.createGain();this.dry=ctx.createGain();this.wet=ctx.createGain();this.master=ctx.createGain();
       const limiter=ctx.createDynamicsCompressor();
       limiter.threshold.value=-3;limiter.knee.value=3;limiter.ratio.value=12;
-      limiter.attack.value=.003;limiter.release.value=.18;
+      limiter.attack.value=.009;limiter.release.value=.18;
       const room=ctx.createConvolver(),length=Math.floor(ctx.sampleRate*1.5);
       const impulse=ctx.createBuffer(2,length,ctx.sampleRate);
       let seed=731;
@@ -42,7 +42,10 @@ export class Piano {
         }
       }
       room.buffer=impulse;
-      this.input.connect(this.dry).connect(limiter);
+      const body=ctx.createBiquadFilter(),presence=ctx.createBiquadFilter();
+      body.type='peaking';body.frequency.value=320;body.Q.value=.85;body.gain.value=-2;
+      presence.type='highshelf';presence.frequency.value=2800;presence.gain.value=2.5;
+      this.input.connect(body).connect(presence).connect(this.dry).connect(limiter);
       this.input.connect(room).connect(this.wet).connect(limiter);
       limiter.connect(this.master).connect(ctx.destination);
       this.setVolume(this.volume);this.setReverb(this.reverb);
@@ -70,7 +73,7 @@ export class Piano {
   setReverb(value) {
     this.reverb=clamp(value,0,.6);
     if(this.wet) {
-      this.wet.gain.setTargetAtTime(this.reverb*.45,this.context.currentTime,.025);
+      this.wet.gain.setTargetAtTime(this.reverb*.34,this.context.currentTime,.025);
       this.dry.gain.setTargetAtTime(1-this.reverb*.12,this.context.currentTime,.025);
     }
   }
