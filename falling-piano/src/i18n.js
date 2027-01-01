@@ -1,7 +1,7 @@
 import {libraryCatalogs} from './library-i18n.js';
 
 const zh={
-  helpInstrument:'钢琴采用 Salamander V3 的 16 个真实力度层，包含 480 个主音及真实释音、共鸣和踏板采样。首次演奏按片段加载，之后预取；轻重触键使用不同录音。Shift／延音按钮控制手动踏板，松键和曲末保留自然尾音。',
+  helpInstrument:'钢琴采用 Steinway B 的弱、中、强三档实录，包含 90 个无损主音及真实释音、共鸣和踏板采样。首次演奏按片段加载，之后预取；轻重触键使用不同录音。Shift／延音按钮控制手动踏板，松键和曲末保留自然尾音。',
   castle:'天空之城 · 主旋律',always:'永远同在 · 千与千寻',howl:'人生的旋转木马 · 哈尔的移动城堡',
   windpath:'风之甬道 · 龙猫',stroll:'散步 · 龙猫',seaside:'看得见海的街道 · 魔女宅急便',ashitaka:'阿席达卡与珊 · 幽灵公主',
   windlegend:'风之传说 · 风之谷',name_of_life:'生命之名 · 千与千寻',sixth_station:'第六站 · 千与千寻',bygone:'那些逝去的日子 · 红猪',
@@ -15,7 +15,7 @@ const zh={
   komm:'来吧，甜蜜的死亡 · 旧谱待换',ocean:'海潮之声',liangzhu:'梁祝 · 克莱德曼旧版',staff:'五线谱',numbers:'简谱',hideScore:'收起',
   scoreHint:'钢琴改编谱 · 滚动浏览',previousPage:'前两小节',nextPage:'后两小节',
   lowRegister:'左手',highRegister:'右手',ready:'待演奏',live:'实时演奏中',keyRange:'琴键显示范围',keys88:'88 键全琴',keys61:'61 键视图',
-  liveNotes:'REALTIME NOTES',playKeys:'弹奏',octave:'八度',sustain:'延音',sampleLabel:'YAMAHA C5 · 16 VELOCITY LAYERS',
+  liveNotes:'REALTIME NOTES',playKeys:'弹奏',octave:'八度',sustain:'延音',sampleLabel:'STEINWAY B · 3 VELOCITY LAYERS',
   seek:'演奏进度',restart:'回到开头',play:'自动演奏',pause:'暂停',speed:'速度',setA:'将循环起点设为当前小节',setB:'将循环终点设为当前小节末尾',loop:'循环',metronome:'节拍器',volume:'音量',reverb:'空间',
   connecting:'正在连接 Elya…',loading:'正在载入钢琴音源…',loadingCount:'正在载入钢琴音源 {n}/{total}',
   saved:'已保存 · 空格播放 / 暂停',normal:'点击播放，或直接弹奏琴键',restored:'已恢复上次曲目和进度',
@@ -27,10 +27,10 @@ const zh={
   helpKeyboard:'电脑键盘 A W S E D F T G Y H U J K O L P ; 依次弹奏半音；Z/X 切换八度，Shift 或延音按钮踩下踏板，空格播放/暂停。也支持鼠标滑奏和多点触控。',
   helpScore:'本次已更新三首：《海潮之声》使用 Aquaral 原谱速度；《The Crave》使用人人钢琴 1794 版，保留双手；《沧海一声笑》使用林文信／mac6868 版。《来吧，甜蜜的死亡》和《梁祝》仍是旧谱，目标版本尚待替换。同步谱面按演奏事件近似排版，原始参考谱随包保存。',
   helpLoop:'A 设置当前小节起点，B 设置当前小节末尾，再点击循环。点击谱面可跳转，左右箭头浏览前后两小节。重开后恢复进度但保持暂停。',
-  sources:'曲谱与音源',credits:'《海潮之声》：永田茂作曲，Aquaral 发布原谱与 MIDI；《The Crave》：Jelly Roll Morton 作曲，人人钢琴 Music-1794；《沧海一声笑》：黄霑作曲，林文信版，mac6868 制谱。待替换旧谱：《来吧，甜蜜的死亡》AuraDj 总谱缩编、《梁祝》克莱德曼钢琴转写。音源：Alexander Holm 的 Salamander / Yamaha C5，CC BY 3.0。谱面：VexFlow，MIT。来源见 ATTRIBUTION.md。'
+  sources:'曲谱与音源',credits:'《海潮之声》：永田茂作曲，Aquaral 发布原谱与 MIDI；《The Crave》：Jelly Roll Morton 作曲，人人钢琴 Music-1794；《沧海一声笑》：黄霑作曲，林文信版，mac6868 制谱。待替换旧谱：《来吧，甜蜜的死亡》AuraDj 总谱缩编、《梁祝》克莱德曼钢琴转写。Steinway B · University of Iowa / Alexander Holm 的 Salamander / Yamaha C5，CC BY 3.0。谱面：VexFlow，MIT。来源见 ATTRIBUTION.md。'
 };
 const en={
-  helpInstrument:'Salamander V3 uses 16 recorded velocity layers: 480 main notes plus real hammer, string-resonance and pedal samples. Sections load on demand and prefetch ahead. Shift/Sustain controls the manual pedal; key releases and song endings retain their natural tails.',
+  helpInstrument:'Steinway B uses three recorded dynamics with 90 lossless main samples plus real hammer, string-resonance and pedal samples. Sections load on demand and prefetch ahead. Shift/Sustain controls the manual pedal; key releases and song endings retain their natural tails.',
   castle:'Castle in the Sky · Innocent',always:'Always With Me · Spirited Away',howl:'Merry-Go-Round of Life · Howl',
   windpath:'Path of the Wind · Totoro',stroll:'Stroll · Totoro',seaside:'A Town with an Ocean View · Kiki',ashitaka:'Ashitaka and San · Mononoke',
   windlegend:'Legend of the Wind · Nausicaa',name_of_life:'The Name of Life · Spirited Away',sixth_station:'The Sixth Station · Spirited Away',bygone:'The Bygone Days · Porco Rosso',
@@ -44,7 +44,7 @@ const en={
   komm:'Komm, süsser Tod · Legacy',ocean:'Ocean Waves',liangzhu:'Butterfly Lovers · Legacy Clayderman',staff:'Staff',numbers:'Numbers',hideScore:'Hide',
   scoreHint:'Piano arrangement · Scroll to browse',previousPage:'Previous two bars',nextPage:'Next two bars',
   lowRegister:'Left hand',highRegister:'Right hand',ready:'Ready to play',live:'Playing live',keyRange:'Visible keys',keys88:'88 keys',keys61:'61 keys',
-  liveNotes:'REALTIME NOTES',playKeys:'Play',octave:'Octave',sustain:'Sustain',sampleLabel:'YAMAHA C5 · 16 VELOCITY LAYERS',
+  liveNotes:'REALTIME NOTES',playKeys:'Play',octave:'Octave',sustain:'Sustain',sampleLabel:'STEINWAY B · 3 VELOCITY LAYERS',
   seek:'Score position',restart:'Start again',play:'Auto play',pause:'Pause',speed:'Speed',setA:'Loop starts at the current bar',setB:'Loop ends after the current bar',loop:'Loop',metronome:'Click',volume:'Volume',reverb:'Room',
   connecting:'Connecting to Elya…',loading:'Loading piano samples…',loadingCount:'Loading piano samples {n}/{total}',
   saved:'Saved · Space to play / pause',normal:'Press play, or play the keys yourself',restored:'Previous score and position restored',
@@ -56,11 +56,11 @@ const en={
   helpKeyboard:'A W S E D F T G Y H U J K O L P ; play chromatic notes. Z/X shift octaves. Hold Shift or use Sustain for the pedal. Space plays/pauses. Mouse glissando and multitouch are also supported.',
   helpScore:'Three sources updated: Ocean Waves uses the original Aquaral MIDI tempo; The Crave uses Everyone Piano edition 1794 with authored hands; A Laugh in the Sea uses the Lin Wenxin/mac6868 edition. Komm, süsser Tod and Butterfly Lovers still contain legacy scores awaiting replacement. Synchronized notation is approximate; published reference sheets are bundled.',
   helpLoop:'A sets the start of the current bar; B sets its end. Enable Loop to repeat the section. Click the score to seek or use the arrows to browse two bars. Reopening restores the position and stays paused.',
-  sources:'Scores & instrument',credits:'Ocean Waves: Shigeru Nagata, original score/MIDI published by Aquaral. The Crave: Jelly Roll Morton, Everyone Piano Music-1794. A Laugh in the Sea: James Wong, Lin Wenxin edition prepared by mac6868. Legacy scores awaiting replacement: AuraDj ensemble reduction of Komm, süsser Tod; Clayderman-style Butterfly Lovers transcription. Samples: Salamander/Yamaha C5 by Alexander Holm, CC BY 3.0. Notation: VexFlow, MIT. See ATTRIBUTION.md.'
+  sources:'Scores & instrument',credits:'Ocean Waves: Shigeru Nagata, original score/MIDI published by Aquaral. The Crave: Jelly Roll Morton, Everyone Piano Music-1794. A Laugh in the Sea: James Wong, Lin Wenxin edition prepared by mac6868. Legacy scores awaiting replacement: AuraDj ensemble reduction of Komm, süsser Tod; Clayderman-style Butterfly Lovers transcription. Steinway B by University of Iowa, release and pedal samples: Salamander/Yamaha C5 by Alexander Holm, CC BY 3.0. Notation: VexFlow, MIT. See ATTRIBUTION.md.'
 };
-const tw={...zh,brand:'吉卜力鋼琴室',dragHint:'拖動此處移動',help:'使用說明',close:'關閉',komm:'來吧，甜蜜的死亡 · 舊譜待換',ocean:'海潮之聲',staff:'五線譜',numbers:'簡譜',hideScore:'收起',scoreHint:'鋼琴改編譜 · 捲動瀏覽',previousPage:'前兩小節',nextPage:'後兩小節',lowRegister:'左手',highRegister:'右手',ready:'待演奏',live:'即時演奏中',keyRange:'琴鍵顯示範圍',keys88:'88 鍵全琴',keys61:'61 鍵視圖',playKeys:'彈奏',octave:'八度',sustain:'延音',seek:'演奏進度',restart:'回到開頭',play:'自動演奏',pause:'暫停',setA:'將循環起點設為目前小節',setB:'將循環終點設為目前小節末尾',loop:'循環',metronome:'節拍器',volume:'音量',reverb:'空間',connecting:'正在連接 Elya…',loading:'正在載入鋼琴音源…',loadingCount:'正在載入鋼琴音源 {n}/{total}',saved:'已儲存 · 空白鍵播放 / 暫停',normal:'點擊播放，或直接彈奏琴鍵',restored:'已恢復上次曲目和進度',noHost:'未連接 Elya，請將完整資料夾匯入 Mini App。',hostError:'Elya 連接失敗：{code}',assetError:'曲譜或音源讀取失敗：{code}',readError:'存檔讀取失敗，暫不覆蓋原存檔：{code}',saveError:'儲存失敗，本次修改尚未儲存：{code}',scoreError:'譜面繪製失敗：{code}',pausedHidden:'視窗隱藏，演奏已暫停',pausedSystem:'系統暫停，演奏已停止',audioPaused:'音訊裝置暫停，請點擊播放繼續',loopRangeError:'循環終點必須晚於起點',loopDisabledSeek:'已退出循環，跳轉至所選位置',scoreMeta:'{count} 音符 · 編配 {arranger}',measure:'第 {a}–{b} 小節',sources:'曲譜與音源',helpPlayback:'點擊「自動演奏」，每個音符會即時觸發鋼琴採樣，並同步驅動琴鍵、落音和譜面。可隨時變速、拖動進度或關閉某個聲部。首次點擊會解碼音源。',helpKeyboard:'電腦鍵盤 A W S E D F T G Y H U J K O L P ; 依次彈奏半音；Z/X 切換八度，Shift 或延音按鈕踩下踏板，空白鍵播放/暫停。也支援滑奏與多點觸控。',helpScore:'本次已更新三首：《海潮之聲》使用 Aquaral 原譜速度；《The Crave》使用人人鋼琴 1794 版，保留雙手；《滄海一聲笑》使用林文信／mac6868 版。《來吧，甜蜜的死亡》和《梁祝》仍是舊譜，目標版本尚待替換。同步譜面按演奏事件近似排版，原始參考譜隨包保存.',helpLoop:'A 設定目前小節起點，B 設定目前小節末尾，再點擊循環。點擊譜面可跳轉，箭頭瀏覽前後兩小節。重開後恢復進度並保持暫停。',credits:'《海潮之聲》：永田茂作曲，Aquaral 發布原譜與 MIDI；《The Crave》：Jelly Roll Morton 作曲，人人鋼琴 Music-1794；《滄海一聲笑》：黃霑作曲，林文信版，mac6868 製譜。待替換舊譜：《來吧，甜蜜的死亡》AuraDj 總譜縮編、《梁祝》克萊德曼鋼琴轉寫。音源：Alexander Holm 的 Salamander / Yamaha C5，CC BY 3.0。譜面：VexFlow，MIT。來源見 ATTRIBUTION.md。'};
+const tw={...zh,brand:'吉卜力鋼琴室',dragHint:'拖動此處移動',help:'使用說明',close:'關閉',komm:'來吧，甜蜜的死亡 · 舊譜待換',ocean:'海潮之聲',staff:'五線譜',numbers:'簡譜',hideScore:'收起',scoreHint:'鋼琴改編譜 · 捲動瀏覽',previousPage:'前兩小節',nextPage:'後兩小節',lowRegister:'左手',highRegister:'右手',ready:'待演奏',live:'即時演奏中',keyRange:'琴鍵顯示範圍',keys88:'88 鍵全琴',keys61:'61 鍵視圖',playKeys:'彈奏',octave:'八度',sustain:'延音',seek:'演奏進度',restart:'回到開頭',play:'自動演奏',pause:'暫停',setA:'將循環起點設為目前小節',setB:'將循環終點設為目前小節末尾',loop:'循環',metronome:'節拍器',volume:'音量',reverb:'空間',connecting:'正在連接 Elya…',loading:'正在載入鋼琴音源…',loadingCount:'正在載入鋼琴音源 {n}/{total}',saved:'已儲存 · 空白鍵播放 / 暫停',normal:'點擊播放，或直接彈奏琴鍵',restored:'已恢復上次曲目和進度',noHost:'未連接 Elya，請將完整資料夾匯入 Mini App。',hostError:'Elya 連接失敗：{code}',assetError:'曲譜或音源讀取失敗：{code}',readError:'存檔讀取失敗，暫不覆蓋原存檔：{code}',saveError:'儲存失敗，本次修改尚未儲存：{code}',scoreError:'譜面繪製失敗：{code}',pausedHidden:'視窗隱藏，演奏已暫停',pausedSystem:'系統暫停，演奏已停止',audioPaused:'音訊裝置暫停，請點擊播放繼續',loopRangeError:'循環終點必須晚於起點',loopDisabledSeek:'已退出循環，跳轉至所選位置',scoreMeta:'{count} 音符 · 編配 {arranger}',measure:'第 {a}–{b} 小節',sources:'曲譜與音源',helpPlayback:'點擊「自動演奏」，每個音符會即時觸發鋼琴採樣，並同步驅動琴鍵、落音和譜面。可隨時變速、拖動進度或關閉某個聲部。首次點擊會解碼音源。',helpKeyboard:'電腦鍵盤 A W S E D F T G Y H U J K O L P ; 依次彈奏半音；Z/X 切換八度，Shift 或延音按鈕踩下踏板，空白鍵播放/暫停。也支援滑奏與多點觸控。',helpScore:'本次已更新三首：《海潮之聲》使用 Aquaral 原譜速度；《The Crave》使用人人鋼琴 1794 版，保留雙手；《滄海一聲笑》使用林文信／mac6868 版。《來吧，甜蜜的死亡》和《梁祝》仍是舊譜，目標版本尚待替換。同步譜面按演奏事件近似排版，原始參考譜隨包保存.',helpLoop:'A 設定目前小節起點，B 設定目前小節末尾，再點擊循環。點擊譜面可跳轉，箭頭瀏覽前後兩小節。重開後恢復進度並保持暫停。',credits:'《海潮之聲》：永田茂作曲，Aquaral 發布原譜與 MIDI；《The Crave》：Jelly Roll Morton 作曲，人人鋼琴 Music-1794；《滄海一聲笑》：黃霑作曲，林文信版，mac6868 製譜。待替換舊譜：《來吧，甜蜜的死亡》AuraDj 總譜縮編、《梁祝》克萊德曼鋼琴轉寫。Steinway B · University of Iowa / Alexander Holm 的 Salamander / Yamaha C5，CC BY 3.0。譜面：VexFlow，MIT。來源見 ATTRIBUTION.md。'};
 Object.assign(tw,{score:'樂譜',options:'設定',chooseSong:'選擇曲目',liangzhu:'梁祝 · 克萊德曼舊版',
-  helpInstrument:'鋼琴採用 Salamander V3 的 16 個真實力度層，包含 480 個主音與真實釋音、共鳴、踏板採樣。首次演奏按片段載入，之後預取；輕重觸鍵使用不同錄音。Shift／延音按鈕控制手動踏板，鬆鍵與曲末保留自然尾音。',
+  helpInstrument:'鋼琴採用 Steinway B 的弱、中、強三檔實錄，包含 90 個無損主音與真實釋音、共鳴、踏板採樣。首次演奏按片段載入，之後預取；輕重觸鍵使用不同錄音。Shift／延音按鈕控制手動踏板，鬆鍵與曲末保留自然尾音。',
   castle:'天空之城 · 主旋律',always:'永遠同在 · 千與千尋',howl:'人生的旋轉木馬 · 霍爾的移動城堡',
   windpath:'風之甬道 · 龍貓',stroll:'散步 · 龍貓',seaside:'看得見海的街道 · 魔女宅急便',ashitaka:'阿席達卡與珊 · 魔法公主',
   windlegend:'風之傳說 · 風之谷',name_of_life:'生命之名 · 神隱少女',sixth_station:'第六站 · 神隱少女',bygone:'那些逝去的日子 · 紅豬',
@@ -70,7 +70,7 @@ Object.assign(tw,{score:'樂譜',options:'設定',chooseSong:'選擇曲目',lian
   lowerPart:'低音部',upperPart:'高音部',
   visualError:'音符繪製失敗：{code}',
   helpScore:'本次已更新三首：《海潮之聲》使用 Aquaral 原譜速度；《The Crave》使用人人鋼琴 1794 版，保留雙手；《滄海一聲笑》使用林文信／mac6868 版。《來吧，甜蜜的死亡》和《梁祝》仍是舊譜，目標版本尚待替換。同步譜面按演奏事件近似排版，原始參考譜隨包保存.',
-  credits:'《海潮之聲》：永田茂作曲，Aquaral 發布原譜與 MIDI；《The Crave》：Jelly Roll Morton 作曲，人人鋼琴 Music-1794；《滄海一聲笑》：黃霑作曲，林文信版，mac6868 製譜。待替換舊譜：《來吧，甜蜜的死亡》AuraDj 總譜縮編、《梁祝》克萊德曼鋼琴轉寫。音源：Alexander Holm 的 Salamander / Yamaha C5，CC BY 3.0。譜面：VexFlow，MIT。來源見 ATTRIBUTION.md。'});
+  credits:'《海潮之聲》：永田茂作曲，Aquaral 發布原譜與 MIDI；《The Crave》：Jelly Roll Morton 作曲，人人鋼琴 Music-1794；《滄海一聲笑》：黃霑作曲，林文信版，mac6868 製譜。待替換舊譜：《來吧，甜蜜的死亡》AuraDj 總譜縮編、《梁祝》克萊德曼鋼琴轉寫。Steinway B · University of Iowa / Alexander Holm 的 Salamander / Yamaha C5，CC BY 3.0。譜面：VexFlow，MIT。來源見 ATTRIBUTION.md。'});
 Object.assign(zh,libraryCatalogs.zh);
 Object.assign(en,libraryCatalogs.en);
 Object.assign(tw,libraryCatalogs.tw);

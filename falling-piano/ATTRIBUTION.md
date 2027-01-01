@@ -360,30 +360,23 @@ desktop audition or claim of note-perfect recording reproduction is made.
 
 ## Piano instrument
 
-**Salamander Grand Piano**, Yamaha C5, by **Alexander Holm**.
-License: **Creative Commons Attribution 3.0**.
+Main piano recordings: University of Iowa Electronic Music Studios, Steinway & Sons Model B.
+https://theremin.music.uiowa.edu/MISpiano.html
+
+The 90 stereo recordings span pp, mf and ff. Each layer uses 30 roots at minor thirds.
+The bottom pp and mf roots use B-flat 0 and B0 shifted down one and two semitones.
+The build trims leading silence, filters subsonic rumble, fades the ends and encodes
+stereo FLAC. Each descriptor in `audio/samples.json` records the original filename,
+trim, tuning, playback gain and output SHA-256. Adjacent layers crossfade around
+velocity boundaries. No score changes are required.
+
+The 88 hammer releases, 69 string resonances and four pedal sounds are from
+**Salamander Grand Piano V3**, Yamaha C5, by **Alexander Holm** (CC BY 3.0).
 https://creativecommons.org/licenses/by/3.0/
-
-Version 1.0.22 uses the full **Salamander Grand Piano V3** sample set from:
 https://github.com/sfzinstruments/SalamanderGrandPiano
-Pinned revision: `3382bf9496bba2486f5ab0de55a264d1dfc38404`.
-Recordings: Alexander Holm. SFZ mapping reconstruction: kinwie.
-Retuned mapping: Markus Fiedler, as recorded in the upstream SFZ.
-
-The package contains **641 stereo samples**: 480 main samples (30 root pitches
-at each of 16 recorded velocity layers), 88 chromatic hammer releases, 69
-string-resonance releases and four pedal on/off samples. The upstream velocity
-zones, note-specific start offsets, retuning cents, auxiliary gains and decay
-values are preserved in `audio/samples.json`. Adjacent keys still use pitch
-transposition, but now select the correct recorded velocity layer.
-
-Source FLAC files are converted to 44.1 kHz stereo MP3 VBR quality 2, without
-per-layer normalization. Main-note source start offsets are trimmed and receive
-a 1 ms de-click fade. The converted samples total 81,335,772 bytes. SHA-256 hashes
-of each source and converted file, mapping revision and conversion details are
-in `audio/salamander/source.json`; upstream mapping files are retained under
-`audio/salamander/mapping/`. Full license: `audio/salamander/LICENSE`.
-Upstream documentation: `audio/salamander/UPSTREAM-README.md`.
+Revision `3382bf9496bba2486f5ab0de55a264d1dfc38404`. Mapping by kinwie, retuning by Markus Fiedler.
+The original conversion record in `audio/salamander/source.json` includes historical
+attacks that are no longer shipped. See `audio/salamander/LICENSE` for the license.
 
 The Web Audio implementation is an adaptation, not a complete SFZ engine:
 original key release triggers the recorded release components; main notes decay

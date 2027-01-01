@@ -15,14 +15,14 @@ function deferred() {
 
 function fixture() {
   // Deliberately nonuniform source zones, including the wide first and last layers.
-  const highs = [26, 33, 40, 46, 52, 58, 64, 70, 76, 82, 88, 94, 100, 106, 112, 127];
+  const highs = [26, 87, 127];
   const velocityLayers = highs.map((high, i) => ({layer: i + 1, low: i ? highs[i - 1] + 1 : 1, high}));
   const samples = [];
   const add = (id, kind, fields = {}) => samples.push({id, kind, ...fields,
     file: `audio/salamander/${id.replaceAll(':', '-')}.mp3`});
-  for (let layer = 1; layer <= 16; layer++) {
+  for (let layer = 1; layer <= 3; layer++) {
     for (let pitch = 21; pitch <= 108; pitch += 3) {
-      add(`attack:${layer}:${pitch}`, 'attack', {pitch, layer, gainDb: -3, rtDecay: 6, velocityTrack: 100,
+      add(`attack:${layer}:${pitch}`, 'attack', {pitch, layer, level: 1, gainDb: -3, rtDecay: 6, velocityTrack: 100,
         tuneCents: 0.5, releaseSeconds: 3, sourceTrimFrames: 1500});
     }
   }
@@ -33,7 +33,7 @@ function fixture() {
   for (const kind of ['pedal-down', 'pedal-up']) {
     for (let variant = 1; variant <= 2; variant++) add(`${kind}:${variant}`, kind, {variant});
   }
-  return {version: 2, velocityLayers, samples};
+  return {version: 3, velocityLayers, samples};
 }
 
 function bufferFor(id, length = 8, numberOfChannels = 2) {
@@ -96,9 +96,9 @@ async function selectionAndInitialization() {
   assert.equal(value.requests.length, 1, 'metadata is fetched once');
   assert.equal(value.assetRequests().length, 0, 'init must remain lazy');
   assert.equal(value.decodes.length, 0);
-  assert.equal(bank.manifest.version, 2);
-  assert.equal(bank.samples.length, 641);
-  assert.equal(bank.byId.size, 641);
+  assert.equal(bank.manifest.version, 3);
+  assert.equal(bank.samples.length, 251);
+  assert.equal(bank.byId.size, 251);
   assert.deepEqual([...bank.byKind.keys()], KINDS);
   assert.ok(Object.isFrozen(bank.samples));
   assert.ok(Object.isFrozen(bank.manifest.velocityLayers));
@@ -121,7 +121,8 @@ async function selectionAndInitialization() {
       assert.equal(assets[0], attack);
       assert.equal(assets[1].kind, 'hammer');
       assert.equal(assets[1].pitch, pitch);
-      assert.equal(assets.length, pitch <= 88 ? 4 : 2);
+      const blend = (zone.low > 1 && velocity-zone.low < 7) || (zone.high < 127 && zone.high-velocity < 7);
+      assert.equal(assets.length, (pitch <= 88 ? 4 : 2) + Number(blend));
       if (pitch <= 88) {
         assert.equal(assets[2].kind, velocity <= 44 ? 'resonance-soft' : 'resonance-loud');
         assert.equal(assets[2].pitch, Math.min(87, root));
@@ -131,7 +132,7 @@ async function selectionAndInitialization() {
     }
   }
   assert.equal(bank.select(21, -100).layer, 1);
-  assert.equal(bank.select(108, 1000).layer, 16);
+  assert.equal(bank.select(108, 1000).layer, 3);
   assert.equal(bank.select(60, 26.49).layer, 1);
   assert.equal(bank.select(60, 26.5).layer, 2);
   for (const pitch of [20, 109, 60.5, NaN, '60']) assert.throws(() => bank.select(pitch, 90), /Pitch/);
@@ -174,7 +175,7 @@ async function validation() {
     ['zero velocity', m => zones(m, {low: 0})],
     ['fractional velocity', m => zones(m, {low: 1.5})],
     ['invalid layer', m => zones(m, {layer: 17})],
-    ['short final zone', m => ({...m, velocityLayers: m.velocityLayers.map((z, i) => i === 15 ? {...z, high: 126} : z)})],
+    ['short final zone', m => ({...m, velocityLayers: m.velocityLayers.map((z, i) => i === 2 ? {...z, high: 126} : z)})],
     ['missing samples', m => ({...m, samples: undefined})],
     ['null descriptor', m => ({...m, samples: [null, ...m.samples.slice(1)]})],
     ['missing ID', m => first(m, {id: undefined})],

@@ -168,15 +168,22 @@ export class Piano {
     const gain=options.gain??1;
     if(!Number.isFinite(gain)||gain<0||gain>1)throw new Error('INVALID_NOTE_GAIN');
     if(gain===0)return null;
-    const samples=this.bank.assetsForNote(pitch,velocity),sample=this.bank.select(pitch,velocity);
-    const buffer=options.prepared?.buffers.get(sample.id)||this.bank.get(sample.id);
-    if(!buffer)throw new Error('SAMPLE_NOT_READY:'+sample.id);
-    const zone=this.bank.manifest.velocityLayers.find(zone=>zone.layer===sample.layer);
-    // Source recordings supply the timbre and most dynamics. Only interpolate volume within a zone.
-    const level=.72*(velocity/zone.high)**.73*gain;
+    const samples=this.bank.assetsForNote(pitch,velocity);
+    const attacks=samples.filter(item=>item.kind==='attack');
+    const zone=this.bank.manifest.velocityLayers.find(zone=>zone.layer===attacks[0].layer);
+    const distance=Math.min(velocity-zone.low,zone.high-velocity);
+    const angle=attacks.length===2?(7-distance)*Math.PI/30:0;
+    const level=.78*(velocity/127)**1.35*gain;
     const voice=this.makeVoice(samples,{pitch,velocity,gain,when,group,elapsed,automatic:duration!==null});
     try {
-      voice.main=this.component(voice,sample,buffer,when,level,elapsed);
+      voice.attacks=[];
+      for(const [index,sample] of attacks.entries()) {
+        const buffer=options.prepared?.buffers.get(sample.id)||this.bank.get(sample.id);
+        const weight=index===0?Math.cos(angle):Math.sin(angle);
+        const part=this.component(voice,sample,buffer,when,level*weight*sample.level,elapsed);
+        if(part)voice.attacks.push(part);
+      }
+      voice.main=voice.attacks[0];
       if(!voice.main) {voice.stopped=true;this.cleanup(voice);return null;}
       if(duration!==null) {
         const keyDuration=options.keyDuration??duration;
@@ -198,12 +205,15 @@ export class Piano {
     }
   }
   releaseMain(voice,when,tail) {
-    if(voice.stopped||!voice.main||voice.main.ended)return;
+    if(voice.stopped)return;
     voice.releaseAt=when;
-    const duration=tail??voice.main.sample.releaseSeconds??1;
-    voice.main.gain.gain.cancelAndHoldAtTime(when);
-    voice.main.gain.gain.linearRampToValueAtTime(0,when+duration);
-    voice.main.source.stop(when+duration+.01);
+    for(const part of voice.attacks) {
+      if(part.ended)continue;
+      const duration=tail??part.sample.releaseSeconds;
+      part.gain.gain.cancelAndHoldAtTime(when);
+      part.gain.gain.linearRampToValueAtTime(0,when+duration);
+      part.source.stop(when+duration+.01);
+    }
   }
   keyUp(voice,when=this.context?.currentTime) {
     if(!voice||voice.stopped||voice.keyReleased)return;
@@ -221,11 +231,14 @@ export class Piano {
     if(!this.context)return;
     const now=this.context.currentTime;
     for(const voice of this.voices) {
-      if(voice.group!=='manual'||voice.effect||voice.stopped||!voice.keyReleased||!voice.main||voice.main.ended)continue;
+      if(voice.group!=='manual'||voice.effect||voice.stopped||!voice.keyReleased||!voice.attacks.some(part=>!part.ended))continue;
       if(!on&&voice.releaseAt===null)this.releaseMain(voice,now);
       else if(on&&voice.releaseAt!==null&&now-voice.releaseAt>=0&&now-voice.releaseAt<.12) {
-        voice.main.gain.gain.cancelAndHoldAtTime(now);
-        voice.main.source.stop(voice.main.when+(voice.main.buffer.duration-voice.main.offset)/voice.main.rate+.01);
+        for(const part of voice.attacks) {
+          if(part.ended)continue;
+          part.gain.gain.cancelAndHoldAtTime(now);
+          part.source.stop(part.when+(part.buffer.duration-part.offset)/part.rate+.01);
+        }
         voice.releaseAt=null;
       }
     }

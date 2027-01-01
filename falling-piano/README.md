@@ -1,7 +1,9 @@
 # 吉卜力钢琴室
 
-Elya 钢琴 Mini App，版本 1.0.33。运行入口为 `index.html`。已有资源通过当前运行
+Elya 钢琴 Mini App，版本 1.0.34。运行入口为 `index.html`。已有资源通过当前运行
 Elya 的 bundled CLI `update skin` 原位更新，封面选择 `coverMode: "package"`。
+
+1.0.34 将主音全部换为爱荷华大学 Steinway B 录音。每档 30 个采样根音，弱、中、强三档在边界处等功率交叉淡化。普通手动按键直接使用强奏层。保留 Salamander 的 161 个辅助采样。
 
 1.0.33 调整钢琴均衡、压缩起音和混响比例，普通手动按键力度由 96 调至 102。保留原采样和曲谱。
 
@@ -57,8 +59,8 @@ Elya 的 bundled CLI `update skin` 原位更新，封面选择 `coverMode: "pack
 - 采样随包离线提供，转换后约 81 MB。播放前准备当前片段，运行时预取后续约三秒；闲置 PCM 缓存预算 192 MiB，当前声音和预取窗口另行固定。
 - 原曲库、MIDI 力度、存档和设置保持不变；力度单一的源谱仍保留原有力度。
 
-用 `python scripts/prepare_piano_bank.py --source <解压后的固定版本音源目录>` 重建音源，
-需要 ffmpeg / ffprobe。来源、许可、全部文件哈希及转换说明见 `ATTRIBUTION.md`。
+用 `python scripts/prepare_piano_bank.py --source <爱荷华大学原始 AIFF 目录>` 重建音源，
+需要 ffmpeg 和包内的辅助采样及清单。来源、许可、全部文件哈希及转换说明见 `ATTRIBUTION.md`。
 
 1.0.21 再增加八首，吉卜力分组共 12 首，全曲库共 16 首：
 - 《风之甬道》《散步》——《龙猫》，约 3:10 / 2:32。

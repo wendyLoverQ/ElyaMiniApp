@@ -98,6 +98,11 @@ export class SampleBank {
       const kind = midiVelocity(velocity) <= 44 ? 'resonance-soft' : 'resonance-loud';
       assets.push(nearest(this.byKind.get(kind), pitch), nearest(this.byKind.get('resonance-extra'), pitch));
     }
+    const level = midiVelocity(velocity);
+    const zone = this.manifest.velocityLayers.find(item => item.layer === attack.layer);
+    const adjacent = level < zone.low + 7 && zone.low > 1 ? zone.low - 1
+      : level > zone.high - 7 && zone.high < 127 ? zone.high + 1 : null;
+    if (adjacent !== null) assets.push(this.select(pitch, adjacent));
     return assets;
   }
 
@@ -305,10 +310,10 @@ function validateManifest(raw) {
   const require = (condition, message) => {
     if (!condition) throw new TypeError(`Invalid sample manifest: ${message}`);
   };
-  require(isRecord(raw) && raw.version === 2, 'expected version 2 object');
-  require(Array.isArray(raw.velocityLayers) && raw.velocityLayers.length === 16, 'expected 16 velocity layers');
+  require(isRecord(raw) && raw.version === 3, 'expected version 3 object');
+  require(Array.isArray(raw.velocityLayers) && raw.velocityLayers.length === 3, 'expected 3 velocity layers');
   const layers = raw.velocityLayers.map(zone => {
-    require(isRecord(zone) && Number.isInteger(zone.layer) && zone.layer >= 1 && zone.layer <= 16
+    require(isRecord(zone) && Number.isInteger(zone.layer) && zone.layer >= 1 && zone.layer <= 3
       && Number.isInteger(zone.low) && Number.isInteger(zone.high)
       && zone.low >= 1 && zone.high <= 127 && zone.low <= zone.high, 'invalid velocity zone');
     return Object.freeze({...zone});
@@ -335,6 +340,7 @@ function validateManifest(raw) {
     }
     require(item.layer === undefined || (Number.isInteger(item.layer) && layerIds.has(item.layer)), `invalid layer for ${item.id}`);
     if (item.kind === 'attack') {
+      require(Number.isFinite(item.level) && item.level > 0, 'invalid attack level');
       require(layerIds.has(item.layer) && onGrid(item.pitch, 108), `invalid attack root/layer for ${item.id}`);
     } else if (item.kind === 'hammer') {
       require(Number.isInteger(item.pitch) && item.pitch >= 21 && item.pitch <= 108, `invalid hammer pitch for ${item.id}`);
@@ -353,7 +359,7 @@ function validateManifest(raw) {
     byKind.get(descriptor.kind).push(descriptor);
     return descriptor;
   });
-  const counts = {attack: 480, hammer: 88, 'resonance-soft': 23, 'resonance-loud': 23, 'resonance-extra': 23, 'pedal-down': 2, 'pedal-up': 2};
+  const counts = {attack: 90, hammer: 88, 'resonance-soft': 23, 'resonance-loud': 23, 'resonance-extra': 23, 'pedal-down': 2, 'pedal-up': 2};
   for (const [kind, entries] of byKind) {
     require(entries.length === counts[kind], `incomplete ${kind} bank (expected ${counts[kind]})`);
     entries.sort((a, b) => (a.pitch ?? 0) - (b.pitch ?? 0) || (a.layer ?? 0) - (b.layer ?? 0) || a.id.localeCompare(b.id));
@@ -372,7 +378,8 @@ function validId(value) {
 function localAssetPath(value) {
   if (typeof value !== 'string') return false;
   const path = value.startsWith('./') ? value.slice(2) : value;
-  return path.startsWith('audio/salamander/') && path.endsWith('.mp3')
+  return ((path.startsWith('audio/steinway/') && path.endsWith('.flac'))
+    || (path.startsWith('audio/salamander/') && path.endsWith('.mp3')))
     && path.split('/').every(part => /^[A-Za-z0-9_-]/.test(part) && !/[^A-Za-z0-9._-]/.test(part));
 }
 
