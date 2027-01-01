@@ -1,0 +1,39 @@
+{
+  "type": "web-pet",
+  "title": "Mirava",
+  "version": "1.0.4",
+  "entry": "index.html",
+  "width": 1100,
+  "height": 720,
+  "preview": "preview.png",
+  "storageScope": "resource",
+  "permissions": [],
+  "presentation": {
+    "viewport": {
+      "preferredWidth": 1100,
+      "preferredHeight": 720,
+      "minWidth": 760,
+      "minHeight": 560,
+      "maxWidth": 1920,
+      "maxHeight": 1200,
+      "resize": "both",
+      "aspectRatio": "free"
+    },
+    "visualScale": {
+      "owner": "host",
+      "default": 1,
+      "min": 0.65,
+      "max": 1.5,
+      "gestures": [
+        "scale-wheel"
+      ]
+    }
+  },
+  "operationGuide": [
+    {
+      "zh-CN": "背景透明，桌面上只显示人物和面板。点击或拖动人物即可互动；右侧衣柜可换装、调特效。按住左上角标志、数据卡片或衣柜标题栏拖动可移动窗口，在这些位置滚动滚轮可缩放。",
+      "zh-TW": "背景透明，桌面上只顯示人物和面板。點擊或拖動人物即可互動；右側衣櫃可換裝、調特效。按住左上角標誌、資料卡片或衣櫃標題列拖動可移動視窗，在這些位置滾動滾輪可縮放。",
+      "en": "Only the character and panels show. Click or drag the character to play. Drag the logo, stats card or wardrobe header to move; scroll there to scale."
+    }
+  ]
+}
