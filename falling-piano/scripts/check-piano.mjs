@@ -55,7 +55,7 @@ function instrument() {
 {
   const {piano,context}=instrument();
   const soft=piano.play(60,30),strong=piano.play(60,110);
-  assert.equal(soft.main.sample.layer,1);assert.equal(strong.main.sample.layer,3);
+  assert.equal(soft.main.sample.layer,2);assert.equal(strong.main.sample.layer,14);
   assert.notEqual(soft.main.buffer.id,strong.main.buffer.id);
   close(soft.main.rate,2**((soft.main.sample.tuneCents/100)/12));
   piano.keyUp(soft);close(soft.releaseAt,context.currentTime);

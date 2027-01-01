@@ -1,7 +1,7 @@
 {
   "type": "web-pet",
   "title": "吉卜力钢琴室",
-  "version": "1.0.35",
+  "version": "1.0.36",
   "entry": "index.html",
   "width": 1100,
   "height": 620,
@@ -58,9 +58,9 @@
       "en": "25 Ghibli film covers, 19 with music, plus four other works. Filter by collection; missing scores are labeled. Butterfly Lovers has original artwork."
     },
     {
-      "zh-CN": "Steinway B 三档力度实录，90 个双声道 FLAC 主音，独立松键、共鸣和踏板采样。支持离线演奏。",
-      "zh-TW": "Steinway B 三檔力度實錄，90 個雙聲道 FLAC 主音，獨立鬆鍵、共鳴和踏板採樣。支援離線演奏。",
-      "en": "Steinway B with 90 stereo FLAC samples across three dynamics, plus release, resonance and pedal sounds. Plays offline."
+      "zh-CN": "钢琴音源升级为 Salamander V3：16 力度层、480 主音及真实释音、共鸣、踏板采样。按片段加载，曲末保留自然尾音；所有声音资源随包离线提供。",
+      "zh-TW": "鋼琴音源升級為 Salamander V3：16 力度層、480 主音與真實釋音、共鳴、踏板採樣。按片段載入，曲末保留自然尾音；所有聲音資源隨包離線提供。",
+      "en": "Salamander V3: 16 velocity layers, 480 main notes and real release/pedal samples. Offline, on-demand loading and natural endings."
     },
     {
       "zh-CN": "吉卜力分组 31 首，全曲库 35 首。新增《甜蜜的家》和肖邦《夜曲 Op.9 No.1》，均已核对片中使用依据，并标为独立钢琴版本。《夜曲》保留原 MIDI 固定力度。尚未导入不等于没有琴谱，详细状态见 SCORE_SOURCES.md。",

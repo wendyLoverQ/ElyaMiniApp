@@ -151,8 +151,7 @@ function pedalChanged(silent=false) {
   const on=shiftPedal||latchPedal;$('sustain').setAttribute('aria-pressed',String(on));
   piano.setPedal(on,{silent});
 }
-const MANUAL_VELOCITY=102;
-async function manualDown(id,pitch,velocity=MANUAL_VELOCITY) {
+async function manualDown(id,pitch,velocity=96) {
   manualUp(id);
   if(!ready||disposed)return;
   const press={pitch,voice:null};held.set(id,press);dirty=true;
@@ -254,7 +253,7 @@ function bindControls() {
     if(event.button!==0)return;event.preventDefault();
     const pitch=pitchAt(event);if(!pitch)return;
     $('keyboard').setPointerCapture(event.pointerId);
-    void manualDown(`pointer:${event.pointerId}`,Number(pitch),event.pressure>0&&event.pointerType==='pen'?Math.round(55+event.pressure*65):MANUAL_VELOCITY);
+    void manualDown(`pointer:${event.pointerId}`,Number(pitch),event.pressure>0&&event.pointerType==='pen'?Math.round(55+event.pressure*65):96);
   });
   $('keyboard').addEventListener('pointermove',event=>{
     if(!$('keyboard').hasPointerCapture(event.pointerId))return;

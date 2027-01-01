@@ -1,7 +1,9 @@
 # 吉卜力钢琴室
 
-Elya 钢琴 Mini App，版本 1.0.35。运行入口为 `index.html`。已有资源通过当前运行
+Elya 钢琴 Mini App，版本 1.0.36。运行入口为 `index.html`。已有资源通过当前运行
 Elya 的 bundled CLI `update skin` 原位更新，封面选择 `coverMode: "package"`。
+
+1.0.36 恢复 1.0.32 的 Yamaha C5 采样、力度和音频引擎。重绘演奏双手的连续轮廓、指节、缎面阴影和蕾丝腕饰，调整和弦分指、邻指联动及黑键移腕。
 
 1.0.35 自动播放时在琴键上绘制双手，可在选项切换白手套、黑手套或关闭。动画使用落音时间及实际松键时间估算指法，复杂和弦只展示可触及的音，不改变音频。
 
@@ -61,8 +63,8 @@ Elya 的 bundled CLI `update skin` 原位更新，封面选择 `coverMode: "pack
 - 采样随包离线提供，转换后约 81 MB。播放前准备当前片段，运行时预取后续约三秒；闲置 PCM 缓存预算 192 MiB，当前声音和预取窗口另行固定。
 - 原曲库、MIDI 力度、存档和设置保持不变；力度单一的源谱仍保留原有力度。
 
-用 `python scripts/prepare_piano_bank.py --source <爱荷华大学原始 AIFF 目录>` 重建音源，
-需要 ffmpeg 和包内的辅助采样及清单。来源、许可、全部文件哈希及转换说明见 `ATTRIBUTION.md`。
+用 `python scripts/prepare_piano_bank.py --source <解压后的固定版本音源目录>` 重建音源，
+需要 ffmpeg / ffprobe。来源、许可、全部文件哈希及转换说明见 `ATTRIBUTION.md`。
 
 1.0.21 再增加八首，吉卜力分组共 12 首，全曲库共 16 首：
 - 《风之甬道》《散步》——《龙猫》，约 3:10 / 2:32。

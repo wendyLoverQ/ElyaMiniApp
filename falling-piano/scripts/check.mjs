@@ -44,8 +44,8 @@ for(const filename of await readdir(resolve(root,'src'))) {
   for(const match of text.matchAll(/from\s+['"](\.\/[^'"]+)['"]/g)) await stat(resolve(root,'src',match[1]));
 }
 const sampleMap=await json('audio/samples.json');
-assert.equal(sampleMap.version,3);assert.equal(sampleMap.velocityLayers.length,3);
-assert.equal(sampleMap.samples.length,251);
+assert.equal(sampleMap.version,2);assert.equal(sampleMap.velocityLayers.length,16);
+assert.equal(sampleMap.samples.length,641);
 for(const zone of sampleMap.velocityLayers) {
   assert.deepEqual(sampleMap.samples.filter(item=>item.kind==='attack'&&item.layer===zone.layer).map(item=>item.pitch).sort((a,b)=>a-b),
     Array.from({length:30},(_,index)=>21+index*3));
@@ -59,7 +59,7 @@ for(const item of sampleMap.samples) {
   const data=await readFile(path);
   assert.ok(data.length>1000,item.file);
   assert.equal(createHash('sha256').update(data).digest('hex'),item.sha256,item.file);
-  assert.ok(item.kind==='attack'?data.subarray(0,4).toString()==='fLaC':data.subarray(0,3).toString()==='ID3'||(data[0]===0xff&&(data[1]&0xe0)===0xe0),item.file);
+  assert.ok(data.subarray(0,3).toString()==='ID3'||(data[0]===0xff&&(data[1]&0xe0)===0xe0),item.file);
 }
 const expected={
   castle:{notes:533,key:'Eb',opening:[61,79,89,65,68,82,72,84]},
