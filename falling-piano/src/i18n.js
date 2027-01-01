@@ -74,6 +74,9 @@ Object.assign(tw,{score:'樂譜',options:'設定',chooseSong:'選擇曲目',lian
 Object.assign(zh,libraryCatalogs.zh);
 Object.assign(en,libraryCatalogs.en);
 Object.assign(tw,libraryCatalogs.tw);
+Object.assign(zh,{handsLabel:'演奏双手',gloveWhite:'白手套',gloveBlack:'黑手套',handsOff:'关闭'});
+Object.assign(tw,{handsLabel:'演奏雙手',gloveWhite:'白手套',gloveBlack:'黑手套',handsOff:'關閉'});
+Object.assign(en,{handsLabel:'Playing hands',gloveWhite:'White gloves',gloveBlack:'Black gloves',handsOff:'Off'});
 export const catalogs={zh,en,tw};
 let dictionary=zh;
 export function setLocale(locale) {dictionary=locale==='zh-TW'?tw:locale?.startsWith('zh')?zh:en; document.documentElement.lang=locale||'en';}

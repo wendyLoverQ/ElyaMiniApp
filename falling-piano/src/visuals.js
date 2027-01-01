@@ -39,7 +39,8 @@ export class KeyboardView {
 }
 
 export class Waterfall {
-  constructor(canvas,keyboard,onError,onRestore) {
+  constructor(canvas,keyboard,onError,onRestore,hands) {
+    this.hands=hands;
     this.canvas=canvas;this.keyboard=keyboard;this.width=0;this.height=0;
     this.renderer=new NoteRenderer(canvas,onError,()=>{this.reset();onRestore();});
     this.song=null;this.events=[];this.starts=[];this.ends=[];
@@ -51,7 +52,7 @@ export class Waterfall {
   colorFor() {return strikeColor;}
   prepare() {return this.renderer.prepare();}
   dispose() {this.motion?.removeEventListener('change',this.onMotion);this.effects.reset();this.renderer.dispose();}
-  reset() {this.effects.resetAutomatic();this.renderer.reset();}
+  reset() {this.hands?.reset();this.effects.resetAutomatic();this.renderer.reset();}
   clearManual() {this.effects.clearManual();this.renderer.reset();}
   manualDown(id,pitch,velocity) {this.effects.manualDown(id,pitch,velocity,performance.now()/1000);}
   manualUp(id) {this.effects.manualUp(id,performance.now()/1000);}
@@ -109,12 +110,16 @@ export class Waterfall {
     const keyboardHeight=Math.max(0,Math.min(1,1-this.keyboard.element.offsetTop/height));
     const screenSeconds=4*(1-keyboardHeight);
     if(!screenSeconds){this.reset();return new Map();}
-    const majors=[],minors=[],recent=[];
+    const majors=[],minors=[],recent=[],gestures=[];
+    const showHands=playing&&this.hands&&this.hands.mode!=='off';
     for(const event of this.windowEvents(seconds,screenSeconds,speed,loop)) {
       if(!this.keyboard.keys.has(event.pitch)||!enabled[event.register])continue;
+      if(showHands&&event.keyEnd>seconds&&event.start<=seconds+.19*speed)gestures.push(event);
       if(event.end>seconds)(isBlack(event.pitch)?minors:majors).push(event);
       if(event.start<=seconds&&event.keyEnd>seconds-SPARK_LIFETIME*speed)recent.push(event);
     }
+    if(showHands)this.hands.draw(gestures,seconds,speed,now,enabled,this.motion?.matches===true);
+    else this.hands?.reset();
     const effects=this.effects.sample({seconds,playing,speed,now,events:recent,keys:this.keyboard.keys,
       reducedMotion:this.motion?.matches===true});
     this.motionChanged=false;

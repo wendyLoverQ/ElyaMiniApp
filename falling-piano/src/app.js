@@ -1,3 +1,4 @@
+import {PlayingHands} from './playing-hands.js';
 import {Piano,Transport} from './engine.js';
 import {ScoreView} from './notation.js';
 import {KeyboardView,Waterfall,BINDINGS,noteName} from './visuals.js';
@@ -9,9 +10,10 @@ import {SongLibrary} from './library.js';
 const $=id=>document.getElementById(id);
 const app=$('app'),piano=new Piano();
 const keyboard=new KeyboardView($('keyboard'));
+const hands=new PlayingHands($('playing-hands'),keyboard);
 const waterfall=new Waterfall($('waterfall'),keyboard,
   error=>status('visualError',{code:errorCode(error)},true,true),
-  ()=>{if(stickyError?.key==='visualError')stickyError=null;status('normal');dirty=true;});
+  ()=>{if(stickyError?.key==='visualError')stickyError=null;status('normal');dirty=true;},hands);
 let ready=false,disposed=false,dirty=true,host=null,saveAllowed=false,songs={},current=null;
 let notation='staff',scoreVisible=false,range=88,base=60,showNames=true,pauseWhenHidden=true;
 let playRequest=0,audioBusy=false,animation=0,saveTimer=0,saveChain=Promise.resolve();
@@ -49,7 +51,7 @@ function fill(input) {input.style.setProperty('--fill',`${(Number(input.value)-N
 
 function snapshot() {
   if(current) {positions[current.id]=transport.getBeat();loops[current.id]={...transport.loop};}
-  return {version:1,song:current?.id||'komm',scoreRevisions:Object.fromEntries(Object.values(songs).map(s=>[s.id,s.scoreRevision||'eop-v1'])),positions:{...positions},loops:structuredClone(loops),speed:transport.speed,volume:piano.volume,reverb:piano.reverb,enabled:[...transport.enabled],metronome:transport.metronome,notation,range,base};
+  return {version:1,song:current?.id||'komm',scoreRevisions:Object.fromEntries(Object.values(songs).map(s=>[s.id,s.scoreRevision||'eop-v1'])),positions:{...positions},loops:structuredClone(loops),speed:transport.speed,volume:piano.volume,reverb:piano.reverb,enabled:[...transport.enabled],metronome:transport.metronome,gloves:hands.mode,notation,range,base};
 }
 function save(immediate=false) {
   clearTimeout(saveTimer);
@@ -97,7 +99,7 @@ function syncControls() {
   $('play-label').textContent=audioBusy||transport.buffering?t('loading'):transport.playing?t('pause'):t('play');
   $('play-symbol').textContent=transport.playing?'Ⅱ':'▶';$('play').disabled=!ready;
   $('play').setAttribute('aria-pressed',String(transport.playing||transport.buffering));
-  $('speed').value=String(transport.speed);$('key-range').value=String(range);
+  $('speed').value=String(transport.speed);$('key-range').value=String(range);$('gloves').value=hands.mode;
   $('volume').value=piano.volume;fill($('volume'));$('reverb').value=piano.reverb;fill($('reverb'));
   $('low-register').setAttribute('aria-pressed',String(transport.enabled[0]));$('high-register').setAttribute('aria-pressed',String(transport.enabled[1]));
   $('low-register').textContent=t(current.partMode==='register'?'lowerPart':'lowRegister');
@@ -213,6 +215,9 @@ function bindControls() {
   $('key-range').addEventListener('change',event=>{range=Number(event.target.value);rebuildKeyboard();void save();});
   $('show-all-keys').addEventListener('click',()=>{range=88;rebuildKeyboard();syncControls();void save();});
   $('speed').addEventListener('change',event=>{waterfall.reset();transport.configure({speed:Number(event.target.value)});dirty=true;void save();});
+  $('gloves').addEventListener('change',event=>{
+    hands.mode=event.target.value;hands.reset();dirty=true;void save();
+  });
   $('volume').addEventListener('input',event=>{piano.setVolume(Number(event.target.value));fill(event.target);void save();});
   $('reverb').addEventListener('input',event=>{piano.setReverb(Number(event.target.value));fill(event.target);void save();});
   $('progress').addEventListener('input',event=>seek(transport.timeline.beat(Number(event.target.value)/100*transport.timeline.duration)));
@@ -297,6 +302,7 @@ function restore(data) {
   if(Array.isArray(data.enabled)&&data.enabled.length===2)transport.enabled=data.enabled.map(x=>x!==false);
   transport.metronome=data.metronome===true;
   notation=['staff','numbers','hidden'].includes(data.notation)?data.notation:'staff';
+  if(['white','black','off'].includes(data.gloves))hands.mode=data.gloves;
   range=data.range===61?61:88;base=Math.round(clamp(data.base,24,84,60)/12)*12;
   score.setMode('hidden');
 }
