@@ -1,6 +1,6 @@
 # 吉卜力钢琴室
 
-Elya 钢琴 Mini App，版本 1.0.37。运行入口为 `index.html`。已有资源通过当前运行
+Elya 钢琴 Mini App，版本 1.0.38。运行入口为 `index.html`。已有资源通过当前运行
 Elya 的 bundled CLI `update skin` 原位更新，封面选择 `coverMode: "package"`。
 
 1.0.37 移除演奏双手动画和手套选项，保留原版 Yamaha C5 音色。

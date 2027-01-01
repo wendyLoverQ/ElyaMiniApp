@@ -1,7 +1,7 @@
 {
   "type": "web-pet",
   "title": "吉卜力钢琴室",
-  "version": "1.0.37",
+  "version": "1.0.38",
   "entry": "index.html",
   "width": 1100,
   "height": 620,
