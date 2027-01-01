@@ -23,7 +23,7 @@
       <h1></h1>
       <button id="start">开始</button>
     </div>
-    <img id="front" alt="" draggable="false">
+    <figure><img id="front" alt="" draggable="false"></figure>
   </section>
   <main hidden role="button" tabindex="0" data-elya-hit="interactive" data-elya-host-gestures="scale-wheel">
     <article aria-live="polite">
@@ -31,13 +31,21 @@
       <h2></h2>
       <div id="prose"></div>
     </article>
-    <img id="ink" draggable="false" alt="">
+    <figure id="plate">
+      <div><img id="ink" draggable="false" alt=""></div>
+      <figcaption hidden></figcaption>
+    </figure>
   </main>
+  <section hidden id="gallery" data-elya-hit="interactive">
+    <div id="pan"><img id="landscape" alt="" draggable="false"></div>
+    <div class="guide">卷尾　<input id="position" type="range" min="0" max="1" step=".001" aria-label="长卷位置">　卷首</div>
+  </section>
   <footer hidden data-elya-hit="interactive">
     <button id="play" aria-label="播放"></button>
     <input type="range" aria-label="朗读进度" min="0" max="1" step="0.05" value="0">
     <time></time>
     <output></output>
+    <button hidden id="expand" aria-expanded="false" aria-controls="gallery">展卷</button>
     <nav>
       <button id="prev" aria-label="上一页">←</button>
       <button id="index" aria-label="目录" aria-expanded="false" aria-controls="contents"></button>
@@ -46,6 +54,7 @@
   </footer>
   <section hidden id="contents" data-elya-hit="interactive">
     <div id="entries"></div>
+    <aside hidden></aside>
     <button id="back">返回</button>
   </section>
 </div>
