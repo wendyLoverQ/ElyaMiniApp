@@ -1,4 +1,4 @@
-import story from './jingkang/story.js'
+import { stories } from './library.js'
 
 const find = selector => document.querySelector(selector)
 const range = find('input')
@@ -13,7 +13,11 @@ const cover = find('#cover')
 const contents = find('#contents')
 const footer = find('footer')
 const ink = find('#ink')
-const pages = story.pages
+const shelf = find('#shelf')
+const home = find('#home')
+let story
+let pages
+let entries
 const number = i => String(i).padStart(2, '0')
 const clock = t => Math.floor(t / 60) + ':' + number(Math.floor(t % 60))
 let current = -1
@@ -57,12 +61,41 @@ function setContents(open) {
   pageIndex.setAttribute('aria-expanded', String(open))
 }
 
+function showShelf() {
+  stopVoice()
+  current = -1
+  main.hidden = footer.hidden = contents.hidden = cover.hidden = home.hidden = true
+  pageIndex.setAttribute('aria-expanded', 'false')
+  find('#book').textContent = document.title
+  find('#period').textContent = '书架　·　' + stories.length + ' 卷'
+  shelf.hidden = false
+}
+
+function selectStory(selected) {
+  story = selected
+  pages = selected.pages
+  entries = pages.map((page, index) => {
+    const item = document.createElement('button')
+    item.textContent = number(index+1) + '　' + page.title
+    item.onclick = () => show(index)
+    return item
+  })
+  find('#entries').replaceChildren(...entries)
+  find('#entries').scrollTop = 0
+  find('#period').textContent = selected.period
+  find('#volume').textContent = '全卷 · ' + pages.length + ' 页'
+  find('h1').textContent = selected.title
+  find('#front').src = pages[0].image
+  showCover()
+}
+
 function showCover() {
   stopVoice()
   current = -1
   main.hidden = footer.hidden = contents.hidden = true
-  cover.hidden = false
-  find('#book').textContent = '纸上春秋'
+  shelf.hidden = true
+  cover.hidden = home.hidden = false
+  find('#book').textContent = document.title
 }
 
 function show(index) {
@@ -107,13 +140,24 @@ function advance() {
   else show(current+1)
 }
 
-const entries = pages.map((page, index) => {
+for (const volume of stories) {
   const item = document.createElement('button')
-  item.textContent = number(index+1) + '　' + page.title
-  item.onclick = () => show(index)
-  find('#entries').append(item)
-  return item
-})
+  item.className = 'volume'
+  const binding = document.createElement('span')
+  const art = document.createElement('img')
+  art.src = volume.cover
+  art.alt = ''
+  art.draggable = false
+  binding.append(art)
+  const title = document.createElement('strong')
+  title.textContent = volume.title
+  const period = document.createElement('small')
+  period.textContent = volume.period
+  item.append(binding, title, period)
+  item.onclick = () => selectStory(volume)
+  shelf.append(item)
+}
+home.onclick = showShelf
 
 play.onclick = () => {
   if (voice.paused) startVoice(voice)
@@ -121,10 +165,6 @@ play.onclick = () => {
 }
 range.oninput = () => { voice.currentTime = range.valueAsNumber }
 ink.onerror = () => { status.textContent = '插画载入失败' }
-find('#period').textContent = story.period
-find('#volume').textContent = '全卷 · ' + pages.length + ' 页'
-find('h1').textContent = story.title
-find('#front').src = pages[0].image
 find('#start').onclick = () => show(0)
 main.onclick = advance
 main.onkeydown = event => {
@@ -140,4 +180,4 @@ pageIndex.onclick = () => {
   setContents(true)
 }
 find('#back').onclick = () => setContents(false)
-showCover()
+showShelf()

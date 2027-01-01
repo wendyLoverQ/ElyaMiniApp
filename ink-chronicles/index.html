@@ -8,12 +8,16 @@
 </head>
 <body>
 <div class="sheet">
-  <header data-elya-hit="drag" data-elya-host-gestures="move scale-wheel">
-    <b>纸上<br>春秋</b>
-    <strong id="book"></strong>
-    <small id="period"></small>
+  <header>
+    <div class="handle" data-elya-hit="drag" data-elya-host-gestures="move scale-wheel">
+      <b>纸上<br>春秋</b>
+      <strong id="book"></strong>
+      <small id="period"></small>
+    </div>
+    <button hidden id="home" data-elya-hit="interactive">‹ 书架</button>
   </header>
-  <section id="cover" data-elya-hit="interactive">
+  <section id="shelf" aria-label="历史故事书架" data-elya-hit="interactive"></section>
+  <section hidden id="cover" data-elya-hit="interactive">
     <div>
       <span id="volume"></span>
       <h1></h1>

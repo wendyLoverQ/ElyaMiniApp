@@ -1,5 +1,6 @@
 export default {
   "title": "靖康之变",
+  "cover": "jingkang/cover.png",
   "period": "北宋末年　·　1126 — 1127",
   "pages": [
     {
