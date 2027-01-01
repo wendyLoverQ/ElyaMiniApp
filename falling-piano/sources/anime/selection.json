@@ -1,0 +1,313 @@
+{
+  "selection": "Full supplied solo-piano scores; these are credited arrangements, not certified official/original soundtrack editions.",
+  "preservation": "MIDI bytes, pitches, key releases, tempos, velocity and controller data preserved. No added repetitions, accompaniment, transposition or fabricated hands.",
+  "selected": [
+    {
+      "id": "inuyasha_affection",
+      "sourceId": 1097,
+      "pageTitle": "Affections Traveling Across Time I transcribed by Edwin",
+      "pages": 2,
+      "sourceSeconds": 116.57131199999999,
+      "files": {
+        "pdf": {
+          "file": "sources/anime/inuyasha_affection-ichigos-1097.pdf",
+          "url": "https://ichigos.com/res/getfile.php?id=1097&type=pdf&token=445448cfb89afd8e924daec8a53ddd16",
+          "sha256": "be576f23a38756f76486e2d2a4915626acc41528c56b7f369434da995ecd5a9f"
+        },
+        "mid": {
+          "file": "sources/anime/inuyasha_affection-ichigos-1097.mid",
+          "url": "https://ichigos.com/res/getfile.php?id=1097&type=midi&token=445448cfb89afd8e924daec8a53ddd16",
+          "sha256": "fcb07c928efd549563fff2dd7b8f470352af6c6afebefb8e7cc6a5a774742ac5"
+        }
+      }
+    },
+    {
+      "id": "inuyasha_every_heart",
+      "sourceId": 1226,
+      "pageTitle": "Every Heart transcribed by W. C. Schleicher",
+      "pages": 5,
+      "sourceSeconds": 260.66600140527345,
+      "files": {
+        "pdf": {
+          "file": "sources/anime/inuyasha_every_heart-ichigos-1226.pdf",
+          "url": "https://ichigos.com/res/getfile.php?id=1226&type=pdf&token=204e8ec7bc7abc1ff3934d44157fd691",
+          "sha256": "2f5771a0a3934fc53c390d63607f07446b496a3c776b2376e406cf8338947beb"
+        },
+        "mid": {
+          "file": "sources/anime/inuyasha_every_heart-ichigos-1226.mid",
+          "url": "https://ichigos.com/res/getfile.php?id=1226&type=midi&token=204e8ec7bc7abc1ff3934d44157fd691",
+          "sha256": "0baf772d0aeb858daf16d939da3f8d7e3e1258322a1f42522d6469f1fdc1afa4"
+        }
+      }
+    },
+    {
+      "id": "inuyasha_dearest",
+      "sourceId": 722,
+      "pageTitle": "Dearest - Accoustic piano version transcribed by R.",
+      "pages": 7,
+      "sourceSeconds": 290.56721530468747,
+      "files": {
+        "pdf": {
+          "file": "sources/anime/inuyasha_dearest-ichigos-722.pdf",
+          "url": "https://ichigos.com/res/getfile.php?id=722&type=pdf&token=d9812f756d0df06c7381945d2e2c7d4b",
+          "sha256": "fd38304593e4f42e644e839a6b30432a2eedfc9b60f5a182ab74020ccf01ac2f"
+        },
+        "mid": {
+          "file": "sources/anime/inuyasha_dearest-ichigos-722.mid",
+          "url": "https://ichigos.com/res/getfile.php?id=722&type=midi&token=d9812f756d0df06c7381945d2e2c7d4b",
+          "sha256": "17960dc6371ead533f2473cec6230a14ab9ed6a2123dce371de4aba27bcfeeae"
+        }
+      }
+    },
+    {
+      "id": "inuyasha_to_loves_end",
+      "sourceId": 997,
+      "pageTitle": "To Love's End transcribed by KitsuneSqueak",
+      "pages": 2,
+      "sourceSeconds": 88.0,
+      "files": {
+        "pdf": {
+          "file": "sources/anime/inuyasha_to_loves_end-ichigos-997.pdf",
+          "url": "https://ichigos.com/res/getfile.php?id=997&type=pdf&token=24322cab50d699df38e74ee891f86f77",
+          "sha256": "9bc83c4a4b2b34c2c232089e72cc441d7a383ff7b36c968594fd72aa9e690d8c"
+        },
+        "mid": {
+          "file": "sources/anime/inuyasha_to_loves_end-ichigos-997.mid",
+          "url": "https://ichigos.com/res/getfile.php?id=997&type=midi&token=24322cab50d699df38e74ee891f86f77",
+          "sha256": "98cdc828883a648a58520a2b9b274eb1a0d9295c26c825a0ad09bdd3488bc064"
+        }
+      }
+    },
+    {
+      "id": "naruto_sadness",
+      "sourceId": 1438,
+      "pageTitle": "Sadness and Sorrow transcribed by Michael Hoang",
+      "pages": 2,
+      "sourceSeconds": 103.61420746145834,
+      "files": {
+        "pdf": {
+          "file": "sources/anime/naruto_sadness-ichigos-1438.pdf",
+          "url": "https://ichigos.com/res/getfile.php?id=1438&type=pdf&token=dc2f35f73846befd60a4e76b4e094d20",
+          "sha256": "ef307e1173a2641c2774a72908b8eed533773c3ca90ac2dd7a7a9edab19f5085"
+        },
+        "mid": {
+          "file": "sources/anime/naruto_sadness-ichigos-1438.mid",
+          "url": "https://ichigos.com/res/getfile.php?id=1438&type=midi&token=dc2f35f73846befd60a4e76b4e094d20",
+          "sha256": "20a82a5b0de379b2603af25d22bb9ee8446bfb064b1a06c6fb8e001c8f7d05d1"
+        }
+      }
+    },
+    {
+      "id": "naruto_wind",
+      "sourceId": 1669,
+      "pageTitle": "Wind transcribed by Prinsen Kaos",
+      "pages": 8,
+      "sourceSeconds": 298.513138,
+      "files": {
+        "pdf": {
+          "file": "sources/anime/naruto_wind-ichigos-1669.pdf",
+          "url": "https://ichigos.com/res/getfile.php?id=1669&type=pdf&token=a093086b769c683771dee9c71e694a73",
+          "sha256": "f0a216c0f2ecb8b47fd22b71d936e1c7d78ca28761f6f3a4a48ef049340c28f1"
+        },
+        "mid": {
+          "file": "sources/anime/naruto_wind-ichigos-1669.mid",
+          "url": "https://ichigos.com/res/getfile.php?id=1669&type=midi&token=a093086b769c683771dee9c71e694a73",
+          "sha256": "57ed1b720125fee5be7e5d1e6f7bb5b15cf753207d2b2c60aa13f040fd610827"
+        }
+      }
+    },
+    {
+      "id": "naruto_rising_spirit",
+      "sourceId": 1678,
+      "pageTitle": "The Rising Fighting Spirit transcribed by Pheonix786",
+      "pages": 5,
+      "sourceSeconds": 82.0737592158203,
+      "files": {
+        "pdf": {
+          "file": "sources/anime/naruto_rising_spirit-ichigos-1678.pdf",
+          "url": "https://ichigos.com/res/getfile.php?id=1678&type=pdf&token=4dde03babe16fa41d795202d88d4be9f",
+          "sha256": "ab83f0cd4fd3f8922f0f9b59f4110357e07ee5a9079359c5a26e85527d90899f"
+        },
+        "mid": {
+          "file": "sources/anime/naruto_rising_spirit-ichigos-1678.mid",
+          "url": "https://ichigos.com/res/getfile.php?id=1678&type=midi&token=4dde03babe16fa41d795202d88d4be9f",
+          "sha256": "d70d25c209a085bc8196d0889fde084434f063c1095d3734e401ed6807310008"
+        }
+      }
+    },
+    {
+      "id": "naruto_senya",
+      "sourceId": 3455,
+      "pageTitle": "Senya (Updated version) transcribed by creeperkabuto",
+      "pages": 3,
+      "sourceSeconds": 124.225731,
+      "files": {
+        "pdf": {
+          "file": "sources/anime/naruto_senya-ichigos-3455.pdf",
+          "url": "https://ichigos.com/res/getfile.php?id=3455&type=pdf&token=1d44a1f32c916debdadfa721ebbd864d",
+          "sha256": "077ee72c17926e91804caa892cf71eaa31abbdb8872736f0af7acb9858aaf36b"
+        },
+        "mid": {
+          "file": "sources/anime/naruto_senya-ichigos-3455.mid",
+          "url": "https://ichigos.com/res/getfile.php?id=3455&type=midi&token=1d44a1f32c916debdadfa721ebbd864d",
+          "sha256": "a38cee87fed38aabaf15f982a25591afe28dfa836db23ea7cb256a34cdfabe8b"
+        }
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "sourceId": 1567,
+      "pageTitle": "Affections Across Time transcribed by Ebby",
+      "sourceSeconds": 84.00234375,
+      "pages": 2,
+      "reason": "84-second alternate Affections edition; Edwin was preferred for its film-theme phrasing and less compressed tempo.",
+      "files": {
+        "pdf": {
+          "url": "https://ichigos.com/res/getfile.php?id=1567&type=pdf&token=61bd5a9f9bb389ac9cbcc5d3f0eeefcc",
+          "sha256": "3e3c11f926c2610a516902d6ca744187a32876f368f81d4f47c4e6c649e7a293"
+        },
+        "mid": {
+          "url": "https://ichigos.com/res/getfile.php?id=1567&type=midi&token=61bd5a9f9bb389ac9cbcc5d3f0eeefcc",
+          "sha256": "18cac62e765f82ebae95065d5105685aa6019696fd721f284bec39249e150bf0"
+        }
+      }
+    },
+    {
+      "sourceId": 1096,
+      "pageTitle": "Hanyou InuYasha transcribed by Edwin",
+      "sourceSeconds": 67.50048828125,
+      "pages": 2,
+      "reason": "67.5-second alternate theme; not selected for this full-edition batch.",
+      "files": {
+        "pdf": {
+          "url": "https://ichigos.com/res/getfile.php?id=1096&type=pdf&token=43e0f65fa19829c2ba10cc1e04f6b147",
+          "sha256": "589ba36e043a2c7b3516270f77f7673af37a5704fbe31b10c5925aca8f19b813"
+        },
+        "mid": {
+          "url": "https://ichigos.com/res/getfile.php?id=1096&type=midi&token=43e0f65fa19829c2ba10cc1e04f6b147",
+          "sha256": "13e12159a1beca8b6c8caaa2820139e659d05ae3b244547b8dc9ac027a951873"
+        }
+      }
+    },
+    {
+      "sourceId": 774,
+      "pageTitle": "Sorrow and Sadness transcribed by tenshinokage",
+      "sourceSeconds": 72.0,
+      "pages": 2,
+      "reason": "Printed quarter note = 60, but the MIDI uses 120 BPM; not imported or silently retimed.",
+      "files": {
+        "pdf": {
+          "url": "https://ichigos.com/res/getfile.php?id=774&type=pdf&token=3d98b79ac6c8d1cef43d7bf1dadf8647",
+          "sha256": "3eb93468634d03cf3f689acbc9a983247dcb102bd5ad4208d61a4684e1b5ec91"
+        },
+        "mid": {
+          "url": "https://ichigos.com/res/getfile.php?id=774&type=midi&token=3d98b79ac6c8d1cef43d7bf1dadf8647",
+          "sha256": "5d68f1b374180ca4ef8965e3e5d069a05583124a09a29fc79efd6da2a831a01d"
+        }
+      }
+    },
+    {
+      "sourceId": 1278,
+      "pageTitle": "Naruto No Theme (Better verison) transcribed by BleachShippuden31",
+      "sourceSeconds": 45.818136,
+      "pages": 1,
+      "reason": "MIDI title explicitly says Short Version; only 45.8 seconds despite the page saying Better version.",
+      "files": {
+        "pdf": {
+          "url": "https://ichigos.com/res/getfile.php?id=1278&type=pdf&token=ad100897c6f809081d942836af421f86",
+          "sha256": "c87d22b1436274b17aa65deeda0e1e2ec8ebac98cd6980ed7799ce6957cf8b16"
+        },
+        "mid": {
+          "url": "https://ichigos.com/res/getfile.php?id=1278&type=midi&token=ad100897c6f809081d942836af421f86",
+          "sha256": "549328d54cbe54213d66ab298355f111037ab5f143b9df4165de26a4ab4b1c90"
+        }
+      }
+    },
+    {
+      "sourceId": 1728,
+      "pageTitle": "Grief and Sorrow (Hokage's Funeral) Medley transcribed by Stella Que",
+      "sourceSeconds": 169.7174642109375,
+      "pages": 2,
+      "reason": "A medley, not the requested single original theme; left out.",
+      "files": {
+        "pdf": {
+          "url": "https://ichigos.com/res/getfile.php?id=1728&type=pdf&token=9220e1b573ac13ab682c3899a3241db1",
+          "sha256": "016ece909739cab2a13a8ad394fdb7ddf292df4db7c9768f84c118c231dc1f89"
+        },
+        "mid": {
+          "url": "https://ichigos.com/res/getfile.php?id=1728&type=midi&token=9220e1b573ac13ab682c3899a3241db1",
+          "sha256": "466a18a46ee4fce9d2d35fcba45039902e4f86cb61066bbcd2973748f06ba419"
+        }
+      }
+    },
+    {
+      "sourceId": 2190,
+      "pageTitle": "Blue Bird transcribed by cis300",
+      "sourceSeconds": 87.8,
+      "pages": 3,
+      "reason": "87.8-second TV-opening arrangement; not the complete Blue Bird song.",
+      "files": {
+        "pdf": {
+          "url": "https://ichigos.com/res/getfile.php?id=2190&type=pdf&token=81a5659cadae764d2cea250c130164a2",
+          "sha256": "326cb049e15b78f1cd822ab9c014313fcd7fb9f1b7ec034414c4507badaf90a9"
+        },
+        "mid": {
+          "url": "https://ichigos.com/res/getfile.php?id=2190&type=midi&token=81a5659cadae764d2cea250c130164a2",
+          "sha256": "8bfb0bbf1f734a95370636c6dbceb769eaddf1353040570f9e67a96e6ccd0f81"
+        }
+      }
+    },
+    {
+      "sourceId": 1508,
+      "pageTitle": "Sign transcribed by Zakeruga55",
+      "sourceSeconds": 91.59517182128906,
+      "pages": 2,
+      "reason": "91.6-second TV-opening arrangement; not the complete Sign song.",
+      "files": {
+        "pdf": {
+          "url": "https://ichigos.com/res/getfile.php?id=1508&type=pdf&token=d358d2a68839eda9e25bbe539acf175d",
+          "sha256": "c747f477f0b38435725d73550b6c705335cec9e3ff8ef056d919e85510d8a970"
+        },
+        "mid": {
+          "url": "https://ichigos.com/res/getfile.php?id=1508&type=midi&token=d358d2a68839eda9e25bbe539acf175d",
+          "sha256": "397e226a5d413f52bd24f62006190ed94c527b06b23beda63d0879ec20aee1b8"
+        }
+      }
+    },
+    {
+      "sourceId": 2645,
+      "pageTitle": "Sign transcribed by Zakeruga55",
+      "sourceSeconds": 91.594144,
+      "pages": 2,
+      "reason": "Same short Sign arrangement, not a complete-song replacement.",
+      "files": {
+        "pdf": {
+          "url": "https://ichigos.com/res/getfile.php?id=2645&type=pdf&token=296d49fef1e0c5fa8da27b4e2e7d4745",
+          "sha256": "c747f477f0b38435725d73550b6c705335cec9e3ff8ef056d919e85510d8a970"
+        },
+        "mid": {
+          "url": "https://ichigos.com/res/getfile.php?id=2645&type=midi&token=296d49fef1e0c5fa8da27b4e2e7d4745",
+          "sha256": "5a7513c36d3f0dc4e7fae24bafd324bbc193b7648b58b3b3bf26dcf0e93c3f7d"
+        }
+      }
+    },
+    {
+      "sourceId": 3661,
+      "pageTitle": "Pure Shards transcribed by Anya",
+      "sourceSeconds": 75.34075516992188,
+      "pages": 1,
+      "reason": "A separate short cue; excluded from this focused selection.",
+      "files": {
+        "pdf": {
+          "url": "https://ichigos.com/res/getfile.php?id=3661&type=pdf&token=fa0b77ceb5f375388fba9a76d7d6d953",
+          "sha256": "719ea45bc42799ced38c9ba12ae277c5f4cd923b19336821e9a75a8b9c231c26"
+        },
+        "mid": {
+          "url": "https://ichigos.com/res/getfile.php?id=3661&type=midi&token=fa0b77ceb5f375388fba9a76d7d6d953",
+          "sha256": "1df67b87f464a41a05cbea91381954f81f7c7f93fe356245cdaedc2f4732d7a8"
+        }
+      }
+    }
+  ]
+}

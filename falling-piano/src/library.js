@@ -13,6 +13,13 @@ const durationText=seconds=>{
   return `${Math.floor(value/60)}:${String(value%60).padStart(2,'0')}`;
 };
 const coverImage=film=>{
+  if(FILM_COVERS[film].kind==='typography') {
+    const cover=element('span','collection-art');cover.dataset.artwork=film;
+    cover.setAttribute('aria-hidden','true');
+    cover.append(element('span','collection-art-label',t('libraryPianoCollection')),
+      element('strong','collection-art-title',t(`film_${film}`)));
+    return cover;
+  }
   const image=element('img','');
   image.alt='';image.loading='lazy';image.decoding='async';
   image.width=600;image.height=900;image.src=FILM_COVERS[film].image;
@@ -135,7 +142,7 @@ export class SongLibrary {
     this.footer.textContent=t(gallery?'libraryGalleryHint':'libraryHint');
     const heading=!gallery&&this.film!=='all'?`film_${this.film}`:!gallery&&this.collection==='other'?'libraryOtherWorks':!gallery&&this.collection==='ghibli'?'libraryGhibli':'libraryTitle';
     this.title.textContent=t(heading);
-    this.filmCover.hidden=gallery||this.film==='all';
+    this.filmCover.hidden=gallery||this.film==='all'||!FILM_COVERS[this.film].image;
     if(!this.filmCover.hidden&&this.filmCover.getAttribute('src')!==FILM_COVERS[this.film].image)this.filmCover.src=FILM_COVERS[this.film].image;
     const selectedFilm=SONG_CATALOG.find(entry=>entry.id===this.selected)?.film;
     for(const card of this.filters.querySelectorAll('[data-film]')) {
@@ -163,11 +170,11 @@ export class SongLibrary {
       const item=element('li','library-track'),button=element('button','track-row');
       button.type='button';button.dataset.song=entry.id;button.setAttribute('aria-pressed',String(selected));
       if(this.film==='all') {
-        const image=coverImage(entry.film);image.className='track-cover';
+        const image=coverImage(entry.film);image.classList.add('track-cover');
         image.addEventListener('error',()=>{image.hidden=true;});button.append(image);
       }
       const main=element('span','track-main');
-      const title=element('span','track-title',t(entry.id).split(' · ')[0]);
+      const title=element('span','track-title',song.arrangementKind==='easy-arrangement'?t(entry.id):t(entry.id).split(' · ')[0]);
       const meta=element('span','track-meta');
       meta.append(element('span','track-film',t(`film_${entry.film}`)));
       const arranger=/uncredited/i.test(song.arranger||'')?t('uncreditedScore'):song.arranger;
@@ -175,6 +182,7 @@ export class SongLibrary {
       main.append(title,meta);
       const details=element('span','track-details');
       if(selected)details.append(element('span','track-current',t('libraryCurrent')));
+      if(song.arrangementKind==='easy-arrangement')details.append(element('span','track-version',t('easyVersion')));
       if(song.arrangementKind==='ensemble-reduction')details.append(element('span','track-version',t('ensembleVersion')));
       if(song.arrangementKind==='melody-reduction')details.append(element('span','track-version',t('melodyVersion')));
       if(song.arrangementKind==='score-transcription')details.append(element('span','track-version',t(song.singleHand?'rightHandScoreVersion':'scoreTranscriptionVersion')));
@@ -182,6 +190,7 @@ export class SongLibrary {
       if(song.notationKeyIsFallback)details.append(element('span','track-version',t('keyUnspecified')));
       if(song.filmMusic)details.append(element('span','track-version',t('filmMusicVersion')));
       if(song.arrangementKind==='piano-score-edition')details.append(element('span','track-version',t('independentPianoVersion')));
+      if(song.arrangementKind==='published-piano')details.append(element('span','track-version',t('publishedPianoVersion')));
       if(song.fixedVelocity)details.append(element('span','track-version',t('fixedVelocityVersion')));
       details.append(element('span','track-duration',this.durations.get(entry.id)));
       button.append(main,details);item.append(button);this.list.append(item);

@@ -33,7 +33,16 @@ export const SONG_CATALOG=[
   {id:'komm',film:'evangelion'},
   {id:'liangzhu',film:'liangzhu'},
   {id:'crave',film:'legend1900'},
-  {id:'canghai',film:'swordsman'}
+  {id:'canghai',film:'swordsman'},
+  {id:'canghai_easy',film:'swordsman'},
+  {id:'inuyasha_affection',film:'inuyasha'},
+  {id:'inuyasha_every_heart',film:'inuyasha'},
+  {id:'inuyasha_dearest',film:'inuyasha'},
+  {id:'inuyasha_to_loves_end',film:'inuyasha'},
+  {id:'naruto_sadness',film:'naruto'},
+  {id:'naruto_wind',film:'naruto'},
+  {id:'naruto_rising_spirit',film:'naruto'},
+  {id:'naruto_senya',film:'naruto'}
 ];
 export const SONG_IDS=SONG_CATALOG.map(song=>song.id);
 // Official feature-length works, including the two television features and Nausicaa.
@@ -49,7 +58,9 @@ Object.assign(FILM_COVERS,{
   evangelion:{image:'covers/evangelion.jpg',year:1997,collection:'other'},
   legend1900:{image:'covers/legend1900.jpg',year:1998,collection:'other'},
   swordsman:{image:'covers/swordsman.jpg',year:1990,collection:'other'},
-  liangzhu:{image:'covers/liangzhu.svg',collection:'other',kind:'original'}
+  liangzhu:{image:'covers/liangzhu.svg',collection:'other',kind:'original'},
+  inuyasha:{year:2000,collection:'other',kind:'typography'},
+  naruto:{year:2002,collection:'other',kind:'typography'}
 });
 export const FILM_IDS=Object.keys(FILM_COVERS);
 export const isGhibliFilm=id=>FILM_COVERS[id]?.collection==='ghibli';

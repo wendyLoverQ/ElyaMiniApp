@@ -65,7 +65,7 @@ const expected={
   castle:{notes:533,key:'Eb',opening:[61,79,89,65,68,82,72,84]},
   always:{notes:1053,key:'F',opening:[53,60,65,69,53,60,65,69]},
   howl:{notes:2488,key:'Bb',opening:[70,74,72,75,70,74,72,75]},
-  totoro_theme:{notes:1409,key:'C',opening:[60,67,74,76,79,76,72,79]},
+  totoro_theme:{notes:1161,key:'C',opening:[60,79,67,64,76,67,72,60]},
   mononoke_theme:{notes:745,key:'Am',opening:[57,59,64,76,74,69,71,55]},
   country_roads:{notes:919,key:'F',opening:[65,67,53,60,74,75,74,70]},
   bird_man:{notes:756,key:'C',opening:[53,60,53,60,53,60,53,65]},
@@ -87,7 +87,7 @@ const expected={
   the_rose:{notes:634,key:'C',opening:[72,79,72,79,72,79,72,79]},
   itsudemo:{notes:301,key:'C',opening:[60,76,76,76,76,59,74,72]},
   become_the_wind:{notes:909,key:'C',opening:[60,65,69,64,67,72,60,65]},
-  sayonara_natsu:{notes:214,key:'C',opening:[71,74,78,73,78,71,71,69]},
+  sayonara_natsu:{notes:1587,key:'G',opening:[71,52,79,64,67,71,83,50]},
   teru_song:{notes:606,key:'C',opening:[67,67,72,74,74,74,76,77]},
   journey_flight:{notes:241,key:'D',opening:[71,69,67,62,67,71,76,73]},
   home_sweet_home:{notes:329,key:'F',opening:[65,67,41,65,69,48,53,48]},
@@ -96,7 +96,16 @@ const expected={
   komm:{notes:14816,key:'Bb',opening:[34,53,58,62]},
   liangzhu:{notes:810,key:'G',opening:[74]},
   crave:{notes:1380,key:'F',opening:[62,74,77,61,73,62,74,77]},
-  canghai:{notes:755,key:'C',opening:[45,57,69,72,74,76]}
+  canghai:{notes:755,key:'C',opening:[45,57,69,72,74,76]},
+  canghai_easy:{notes:156,key:'C',opening:[45,69,67,64,62,48,60,45]},
+  inuyasha_affection:{notes:312,key:'C',opening:[55,77,76,72,67,65,64,60]},
+  inuyasha_every_heart:{notes:1031,key:'F',opening:[46,62,65,74,48,64,67,76]},
+  inuyasha_dearest:{notes:1716,key:'G',opening:[50,71,76,57,62,69,74,57]},
+  inuyasha_to_loves_end:{notes:280,key:'F',opening:[74,77,63,67,70,79,79,82]},
+  naruto_sadness:{notes:341,key:'G',opening:[60,93,64,95,67,88,91,62]},
+  naruto_wind:{notes:1775,key:'Eb',opening:[60,79,63,62,77,79,55,82]},
+  naruto_rising_spirit:{notes:781,key:'G',opening:[40,47,52,64,64,64,40,47]},
+  naruto_senya:{notes:617,key:'Eb',opening:[36,48,79,84,86,87,91,89]}
 };
 const songOptions=SONG_IDS;
 assert.deepEqual([...songOptions].sort(),Object.keys(expected).sort(),'Every bundled score is selectable');
@@ -245,11 +254,35 @@ for(const id of songOptions) {
     for(const ref of audit.referenceSheets) {
       assert.equal(createHash('sha256').update(await readFile(resolve(root,ref.file))).digest('hex'),ref.sha256);
     }
-  } else if(song.collection==='ghibli') {
+  } else if(song.sourceFormat==='eop-performance') {
     const audit=await json(`sources/ghibli/${id}-import.json`);
+    assert.equal(createHash('sha256').update(await readFile(resolve(root,audit.sourceFile))).digest('hex'),audit.sourceSha256);
+    assert.equal(audit.audibleNoteCount,song.notes.length);
+    assert.equal(audit.referenceSheets.length,id==='totoro_theme'?4:7);
+    assert.equal(audit.hands.left+audit.hands.right,song.notes.length);
+    assert.ok(audit.hands.left>0&&audit.hands.right>0);
+    for(const ref of audit.referenceSheets)assert.equal(createHash('sha256').update(await readFile(resolve(root,ref.file))).digest('hex'),ref.sha256);
+    for(let i=0;i<song.notes.length;i++) {
+      const raw=audit.notes[i],[start,length,pitch,velocity,hand]=song.notes[i];
+      assert.equal(pitch,raw.rawPitch+audit.transposeSemitones);
+      assert.equal(velocity,raw.velocity);assert.equal(hand,raw.hand);
+      assert.ok(Math.abs(start-(raw.startMs-audit.sourceLeadInMs)*song.bpm/60000)<1e-8);
+      assert.ok(Math.abs(length-(raw.endMs-raw.startMs)*song.bpm/60000)<1e-8);
+    }
+    assert.ok(Math.abs(timeline.duration-audit.durationSeconds)<1e-7);
+    if(id==='sayonara_natsu')assert.equal(song.notes[0][0],2,'Keep the two written opening rests');
+  } else if(song.collection==='ghibli'||song.sourceFormat==='published-midi') {
+    const audit=await json(`sources/${song.sourceFormat==='published-midi'?'anime':'ghibli'}/${id}-import.json`);
     const source=await readFile(resolve(root,audit.sourceFile));
     assert.equal(createHash('sha256').update(source).digest('hex'),audit.sourceSha256);
-    assert.deepEqual(midi,source,audit.sourceFormat==='pdf-transcription'?'Generated MIDI matches its archived transcription export':'Ghibli MIDI stays byte-identical to its published source');
+    assert.deepEqual(midi,source,audit.sourceFormat==='pdf-transcription'?'Generated MIDI matches its archived transcription export':'MIDI stays byte-identical to its published source');
+    if(song.sourceFormat==='published-midi') {
+      assert.equal(song.collection,'other');
+      assert.equal(song.arrangementKind,'published-piano');
+      const pdf=await readFile(resolve(root,audit.referencePdf));
+      assert.equal(pdf.subarray(0,4).toString(),'%PDF');
+      assert.equal(createHash('sha256').update(pdf).digest('hex'),audit.referencePdfSha256);
+    }
     if(audit.sourceFormat==='pdf-transcription') {
       assert.equal(createHash('sha256').update(await readFile(resolve(root,audit.originalSourceFile))).digest('hex'),audit.originalSourceSha256);
       assert.equal(createHash('sha256').update(await readFile(resolve(root,audit.transcriptionFile))).digest('hex'),audit.transcriptionSha256);

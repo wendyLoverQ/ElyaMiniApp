@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import json
 import mido
+from prepare_published_piano import PROFILES as PUBLISHED_PIANO, prepare as prepare_published, source_filename as published_filename
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = {
@@ -143,14 +144,18 @@ CATALOG = {
 }
 
 
-def source_filename(identifier):
-    config = CATALOG[identifier]
+def source_filename(identifier, config=None):
+    if config is None and identifier in PUBLISHED_PIANO:
+        return published_filename(identifier)
+    config = CATALOG[identifier] if config is None else config
     source_key = config.get('source_key', f'ichigos-{config["source_id"]}')
     return f'{identifier}-{source_key}.mid'
 
 
-def import_song(identifier, source):
-    config = CATALOG[identifier]
+def import_song(identifier, source, config=None):
+    if config is None and identifier in PUBLISHED_PIANO:
+        return prepare_published(identifier, source)
+    config = CATALOG[identifier] if config is None else config
     raw_bytes = source.read_bytes()
     midi = mido.MidiFile(source)
     ppq = midi.ticks_per_beat
@@ -261,7 +266,7 @@ def import_song(identifier, source):
         assert end > position
         bar_map.append([position, end - position])
         position = end
-    source_name = source_filename(identifier)
+    source_name = source_filename(identifier, config)
     song = dict(id=identifier, title=config['title'], english=config['english'],
                 composer=config['composer'], arranger=config['arranger'], source=config['page'],
                 scoreRevision=f'{source_name[:-4]}-1',
@@ -269,7 +274,7 @@ def import_song(identifier, source):
                 tempoMap=tempo_map, meterMap=meter_map, keyMap=key_map, barMap=bar_map,
                 scoreOffsetBeats=0, notationReleaseBeats=0, notationDurationBeats=position,
                 durationBeats=duration, keyDurations=key_durations, notationNotes=notation,
-                notes=performance, noteGains=note_gains, collection='ghibli',
+                notes=performance, noteGains=note_gains, collection=config.get('collection', 'ghibli'),
                 arrangementKind=config.get('arrangement_kind', 'piano'),
                 timingMethod=config.get('timing_method', 'Original MIDI ticks and tempo map; original key releases; CC64 sounding tails'))
     if config.get('film_music'):
@@ -286,13 +291,14 @@ def import_song(identifier, source):
         song['partMode'] = 'register'
     if 'keySignature' in metadata_defaults:
         song['notationKeyIsFallback'] = True
-    sources = ROOT / 'sources' / 'ghibli'
+    source_directory = config.get('source_directory', 'ghibli')
+    sources = ROOT / 'sources' / source_directory
     sources.mkdir(parents=True, exist_ok=True)
     (sources / source_name).write_bytes(raw_bytes)
     (ROOT / 'scores' / f'{identifier}.mid').write_bytes(raw_bytes)
     (ROOT / 'scores' / f'{identifier}.json').write_text(json.dumps(song, ensure_ascii=False, separators=(',', ':')) + '\n')
     audit = dict(sourcePage=config['page'], sourceId=config['source_id'], arranger=config['arranger'],
-                 sourceFile=f'sources/ghibli/{source_name}', sourceSha256=hashlib.sha256(raw_bytes).hexdigest(),
+                 sourceFile=f'sources/{source_directory}/{source_name}', sourceSha256=hashlib.sha256(raw_bytes).hexdigest(),
                  sourcePpq=ppq, sourceFileDurationSeconds=midi.length, noteCount=len(notes),
                  hands={str(hand): sum(note['hand'] == hand for note in notes) for hand in (0, 1)},
                  handMode='source-tracks' if config['hands'] else 'register',
@@ -307,6 +313,10 @@ def import_song(identifier, source):
                               'Source MIDI is retained byte-for-byte; rendered notation is approximate.',
                               'Original touch velocity selects samples; channel volume/expression at attack are separate note gains.',
                               'Notation meter/key boundaries round to 1/24 beat; audio timing is unchanged.'])
+    if config.get('reference_pdf'):
+        audit['referencePdf'] = config['reference_pdf']
+        audit['referencePdfSha256'] = hashlib.sha256((ROOT / config['reference_pdf']).read_bytes()).hexdigest()
+        audit['limitations'].extend(config.get('limitations', []))
     if config.get('source_format') == 'pdf-transcription':
         audit['sourceFormat'] = 'pdf-transcription'
         audit['originalSourceFile'] = config['original_file']

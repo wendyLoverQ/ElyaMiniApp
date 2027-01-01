@@ -21,7 +21,7 @@ def decode_source(raw, transpose):
     u32 = lambda offset: struct.unpack_from('<I', data, offset)[0]
     assert data[:13] == b'EveryonePiano' and u32(0x10) == 201
     bpm, meter = u32(0x1c), [u32(0x14), u32(0x18)]
-    assert bpm > 0 and meter == [4, 4]
+    assert bpm > 0 and meter[0] > 0 and meter[1] in (2, 4, 8, 16)
     event_start = len(data) - u32(0x2c)
     mapping_start = event_start - (u32(0x28) - 4)
     assert mapping_start >= 0x1bc and (event_start - mapping_start - 28) % 42 == 0
