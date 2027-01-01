@@ -59,10 +59,12 @@ function stopVoice() {
   }
 }
 
-function frame(img, src, focus, dimensions) {
+function frame(img, volume, page, src = page.image) {
+  const { focus } = page
+  img.parentElement.classList.toggle('illustration', !!focus && !volume.scroll)
   img.parentElement.classList.toggle('detail', !!focus)
   if (focus) {
-    const [width, fullHeight] = dimensions
+    const [width, fullHeight] = page.dimensions ?? volume.dimensions
     const [x, y, height] = focus
     img.style.height = fullHeight / height * 100 + '%'
     img.style.transform = 'translate(' + (-100 * x / width) + '%, ' + (-100 * y / fullHeight) + '%)'
@@ -138,7 +140,7 @@ function selectStory(selected) {
   find('#period').textContent = selected.period
   find('#volume').textContent = '全卷 · ' + pages.length + ' 页'
   find('h1').textContent = selected.title
-  frame(find('#front'), pages[0].image, pages[0].focus, story.dimensions)
+  frame(find('#front'), story, story.frontispiece ?? pages[0])
   expand.hidden = !story.scroll
   if (story.scroll) {
     landscape.src = story.scroll
@@ -177,7 +179,7 @@ function show(index) {
   find('#date').textContent = page.date
   find('h2').textContent = page.title
   ink.alt = page.description
-  frame(ink, page.image, page.focus, story.dimensions)
+  frame(ink, story, page)
   const caption = find('figcaption')
   caption.hidden = !page.caption
   caption.textContent = page.caption || ''
@@ -217,7 +219,7 @@ for (const volume of stories) {
   art.alt = ''
   art.draggable = false
   binding.append(art)
-  frame(art, volume.cover, volume.pages[0].focus, volume.dimensions)
+  frame(art, volume, volume.frontispiece ?? volume.pages[0], volume.cover)
   const title = document.createElement('strong')
   title.textContent = volume.title
   const period = document.createElement('small')
