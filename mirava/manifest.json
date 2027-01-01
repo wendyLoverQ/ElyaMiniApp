@@ -1,7 +1,7 @@
 {
   "type": "web-pet",
   "title": "Mirava",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "entry": "index.html",
   "width": 1100,
   "height": 720,
@@ -31,9 +31,9 @@
   },
   "operationGuide": [
     {
-      "zh-CN": "背景透明，桌面上只显示人物和面板。点击或拖动人物即可互动；右侧衣柜可换装、调特效。按住左上角标志、数据卡片或衣柜标题栏拖动可移动窗口，在这些位置滚动滚轮可缩放。",
-      "zh-TW": "背景透明，桌面上只顯示人物和面板。點擊或拖動人物即可互動；右側衣櫃可換裝、調特效。按住左上角標誌、資料卡片或衣櫃標題列拖動可移動視窗，在這些位置滾動滾輪可縮放。",
-      "en": "Only the character and panels show. Click or drag the character to play. Drag the logo, stats card or wardrobe header to move; scroll there to scale."
+      "zh-CN": "在人物上滚轮放大，右键拖动平移。衣柜可直达脸、上身、下装和鞋袜，点全身复位。在换装中混搭单品，在身材中换脸和调比例。拖动衣柜标题栏移动窗口。",
+      "zh-TW": "在人物上滾輪放大，右鍵拖曳平移。衣櫃可直接查看臉部、上身、下身和鞋襪，按全身重設。可自由搭配衣物、換臉及調整身材比例。拖曳衣櫃標題列移動視窗。",
+      "en": "Scroll over the model to zoom. Right-drag to pan. Use the wardrobe to focus, dress up, change faces or adjust proportions. Drag its title to move."
     }
   ]
 }
