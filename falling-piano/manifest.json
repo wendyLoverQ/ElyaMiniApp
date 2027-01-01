@@ -1,7 +1,7 @@
 {
   "type": "web-pet",
   "title": "吉卜力钢琴室",
-  "version": "1.0.36",
+  "version": "1.0.37",
   "entry": "index.html",
   "width": 1100,
   "height": 620,
@@ -76,11 +76,6 @@
       "zh-CN": "本次已更新《海潮之声》Aquaral 原谱、《The Crave》人人钢琴 1794 版和《沧海一声笑》林文信／mac6868 版。《来吧，甜蜜的死亡》和《梁祝》仍是旧谱，目标版本尚待替换。原谱和配套演奏文件已随包保存。",
       "zh-TW": "本次已更新《海潮之聲》Aquaral 原譜、《The Crave》人人鋼琴 1794 版與《滄海一聲笑》林文信／mac6868 版。《來吧，甜蜜的死亡》和《梁祝》仍是舊譜，目標版本尚待替換。原譜和配套演奏檔已隨包保存。",
       "en": "Updated: Aquaral Ocean Waves, EOP 1794 The Crave, and Lin Wenxin A Laugh in the Sea. Komm and Butterfly Lovers still await replacement."
-    },
-    {
-      "zh-CN": "自动演奏时在选项里切换白手套、黑手套或关闭双手动画。密集和弦只展示部分按键，声音不受影响。",
-      "zh-TW": "自動演奏時在選項裡切換白手套、黑手套或關閉雙手動畫。密集和弦只展示部分按鍵，聲音不受影響。",
-      "en": "Choose white gloves, black gloves or Off in options during playback. Dense chords show selected finger positions without changing the audio."
     },
     {
       "zh-CN": "支持 88 键与 61 键视图、0.25–1.5 倍速、拖动进度、左右手静音、节拍器与 A/B 循环。《The Crave》已使用源文件的左右手分配。",

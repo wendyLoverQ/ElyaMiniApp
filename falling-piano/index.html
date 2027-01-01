@@ -33,7 +33,6 @@
     <section class="instrument">
       <div class="waterfall-wrap" data-elya-hit="drag" data-elya-host-gestures="move scale-wheel" data-title="dragHint"></div>
       <div id="keyboard" class="keyboard" data-elya-hit="interactive" aria-label="可弹奏的钢琴键盘"></div>
-      <canvas id="playing-hands" aria-hidden="true" hidden></canvas>
       <canvas id="waterfall" aria-label="实时下落音符"></canvas>
       <div id="range-notice" class="range-notice" data-elya-hit="interactive" hidden><span id="range-message" role="status" aria-live="polite"></span><button id="show-all-keys" data-text="showAllKeys">显示 88 键</button></div>
     </section>
@@ -48,7 +47,6 @@
     <aside id="options-panel" class="options-panel" data-elya-hit="interactive" hidden>
       <div class="option-row"><label for="speed" data-text="speed">速度</label><select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.50×</option><option value="0.75">0.75×</option><option value="1" selected>1.00×</option><option value="1.25">1.25×</option><option value="1.5">1.50×</option></select></div>
       <div class="option-row"><label for="key-range" data-text="keyRange">琴键显示范围</label><select id="key-range"><option value="88" data-text="keys88">88 键全琴</option><option value="61" data-text="keys61">61 键视图</option></select></div>
-      <div class="option-row"><label for="gloves" data-text="handsLabel"></label><select id="gloves"><option value="white" data-text="gloveWhite"></option><option value="black" data-text="gloveBlack"></option><option value="off" data-text="handsOff"></option></select></div>
       <div class="option-row"><label for="volume" data-text="volume">音量</label><input id="volume" type="range" min="0" max="1" step="0.01" value="0.7"></div>
       <div class="option-row"><label for="reverb" data-text="reverb">空间</label><input id="reverb" type="range" min="0" max="0.6" step="0.01" value="0.2"></div>
       <div class="option-row option-buttons"><button id="low-register" aria-pressed="true" data-text="lowRegister">低音部</button><button id="high-register" aria-pressed="true" data-text="highRegister">高音部</button></div>
