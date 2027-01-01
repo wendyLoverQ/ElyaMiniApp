@@ -1,8 +1,7 @@
 /*
  * Elya Mini App bridge for Mirava.
  *
- * index.html + app.js are an unmodified copy of https://mirava.deed.page/ (author: @Edwardbkkh).
- * This file is the only Elya-specific code. It:
+ * Codex / GPT-6 / 模型 ID 无法确认 — Mirava desktop integration, adapted from mirava.deed.page (@Edwardbkkh).
  *   1. hides web-only debris (deed.page badge, report-abuse link, share-to-X buttons) and
  *      stops the logo from navigating to x.com;
  *   2. removes the painted scene and page background, so only the character (drawn on the
@@ -146,8 +145,6 @@
     }
     sampleContext.clearRect(0, 0, COLS, ROWS)
     sampleContext.drawImage(canvas, 0, 0, COLS, ROWS)
-    var headCanvas = document.getElementById('hc')
-    if (headCanvas && headCanvas.width > 0) sampleContext.drawImage(headCanvas, 0, 0, COLS, ROWS)
     var data = sampleContext.getImageData(0, 0, COLS, ROWS).data
     var cells = new Uint8Array(ROWS * COLS)
     for (var i = 0; i < cells.length; i++) {
