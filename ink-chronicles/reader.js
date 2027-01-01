@@ -4,12 +4,20 @@ const find = selector => document.querySelector(selector)
 const range = find('input')
 const play = find('#play')
 const counter = find('time')
-const message = find('output')
+const status = find('output')
 const prev = find('#prev')
 const next = find('#next')
-let current = 0
-let voice
-const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0')
+const pageIndex = find('#index')
+const main = find('main')
+const cover = find('#cover')
+const contents = find('#contents')
+const footer = find('footer')
+const ink = find('#ink')
+const pages = story.pages
+const number = i => String(i).padStart(2, '0')
+const clock = t => Math.floor(t / 60) + ':' + number(Math.floor(t % 60))
+let current = -1
+let voice = null
 
 function sync() {
   const stopped = voice.paused || voice.ended
@@ -21,59 +29,115 @@ function sync() {
   counter.textContent = clock(voice.currentTime) + ' / ' + (range.disabled ? '–:––' : clock(voice.duration))
 }
 
-function show(index) {
-  const page = story.pages[index]
-  if (!page) return
-  voice?.pause()
+async function startVoice(track) {
+  try {
+    await track.play()
+  } catch (error) {
+    if (track === voice && error.name !== 'AbortError') {
+      status.textContent = '旁白播放失败'
+      sync()
+    }
+  }
+}
+
+function stopVoice() {
+  const last = voice
   voice = null
+  if (last) {
+    last.pause()
+    last.removeAttribute('src')
+    last.load()
+  }
+}
+
+function setContents(open) {
+  contents.hidden = !open
+  main.hidden = open
+  footer.hidden = open
+  pageIndex.setAttribute('aria-expanded', String(open))
+}
+
+function showCover() {
+  stopVoice()
+  current = -1
+  main.hidden = footer.hidden = contents.hidden = true
+  cover.hidden = false
+  find('#book').textContent = '纸上春秋'
+}
+
+function show(index) {
+  const page = pages[index]
+  if (!page) return
+  stopVoice()
   current = index
-  message.textContent = ''
+  const last = current === pages.length - 1
+  cover.hidden = true
+  setContents(false)
+  status.textContent = last ? '卷终' : ''
+  find('#book').textContent = story.title
   find('#date').textContent = page.date
-  find('h1').textContent = page.title
-  find('#ink').src = page.image
+  find('h2').textContent = page.title
+  ink.alt = page.description
+  ink.src = page.image
   find('#prose').replaceChildren(...page.paragraphs.map(text => {
     const p = document.createElement('p')
     p.textContent = text
     return p
   }))
   prev.disabled = index === 0
-  next.disabled = index === story.pages.length - 1
-  tabs.forEach((tab, i) => tab.setAttribute('aria-current', i === index ? 'page' : 'false'))
-  find('#record').hidden = !page.audio
-  if (page.audio) {
-    const track = voice = new Audio()
-    for (const event of ['loadedmetadata','timeupdate','play','pause','ended']) {
-      track.addEventListener(event, () => { if (voice === track) sync() })
-    }
-    track.onerror = () => { if (voice === track) message.textContent = '旁白载入失败' }
-    track.src = page.audio
-    sync()
+  next.textContent = last ? '封面' : '→'
+  next.ariaLabel = last ? '返回封面' : '下一页'
+  main.ariaLabel = page.title + "，" + page.description + next.ariaLabel
+  pageIndex.textContent = number(index+1) + ' / ' + number(pages.length)
+  entries.forEach((item, i) => item.setAttribute('aria-current', i === index ? 'page' : 'false'))
+  const track = new Audio()
+  voice = track
+  for (const event of ['loadedmetadata','timeupdate','play','pause','ended']) {
+    track.addEventListener(event, () => { if (voice === track) sync() })
   }
-  find('main').animate([{opacity:0.25},{opacity:1}], {duration:240})
+  track.onerror = () => { if (voice === track) status.textContent = '旁白载入失败' }
+  track.src = page.audio
+  sync()
+  startVoice(track)
+  main.animate([{opacity:0.3},{opacity:1}], {duration:220})
 }
 
-play.onclick = async () => {
-  const track = voice
-  if (!track.paused) return track.pause()
-  message.textContent = ''
-  try {
-    await track.play()
-  } catch (error) {
-    if (track === voice && error.name !== 'AbortError') message.textContent = '旁白播放失败'
-  }
+function advance() {
+  if (current === pages.length-1) showCover()
+  else show(current+1)
+}
+
+const entries = pages.map((page, index) => {
+  const item = document.createElement('button')
+  item.textContent = number(index+1) + '　' + page.title
+  item.onclick = () => show(index)
+  find('#entries').append(item)
+  return item
+})
+
+play.onclick = () => {
+  if (voice.paused) startVoice(voice)
+  else voice.pause()
 }
 range.oninput = () => { voice.currentTime = range.valueAsNumber }
-find('#ink').onerror = () => { message.textContent = '插画载入失败' }
-find('#book').textContent = story.title
+ink.onerror = () => { status.textContent = '插画载入失败' }
 find('#period').textContent = story.period
-const tabs = story.pages.map((page, index) => {
-  const tab = document.createElement('button')
-  tab.textContent = String(index+1).padStart(2, '0')
-  tab.title = page.title
-  tab.onclick = () => show(index)
-  find('#pages').append(tab)
-  return tab
-})
+find('#volume').textContent = '全卷 · ' + pages.length + ' 页'
+find('h1').textContent = story.title
+find('#front').src = pages[0].image
+find('#start').onclick = () => show(0)
+main.onclick = advance
+main.onkeydown = event => {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault()
+    if (!event.repeat) advance()
+  }
+}
 prev.onclick = () => show(current-1)
-next.onclick = () => show(current+1)
-show(0)
+next.onclick = advance
+pageIndex.onclick = () => {
+  voice.pause()
+  setContents(true)
+}
+find('#back').onclick = () => setContents(false)
+showCover()

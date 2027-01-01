@@ -1,7 +1,7 @@
 {
   "type": "web-pet",
   "title": "纸上春秋 · 靖康之变",
-  "version": "1.0.4",
+  "version": "1.1.0",
   "entry": "index.html",
   "width": 960,
   "height": 600,
@@ -31,9 +31,9 @@
   },
   "operationGuide": [
     {
-      "zh-CN": "拖动上沿移动书页。点页码翻页，首页可播放或暂停旁白。",
-      "zh-TW": "拖曳上緣移動書頁。點頁碼翻頁，首頁可播放或暫停旁白。",
-      "en": "Drag the top edge to move. Select a page number to turn pages. Play or pause narration on page one."
+      "zh-CN": "点开始听故事，点正文或插画翻页并朗读。点页码打开目录，拖动上沿移动书页。",
+      "zh-TW": "點開始聽故事，點內文或插畫翻頁並朗讀。點頁碼開啟目錄，拖曳上緣移動書頁。",
+      "en": "Select Start to listen. Click the text or illustration to turn the page and hear it read aloud. Click the page number for contents. Drag the top edge to move."
     }
   ]
 }
