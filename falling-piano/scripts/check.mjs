@@ -84,6 +84,12 @@ const expected={
   one_summer_day:{notes:1419,key:'C',opening:[53,64,59,76,76,76,76,74]},
   promise_world:{notes:1222,key:'C',opening:[60,76,71,79,86,69,84,88]},
   ponyo_waltz:{notes:1028,key:'C',opening:[77,53,69,60,72,72,77,79]},
+  ponyo_theme:{notes:653,key:'F',opening:[36,48,60,72,60,72,60,72]},
+  arrietty_song:{notes:1172,key:'Bb',opening:[55,62,65,67,69,70,74,53]},
+  memory_of_life:{notes:1433,key:'Bb',opening:[70,77,82,77,82,77,82,77]},
+  spinning_globe:{notes:1079,key:'Bb',opening:[41,74,72,74,43,79,77,39]},
+  fine_on_the_outside:{notes:1396,key:'A',opening:[45,52,57,64,73,57,69,52]},
+  earwig_opening:{notes:1008,key:'D',opening:[50,54,57,62,69,78,74,76]},
   the_rose:{notes:634,key:'C',opening:[72,79,72,79,72,79,72,79]},
   itsudemo:{notes:301,key:'C',opening:[60,76,76,76,76,59,74,72]},
   become_the_wind:{notes:909,key:'C',opening:[60,65,69,64,67,72,60,65]},
@@ -258,19 +264,33 @@ for(const id of songOptions) {
     const audit=await json(`sources/ghibli/${id}-import.json`);
     assert.equal(createHash('sha256').update(await readFile(resolve(root,audit.sourceFile))).digest('hex'),audit.sourceSha256);
     assert.equal(audit.audibleNoteCount,song.notes.length);
-    assert.equal(audit.referenceSheets.length,id==='totoro_theme'?4:7);
+    assert.equal(audit.referenceSheets.length,({totoro_theme:4,sayonara_natsu:7,arrietty_song:5,memory_of_life:6,spinning_globe:6,ponyo_theme:3})[id]);
     assert.equal(audit.hands.left+audit.hands.right,song.notes.length);
     assert.ok(audit.hands.left>0&&audit.hands.right>0);
     for(const ref of audit.referenceSheets)assert.equal(createHash('sha256').update(await readFile(resolve(root,ref.file))).digest('hex'),ref.sha256);
     for(let i=0;i<song.notes.length;i++) {
       const raw=audit.notes[i],[start,length,pitch,velocity,hand]=song.notes[i];
-      assert.equal(pitch,raw.rawPitch+audit.transposeSemitones);
+      assert.equal(pitch,raw.rawPitch+(audit.groupPitchOffsets?.[raw.group]??audit.transposeSemitones));
+      const attack=audit.events[raw.attackEvent],release=audit.events[raw.releaseEvent];
+      assert.equal(attack.status,0x90);assert.equal(release.status,0x80);
+      assert.equal(attack.scan,release.scan);
+      assert.equal(attack.timeMs,raw.startMs);assert.equal(release.timeMs,raw.endMs);
+      assert.equal(attack.velocity,velocity);
       assert.equal(velocity,raw.velocity);assert.equal(hand,raw.hand);
       assert.ok(Math.abs(start-(raw.startMs-audit.sourceLeadInMs)*song.bpm/60000)<1e-8);
       assert.ok(Math.abs(length-(raw.endMs-raw.startMs)*song.bpm/60000)<1e-8);
     }
     assert.ok(Math.abs(timeline.duration-audit.durationSeconds)<1e-7);
     if(id==='sayonara_natsu')assert.equal(song.notes[0][0],2,'Keep the two written opening rests');
+    if(id==='arrietty_song')assert.deepEqual(song.keyMap,[[0,'Bb'],[75,'Eb'],[219,'Bb']]);
+    if(id==='ponyo_theme') {
+      assert.equal(song.shortEdition,true);
+      assert.equal(audit.printedScoreRepairs.length,1);
+      const repaired=audit.notes.filter(note=>note.scan===0);
+      assert.equal(repaired.length,1);
+      assert.equal(repaired[0].pitch,61);assert.equal(repaired[0].hand,0);
+      assert.equal(repaired[0].velocity,88);
+    }
   } else if(song.collection==='ghibli'||song.sourceFormat==='published-midi') {
     const audit=await json(`sources/${song.sourceFormat==='published-midi'?'anime':'ghibli'}/${id}-import.json`);
     const source=await readFile(resolve(root,audit.sourceFile));

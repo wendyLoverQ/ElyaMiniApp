@@ -16,8 +16,14 @@ const coverImage=film=>{
   if(FILM_COVERS[film].kind==='typography') {
     const cover=element('span','collection-art');cover.dataset.artwork=film;
     cover.setAttribute('aria-hidden','true');
-    cover.append(element('span','collection-art-label',t('libraryPianoCollection')),
-      element('strong','collection-art-title',t(`film_${film}`)));
+    const edition=film==='inuyasha'?['INUYASHA','犬夜叉']:['NARUTO','忍'];
+    const heading=element('span','collection-art-heading');
+    heading.append(element('span','collection-art-roman',edition[0]),
+      element('span','collection-art-year',String(FILM_COVERS[film].year)));
+    const footer=element('span','collection-art-footer');
+    footer.append(element('strong','collection-art-title',t(`film_${film}`)),
+      element('span','collection-art-label',t('libraryPianoCollection')));
+    cover.append(heading,element('span','collection-art-mark',edition[1]),footer);
     return cover;
   }
   const image=element('img','');
@@ -125,7 +131,7 @@ export class SongLibrary {
       image.addEventListener('error',()=>{image.hidden=true;unavailable.hidden=false;});
       cover.append(image,unavailable,element('span','film-current',t('libraryCurrent')));
       const caption=element('span','film-caption'),meta=element('span','film-meta');
-      meta.append(element('span','film-year',FILM_COVERS[film].kind==='original'?t('libraryOriginalCover'):FILM_COVERS[film].year||t('libraryPianoCollection')),
+      meta.append(element('span','film-year',['original','typography'].includes(FILM_COVERS[film].kind)?t('libraryOriginalCover'):FILM_COVERS[film].year||t('libraryPianoCollection')),
         element('span','film-count',total?t('libraryPieceCount',{n:total}):t('libraryScorePending')));
       caption.append(element('span','film-name',t(`film_${film}`)),meta);
       button.append(cover,caption);this.filters.append(button);
@@ -192,6 +198,7 @@ export class SongLibrary {
       if(song.arrangementKind==='piano-score-edition')details.append(element('span','track-version',t('independentPianoVersion')));
       if(song.arrangementKind==='published-piano')details.append(element('span','track-version',t('publishedPianoVersion')));
       if(song.fixedVelocity)details.append(element('span','track-version',t('fixedVelocityVersion')));
+      if(song.declaredTempo)details.append(element('span','track-version',t('tempoSetVersion')));
       details.append(element('span','track-duration',this.durations.get(entry.id)));
       button.append(main,details);item.append(button);this.list.append(item);
     }

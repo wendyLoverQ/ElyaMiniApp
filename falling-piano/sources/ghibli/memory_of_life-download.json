@@ -1,0 +1,40 @@
+{
+  "number": 16501,
+  "page": "https://www.everyonepiano.cn/Music-16501.html",
+  "download": "https://www.everyonepiano.cn/Music/down/16501/0016501/Memory-of-Life-\u3044\u306e\u3061\u306e\u8a18\u61b6-\u751f\u547d\u7684\u8bb0\u5fc6-\u8f89\u591c\u59ec\u7269\u8bed",
+  "sha256": "abdfbb0a2762a3b55a0985ec1a75051ef568c90ecd147522b8251350cb72ae91",
+  "sheets": [
+    "https://www.everyonepiano.cn/pianomusic/017/0016501/0016501-w-b-1.png",
+    "https://www.everyonepiano.cn/pianomusic/017/0016501/0016501-w-b-2.png",
+    "https://www.everyonepiano.cn/pianomusic/017/0016501/0016501-w-b-3.png",
+    "https://www.everyonepiano.cn/pianomusic/017/0016501/0016501-w-b-4.png",
+    "https://www.everyonepiano.cn/pianomusic/017/0016501/0016501-w-b-5.png",
+    "https://www.everyonepiano.cn/pianomusic/017/0016501/0016501-w-b-6.png"
+  ],
+  "title": "\u3010\u8c31\u3011Memory of Life-\u3044\u306e\u3061\u306e\u8a18\u61b6-\u751f\u547d\u7684\u8bb0\u5fc6-\u8f89\u591c\u59ec\u7269\u8bed-\u4eba\u4eba\u94a2\u7434\u7f51",
+  "version": 301,
+  "bpm": 62,
+  "meter": [
+    4,
+    4
+  ],
+  "notes": 1433,
+  "silent": 0,
+  "controls": [],
+  "sections": 1,
+  "duration": 336.7241935483885,
+  "opening": [
+    72,
+    79,
+    84,
+    79,
+    84,
+    79,
+    84,
+    79,
+    84,
+    79,
+    84,
+    79
+  ]
+}

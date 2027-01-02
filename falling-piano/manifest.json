@@ -1,7 +1,7 @@
 {
   "type": "web-pet",
   "title": "吉卜力钢琴室",
-  "version": "1.0.39",
+  "version": "1.0.42",
   "entry": "index.html",
   "width": 1100,
   "height": 620,
@@ -53,9 +53,9 @@
   ],
   "operationGuide": [
     {
-      "zh-CN": "已收录 25 部吉卜力长片封面，其中 19 部有可演奏曲目；另有六个其他作品入口，含犬夜叉和火影忍者。支持分类与搜索；缺谱卡片标为待补。犬夜叉与火影使用文字封面卡片。",
-      "zh-TW": "已收錄 25 部吉卜力長片封面，其中 19 部有可演奏曲目；另有六個其他作品入口，含犬夜叉與火影忍者。支援分類與搜尋；缺譜卡片標為待補。犬夜叉與火影使用文字封面卡片。",
-      "en": "25 Ghibli films, 19 with music, plus six other collections. InuYasha and Naruto have typography covers. Missing scores are labeled."
+      "zh-CN": "已收录 25 部吉卜力长片封面，其中 24 部有可演奏曲目；另有六个其他作品入口。犬夜叉与火影采用各自的原创排版封面；支持分类与搜索，缺谱卡片标为待补。",
+      "zh-TW": "已收錄 25 部吉卜力長片封面，其中 24 部有可演奏曲目；另有六個其他作品入口。犬夜叉與火影採用各自的原創排版封面；支援分類與搜尋，缺譜卡片標為待補。",
+      "en": "25 Ghibli films, 24 with music, plus six other collections. InuYasha and Naruto have original typographic covers. Missing scores are labeled."
     },
     {
       "zh-CN": "钢琴音源升级为 Salamander V3：16 力度层、480 主音及真实释音、共鸣、踏板采样。按片段加载，曲末保留自然尾音；所有声音资源随包离线提供。",
@@ -63,9 +63,9 @@
       "en": "Salamander V3: 16 velocity layers, 480 main notes and real release/pedal samples. Offline, on-demand loading and natural endings."
     },
     {
-      "zh-CN": "吉卜力分组 31 首，全曲库 44 首。犬夜叉和火影各新增四首有署名的钢琴编配；原 MIDI、PDF 与版本说明随包保存。没有分手轨的源文件按高低声部分组。《千夜》保留原谱双手轨。",
-      "zh-TW": "吉卜力分組 31 首，全曲庫 44 首。犬夜叉與火影各新增四首有署名的鋼琴編配；原 MIDI、PDF 與版本說明隨包保存。沒有分手軌的來源檔案按高低聲部分組。《千夜》保留原譜雙手軌。",
-      "en": "44 pieces, 31 Ghibli. InuYasha and Naruto add four each, with source MIDI/PDF. Unsplit MIDI uses pitch registers; Senya retains source hands."
+      "zh-CN": "吉卜力分组 37 首，全曲库 50 首。新增《阿雅与魔女》Domaeno 完整开场曲编配：65 小节、原谱速度 155 BPM。作者提示滑奏记谱异常，按印刷谱完整保留。四页原谱随包保存。",
+      "zh-TW": "吉卜力分組 37 首，全曲庫 50 首。新增《安雅與魔女》Domaeno 完整開場曲編配：65 小節、原譜速度 155 BPM。作者提示滑奏記譜異常，按印刷譜完整保留。四頁原譜隨包保存。",
+      "en": "50 pieces, 37 Ghibli. Earwig opening: Domaeno’s complete 65-bar score at 155 BPM. Unusual printed glissando retained; four-page PDF included."
     },
     {
       "zh-CN": "空心霓虹音符采用细亮轮廓、透明内芯与冰蓝到紫红渐变，触键时出现细小火花。背景透明；音符随演奏时钟下落。系统开启减少动态效果时关闭火花。",
@@ -86,11 +86,6 @@
       "zh-CN": "《笑傲江湖》中新增《沧海一声笑 · 简单版》：64 BPM、20 小节、约 1:15，右手单音旋律，左手少量低音，适合分手练习。原林文信版保留；简单版 MIDI 和 MusicXML 随包提供。",
       "zh-TW": "《笑傲江湖》中新增《滄海一聲笑 · 簡單版》：64 BPM、20 小節、約 1:15，右手單音旋律，左手少量低音，適合分手練習。原林文信版保留；簡單版 MIDI 與 MusicXML 隨包提供。",
       "en": "A Laugh in the Sea: new Easy Piano edition, 64 BPM, 20 bars, 1:15. Single-note melody and sparse bass. Original retained; MIDI and MusicXML included."
-    },
-    {
-      "zh-CN": "支持 88 键全琴与 61 键视图、0.25–1.5 倍速、拖动进度、声部分别静音、节拍器和 A/B 分段循环。《The Crave》按中央 C 划分低音部与高音部，源文件没有原始左右手分轨。",
-      "zh-TW": "支援 88 鍵與 61 鍵視圖、0.25–1.5 倍速、拖動進度、聲部分別靜音、節拍器與 A/B 循環。《The Crave》按中央 C 劃分低音部與高音部，來源沒有原始左右手分軌。",
-      "en": "88/61 keys, speed, seeking, part muting, metronome and A/B loops. The Crave uses lower/upper registers split at middle C, not original hand assignments."
     },
     {
       "zh-CN": "展开乐谱后可滚动查看完整钢琴改编谱，切换五线谱或简谱，点击谱面跳转。已补齐调号、左右手、休止符和连音；演奏节奏近似记谱。这是钢琴改编版，不是影视原声完整配器。",

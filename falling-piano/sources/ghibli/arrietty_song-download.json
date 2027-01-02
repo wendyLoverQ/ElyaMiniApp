@@ -1,0 +1,64 @@
+{
+  "number": 1888,
+  "page": "https://www.everyonepiano.cn/Music-1888.html",
+  "download": "https://www.everyonepiano.cn/Music/down/1888/0001888/Arriettys-Song-\u501f\u4e1c\u897f\u7684\u5c0f\u4eba\u963f\u8389\u57c3\u8482-\u5bab\u5d0e\u9a8f\u52a8\u753b",
+  "sha256": "424dd2d076f5719bf0a509fb8111629230ce5d0156b50c8e8356593147e0e6ec",
+  "sheets": [
+    "https://www.everyonepiano.cn/pianomusic/002/0001888/0001888-w-b-1.png",
+    "https://www.everyonepiano.cn/pianomusic/002/0001888/0001888-w-b-2.png",
+    "https://www.everyonepiano.cn/pianomusic/002/0001888/0001888-w-b-3.png",
+    "https://www.everyonepiano.cn/pianomusic/002/0001888/0001888-w-b-4.png",
+    "https://www.everyonepiano.cn/pianomusic/002/0001888/0001888-w-b-5.png"
+  ],
+  "title": "\u3010\u8c31\u3011Arriettys Song-\u501f\u4e1c\u897f\u7684\u5c0f\u4eba\u963f\u8389\u57c3\u8482-\u5bab\u5d0e\u9a8f\u52a8\u753b-\u4eba\u4eba\u94a2\u7434\u7f51",
+  "version": 201,
+  "bpm": 134,
+  "meter": [
+    3,
+    4
+  ],
+  "notes": 1172,
+  "silent": 0,
+  "controls": [
+    [
+      35582.089552238845,
+      144,
+      29,
+      0
+    ],
+    [
+      35632.089552238845,
+      128,
+      29,
+      0
+    ],
+    [
+      100059.70149253754,
+      144,
+      29,
+      0
+    ],
+    [
+      100109.70149253754,
+      128,
+      29,
+      0
+    ]
+  ],
+  "sections": 2,
+  "duration": 183.97985074626627,
+  "opening": [
+    57,
+    64,
+    67,
+    69,
+    71,
+    72,
+    76,
+    55,
+    67,
+    69,
+    71,
+    74
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "number": 15581,
+  "page": "https://www.everyonepiano.cn/Music-15581.html",
+  "download": "https://www.everyonepiano.cn/Music/down/15581/0015581/\u5730\u7403\u5100-\u5730\u7403\u4eea-\u4f60\u60f3\u6d3b\u51fa\u600e\u6837\u7684\u4eba\u751f\u4e3b\u9898\u66f2",
+  "sha256": "1fb8370b991f40633da0f730c7076eb3a48b938e8241a9e05d9b10e6777d5879",
+  "sheets": [
+    "https://www.everyonepiano.cn/pianomusic/016/0015581/0015581-w-b-1.png",
+    "https://www.everyonepiano.cn/pianomusic/016/0015581/0015581-w-b-2.png",
+    "https://www.everyonepiano.cn/pianomusic/016/0015581/0015581-w-b-3.png",
+    "https://www.everyonepiano.cn/pianomusic/016/0015581/0015581-w-b-4.png",
+    "https://www.everyonepiano.cn/pianomusic/016/0015581/0015581-w-b-5.png",
+    "https://www.everyonepiano.cn/pianomusic/016/0015581/0015581-w-b-6.png"
+  ],
+  "title": "\u3010\u8c31\u3011\u5730\u7403\u5100-\u5730\u7403\u4eea-\u4f60\u60f3\u6d3b\u51fa\u600e\u6837\u7684\u4eba\u751f\u4e3b\u9898\u66f2-\u4eba\u4eba\u94a2\u7434\u7f51",
+  "version": 301,
+  "bpm": 78,
+  "meter": [
+    4,
+    4
+  ],
+  "notes": 1079,
+  "silent": 0,
+  "controls": [],
+  "sections": 1,
+  "duration": 265.33461538461506,
+  "opening": [
+    43,
+    76,
+    74,
+    76,
+    45,
+    81,
+    79,
+    41,
+    57,
+    74,
+    55,
+    76
+  ]
+}

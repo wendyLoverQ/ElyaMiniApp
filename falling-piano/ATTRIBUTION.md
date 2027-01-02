@@ -1,5 +1,25 @@
 # Sources and credits
 
+## Earwig and the Witch opening · Domaeno complete piano arrangement · 1.0.42
+
+Satoshi Takebe, arranged by Domaeno. Author page: https://domaeno.com/synthesia/aya-majyo/ ; public download: https://domaeno.com/download/aya-majyo/?wpdmdl=1218 . Four-page PDF, downloaded without purchase or login. SHA-256: `f7105aaec541cedb976dd50cf963f82cfc4efe15b8d1c3037abde8e58ce424e8`. All 1,069 printed heads, 65 bars, 14 triplets and 64 tie segments are accounted for; 61 ties produce 1,008 attacks. Printed quarter=155 gives 100.645 seconds. Original piano staves and clef changes are preserved.
+
+The author warns that the post-intro glissando notation is unusual. Bar 12 retains all sixteen printed sixty-fourth notes, accidental spellings and highest A-sharp7 without guessed corrections, omissions or octave folding. Printed staccato marks are saved in MusicXML; playback uses written durations and fixed velocity 76, without invented articulation ratios, pedal or expression. Private local use only; not an official composer edition. No audition was performed.
+
+## Fine On The Outside · Sonygor complete piano arrangement · 1.0.41
+
+Priscilla Ahn, arranged by Sonygor. Author page: https://sonygor.blogspot.com/2015/04/6-fine-on-outside-priscilla-ahn-piano.html ; public PDF: https://drive.google.com/file/d/0B_-xHdXR6LENUktNbklQX0lCbE0/view?usp=sharing . Downloaded without login or purchase. The five-page 206-bar A-major 6/8 edition has 1,611 noteheads; 215 ties produce 1,396 attacks. All glyphs, accidentals and 234 tie segments retain PDF references. Source SHA-256: `7de08b8bf462b316644a22c27e22c34b8aa238908501aad880601b6eef29c13a`.
+
+The printed score supplies no numerical tempo or dynamics. Quarter=100 and velocity=76 are declared rendering settings, not an original performance; duration 370.8 seconds. No pedal or expressive timing was invented. PDF, transcription, MusicXML and generated MIDI are bundled for the requested private local use. No official/composer-edition claim, audition, purchase or public publication.
+
+## Ghibli additions and original typography covers · 1.0.40
+
+Four published piano arrangements from Everyone Piano: [Arrietty’s Song / 1888](https://www.everyonepiano.cn/Music-1888.html), [Memory of Life / 16501](https://www.everyonepiano.cn/Music-16501.html) (Rain), [Spinning Globe / 15581](https://www.everyonepiano.cn/Music-15581.html) (Chor D), and [Ponyo theme / 399](https://www.everyonepiano.cn/Music-399.html). Arrietty and Ponyo arrangements are uncredited. The composers are Cécile Corbel / Simon Caby, Kazumi Nikaido, Kenshi Yonezu, and Joe Hisaishi respectively. Original EOP files and all 20 printed pages are archived with hashes and download URLs in `sources/ghibli/`.
+
+The importer preserves attack/release milliseconds, source velocity and authored hand assignments, removing only the empty two-second recorder lead-in. Per-group transpositions and Arrietty’s B-flat / E-flat changes are verified against the printed pages. Ponyo is a complete 42-bar printed arrangement lasting 77 seconds and is explicitly labeled a short edition. One unmapped scan-0 note is assigned left-hand D-flat4 from page 2, bar 23, beat 4, retaining its exact event timing and velocity 88. This repair is recorded in `ponyo_theme-import.json`. No pedal events, extra repetitions or performance dynamics were invented. These are published arrangements, not certified official editions; no audition was performed.
+
+InuYasha and Naruto have distinct original typographic cover layouts made with local HTML/CSS and system fonts: forest green / vermilion and amber / ink. They are labeled original artwork, not official posters. The mandated text-to-image endpoint returned identical unrelated cached images for both prompts; those outputs were rejected and are not packaged.
+
 ## InuYasha and Naruto piano arrangements · 1.0.39
 
 Eight credited solo-piano editions from Ichigo's, with 34 pages of complete companion PDFs, are archived under `sources/anime/`. Every source MIDI is retained byte-for-byte. Download URLs, SHA-256 hashes, candidates rejected during comparison, and selection limitations are in `sources/anime/selection.json` and [ANIME_SOURCES.md](ANIME_SOURCES.md). No official-edition or original-soundtrack certification is claimed. These resources follow the site's private personal-use terms at https://ichigos.com/legal; this local import does not grant Workshop redistribution rights.

@@ -1,7 +1,7 @@
 """Turn an audited PDF-score transcription into MusicXML, MIDI and runtime score.
 
 Run with -I from outside downloaded input directories. No PDF code is executed.
-Only the two explicitly configured identifiers can write packaged output files.
+Only explicitly configured identifiers can write packaged output files.
 """
 from pathlib import Path
 from collections import defaultdict
@@ -20,6 +20,8 @@ PPQ=960
 PROFILES={
     'teru_song': {'pdf':'teru_song-ichigos-3660.pdf','sha':'41782d6bee304277f503997ec0018c69be0d79e67b0329f07d398fb5b4f61fb1'},
     'journey_flight': {'pdf':'journey_flight-ichigos-3147.pdf','sha':'42e4f078fe74822229f7c5b669182fc8ffee1d449147d216044dbdc6eaeafa68'},
+    'fine_on_the_outside': {'pdf':'fine-on-the-outside-sonygor.pdf','sha':'7de08b8bf462b316644a22c27e22c34b8aa238908501aad880601b6eef29c13a'},
+    'earwig_opening': {'pdf':'earwig-opening-domaeno.pdf','sha':'f7105aaec541cedb976dd50cf963f82cfc4efe15b8d1c3037abde8e58ce424e8'},
 }
 
 
@@ -45,8 +47,9 @@ def render_musicxml(data,config,target):
             attributes=child(measure,'attributes')
             if b['number']==1:
                 child(attributes,'divisions',PPQ)
-                key=child(attributes,'key');child(key,'fifths',0 if data['key']=='C' else 2)
-            time=child(attributes,'time');child(time,'beats',int(beats));child(time,'beat-type',4)
+                key=child(attributes,'key');child(key,'fifths',{'C':0,'D':2,'A':3}[data['key']])
+            denominator=data.get('meter',[4,4])[1]
+            time=child(attributes,'time');child(time,'beats',round(beats*denominator/4));child(time,'beat-type',denominator)
             if b['number']==1:
                 child(attributes,'staves',2 if two_hands else 1)
                 clef=child(attributes,'clef',number=1);child(clef,'sign','G');child(clef,'line',2)
@@ -94,16 +97,22 @@ def render_musicxml(data,config,target):
                     if note.get('tieFromPrevious'):child(n,'tie',type='stop')
                     if note.get('tieToNext'):child(n,'tie',type='start')
                     child(n,'voice',voice+1)
-                    types={.25:('16th',0),.5:('eighth',0),.75:('eighth',1),1:('quarter',0),1.5:('quarter',1),2:('half',0),3:('half',1),4:('whole',0),6:('whole',1)}
-                    kind,dots=types.get(duration,('quarter',0));child(n,'type',kind)
+                    types={.0625:('64th',0),.125:('32nd',0),.25:('16th',0),.5:('eighth',0),.75:('eighth',1),1:('quarter',0),1.5:('quarter',1),2:('half',0),3:('half',1),4:('whole',0),6:('whole',1)}
+                    tuplet='tupletGlyph' in note.get('sourcePosition',{})
+                    written_duration=duration*1.5 if tuplet else duration
+                    assert written_duration in types,('unsupported written duration',written_duration)
+                    kind,dots=types[written_duration];child(n,'type',kind)
                     for _ in range(dots):child(n,'dot')
                     printed=note.get('printedAccidental')
                     if printed in ('sharp','flat','natural'):child(n,'accidental',printed)
+                    if tuplet:
+                        modification=child(n,'time-modification');child(modification,'actual-notes',3);child(modification,'normal-notes',2)
                     child(n,'staff',staff)
-                    if note.get('tieFromPrevious') or note.get('tieToNext'):
+                    if note.get('tieFromPrevious') or note.get('tieToNext') or note.get('staccato'):
                         notation=child(n,'notations')
                         if note.get('tieFromPrevious'):child(notation,'tied',type='stop')
                         if note.get('tieToNext'):child(notation,'tied',type='start')
+                        if note.get('staccato'):child(child(notation,'articulations'),'staccato')
                 cursor=beat+duration
             if cursor<beats-1e-7:rest(beats-cursor)
         if any(section['end']==b['number'] for section in data.get('repeatSections',[])):
@@ -136,12 +145,14 @@ def prepare(identifier,pdf,transcription):
             if note.get('pitch') is None:continue
             assert 21<=note['pitch']<=108 and note['duration']>0
             assert note['beat']>=0 and note['beat']+note['duration']<=beats+1e-7
-            voice=note.get('voice',0);key=(note.get('hand',1),voice,note['pitch'])
+            voice=note.get('voice',0)
+            key=(note.get('hand',1),note['pitch']) if data.get('tieByHand') else (note.get('hand',1),voice,note['pitch'])
             start=offset+note['beat'];end=start+note['duration']
             reference={'writtenBar':written_bar,'performanceBar':performance_bar,'beatInBar':note['beat'],
                        'sourcePosition':note.get('sourcePosition',note.get('source')),'writtenDuration':note['duration']}
             if key in pending:
                 event=pending.pop(key)
+                if data.get('tieByHand'):assert note.get('tieFromPrevious'),('Unexpected tie continuation',note)
                 assert abs(event['end']-start)<1e-7,(identifier,key,event,start)
                 event['end']=end;event['sources'].append(reference);note['tieFromPrevious']=True
             else:
@@ -158,7 +169,8 @@ def prepare(identifier,pdf,transcription):
     conductor=mido.MidiTrack();midi.tracks.append(conductor)
     meta=[(0,mido.MetaMessage('set_tempo',tempo=mido.bpm2tempo(data['bpm']))),
           (0,mido.MetaMessage('key_signature',key=data['key']))]
-    meta.extend((round(beat*PPQ),mido.MetaMessage('time_signature',numerator=meter,denominator=4)) for beat,meter in meter_events)
+    denominator=data.get('meter',[4,4])[1]
+    meta.extend((round(beat*PPQ),mido.MetaMessage('time_signature',numerator=round(meter*denominator/4),denominator=denominator)) for beat,meter in meter_events)
     tick=0
     for when,message in sorted(meta,key=lambda item:item[0]):
         conductor.append(message.copy(time=when-tick));tick=when

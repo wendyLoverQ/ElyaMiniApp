@@ -123,6 +123,26 @@ CATALOG = {
                           original_file='sources/ghibli/journey_flight-ichigos-3147.pdf', transcription_file='sources/ghibli/journey_flight-transcription.json',
                           hand_description='source explicitly supplies right hand only; no left accompaniment added',
                           timing_method='Written right-hand score transcribed at quarter=80; ties merged; qualitative tempo/ornament instructions archived without invented numeric curves'),
+    'fine_on_the_outside': dict(title='Fine On The Outside · 记忆中的玛妮', english='Fine On The Outside · When Marnie Was There',
+                          composer='Priscilla Ahn', arranger='Sonygor',
+                          page='https://sonygor.blogspot.com/2015/04/6-fine-on-outside-priscilla-ahn-piano.html',
+                          source_id='Sonygor-2015-04-20',source_key='pdf-sonygor',
+                          hands={1:1,2:0,3:1,4:0},arrangement_kind='score-transcription',source_format='pdf-transcription',
+                          original_file='sources/ghibli/fine-on-the-outside-sonygor.pdf',
+                          transcription_file='sources/ghibli/fine_on_the_outside-transcription.json',
+                          fixed_velocity=True,declared_tempo=True,
+                          hand_description='Original upper/lower piano staves, including inner voices and tied bass',
+                          private_terms='Author-provided free PDF for requested private local use; no public redistribution license established.',
+                          timing_method='All 206 printed bars and 215 ties retained; quarter=100 and velocity=76 are declared rendering settings because the PDF supplies neither numerical tempo nor dynamics'),
+    'earwig_opening': dict(title='开场曲 · 阿雅与魔女', english='Opening · Earwig and the Witch',
+                          composer='Satoshi Takebe · 武部聡志', arranger='Domaeno',
+                          page='https://domaeno.com/synthesia/aya-majyo/', source_id='Domaeno-2022-02-22', source_key='pdf-domaeno',
+                          hands={1:1,2:0,3:1,4:0}, arrangement_kind='score-transcription', source_format='pdf-transcription',
+                          original_file='sources/ghibli/earwig-opening-domaeno.pdf',
+                          transcription_file='sources/ghibli/earwig_opening-transcription.json', fixed_velocity=True,
+                          hand_description='Original piano staves, including inner voices and all printed clef changes',
+                          private_terms='Author-provided free PDF for requested private local use; no public redistribution license established.',
+                          timing_method='All 65 bars, 61 ties and 14 triplets retained at printed quarter=155. The author warns of unusual glissando notation; bar 12 is preserved exactly, including all sixteen 64th notes. Fixed velocity=76; no invented articulation timing or pedal'),
     'one_summer_day': dict(title='那个夏天 · 千与千寻', english='One Summer’s Day · Spirited Away',
                           composer='Joe Hisaishi · 久石让', arranger='Uncredited piano MIDI', hands=None,
                           source_id='Ghibli-Spirited-Away-One-Summer-Day.mid', source_key='ghibli-input-1b2a25a99120',
@@ -281,6 +301,8 @@ def import_song(identifier, source, config=None):
         song['filmMusic'] = True
     if config.get('fixed_velocity'):
         song['fixedVelocity'] = True
+    if config.get('declared_tempo'):
+        song['declaredTempo'] = True
     if config.get('source_format'):
         song['sourceFormat'] = config['source_format']
     if config.get('single_hand'):
@@ -324,6 +346,8 @@ def import_song(identifier, source, config=None):
         audit['transcriptionFile'] = config['transcription_file']
         audit['transcriptionSha256'] = hashlib.sha256((ROOT / config['transcription_file']).read_bytes()).hexdigest()
         audit['limitations'][1] = 'Archived MIDI is generated from the credited PDF transcription, not a published source performance. MusicXML and written-note references are bundled.'
+        if config.get('declared_tempo'):
+            audit['limitations'][2] = config['timing_method']
     (sources / f'{identifier}-import.json').write_text(json.dumps(audit, ensure_ascii=False, indent=2) + '\n')
     print(json.dumps(dict(id=identifier, notes=len(notes), key=song['key'], opening=[n[2] for n in performance[:8]],
                           durationBeats=duration, sourceSeconds=midi.length, parts=audit['hands'], pedalExtended=extended), ensure_ascii=False))

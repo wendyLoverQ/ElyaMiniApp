@@ -33,9 +33,22 @@ for(const song of Object.values(songs)) {
 assert.equal(songs.totoro_theme.arrangementKind,'published-piano');
 assert.equal(songs.mononoke_theme.arrangementKind,'ensemble-reduction');
 assert.equal(songs.chihiro_waltz.arrangementKind,'short-edition');
-assert.equal(SONG_IDS.length,44);
-assert.equal(ghibli.length,31);
-assert.equal(new Set(ghibli.map(entry=>entry.film)).size,19);
+assert.equal(SONG_IDS.length,50);
+assert.equal(ghibli.length,37);
+assert.equal(new Set(ghibli.map(entry=>entry.film)).size,24);
+assert.deepEqual(filterSongs(SONG_CATALOG,songs,{...options,film:'marnie'}).map(entry=>entry.id),['fine_on_the_outside']);
+assert.equal(songs.fine_on_the_outside.declaredTempo,true);
+assert.deepEqual(songs.fine_on_the_outside.meter,[6,8]);
+assert.deepEqual(filterSongs(SONG_CATALOG,songs,{...options,film:'earwig'}).map(entry=>entry.id),['earwig_opening']);
+assert.equal(songs.earwig_opening.arrangementKind,'score-transcription');
+assert.equal(songs.earwig_opening.fixedVelocity,true);
+for(const [film,id] of [['arrietty','arrietty_song'],['kaguya','memory_of_life'],['heron','spinning_globe']]) {
+  assert.deepEqual(filterSongs(SONG_CATALOG,songs,{...options,film}).map(entry=>entry.id),[id]);
+  assert.equal(songs[id].arrangementKind,'published-piano');
+  for(const catalog of Object.values(catalogs))assert.ok(catalog[id]);
+}
+assert.deepEqual(filterSongs(SONG_CATALOG,songs,{...options,film:'ponyo'}).map(entry=>entry.id),['ponyo_waltz','ponyo_theme']);
+assert.equal(songs.ponyo_theme.shortEdition,true);
 assert.equal(songs.home_sweet_home.filmMusic,true);
 assert.equal(songs.nocturne_op9_1.filmMusic,true);
 assert.equal(songs.nocturne_op9_1.fixedVelocity,true);
